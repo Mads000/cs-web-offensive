@@ -2682,7 +2682,7 @@
             for (const e of ents) { if (e === player || !e.mesh) continue; const L = e.mesh.userData.limbs, f = e.mesh.userData.fig; if (!L && !f) continue;
                 const mv = e.alive && e._ax !== undefined, vx = mv ? (e.x - e._ax) / Math.max(dt, 0.001) : 0, vz = mv ? (e.z - e._az) / Math.max(dt, 0.001) : 0, v = Math.hypot(vx, vz); e._ax = e.x; e._az = e.z;
                 e._ph = (e._ph || 0) + Math.min(v, 8) * dt * 2.6; const sw = Math.min(1, v / 3) * 0.55 * Math.sin(e._ph); if (L) { L.hipL.rotation.x = sw; L.hipR.rotation.x = -sw; }
-                if (!f || !e.mesh.visible) continue; const g = e.mesh, d = Math.hypot(e.x - camera.position.x, e.z - camera.position.z) * camera.fov / 75; FIG.detail(f, LOOK.low ? d * 3 : d);
+                if (!f || !e.mesh.visible) continue; const g = e.mesh, d = Math.hypot(e.x - camera.position.x, e.z - camera.position.z) * camera.fov / 75; FIG.detail(f, d * (LOOK.low ? 3 : IS_TOUCH ? 2 : 1)); // niedrige Grafik & Handy: früher auf die gröbere Stufe
                 if (!e.alive) { if (!f.dead) { f.dead = 1; f.fall = 0; f.root.scale.y = 1; } FIG.sturz(f, dt); continue; } if (f.dead) { f.dead = 0; FIG.reset(f); }
                 const c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), k = v > 14 ? 0 : 1; f.root.scale.y = 1 / g.scale.y; FIG.anim(f, dt, (vx * s + vz * c) * k, (vx * c - vz * s) * k, g.scale.y); } // Ducken: Trefferzonen werden gestaucht, die Figur geht in die Knie
         }
