@@ -204,3 +204,6 @@ html.dsV body:not(.mob) #csmenu .mapc b { font-size: 22px }
 html.dsV #overlay :is(.shopnav, #setTabs) b.on { background: var(--cream); color: var(--navy); border-color: var(--cream) }
 /* Ladebildschirm */
 html.dsV #loader { background: var(--navy) } html.dsV #loader b { font: 700 46px 'Barlow Condensed', Arial, sans-serif; color: var(--cream) }
+/* Startscreen: Freunde-Leiste und Discord-Knopf im selben Nachtblau wie der Rest */
+html.dsV #mfr { background: rgba(19,32,47,.72); border-color: rgba(243,234,219,.1) } html.dsV #mfr:is(:hover, :focus-within, .open) { background: rgba(19,32,47,.96) }
+html.dsV #csmenu #csDc { background: var(--navy2); color: var(--cream); border: 1px solid rgba(243,234,219,.16); border-radius: 4px } html.dsV #csmenu #csDc:hover { background: #2a4059; color: #fff }
