@@ -351,6 +351,8 @@
 "festnehmen":"arrest",
 "Shift (links)":"Shift (left)",
 "Testen":"Test",
+"Umbauen nicht möglich":"Cannot rebuild",
+"Diese Karte hat eine Sondergröße oder Sonderregeln.":"This map has a special size or special rules.",
 "EG":"GF",
 "OG":"1F",
 "Stirnband":"Headband",
