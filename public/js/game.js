@@ -3269,7 +3269,7 @@
                 for (const [dr, dc] of nb) { const nr = r + dr, nc = c + dc;
                     const go = nl => { const id = (nr * COLS + nc) * NL + nl; if (prev[id] < 0) { prev[id] = cur; q[qt++] = id; } };
                     if (l === 0) { if (walkL(nr, nc, 0) && hgt(nr, nc, 0) - h <= 1 && (h <= 1 || open(nr, nc))) go(0); if (h >= 4 && walkL(nr, nc, 1) && hgt(nr, nc, 1) <= 1) go(1); }
-                    else if (l === 1) { if (walkL(nr, nc, 1) && hgt(nr, nc, 1) - h <= 1 && (h <= 1 || cellTop(nr, nc) === ' ')) go(1); if (h === 5 && walkL(nr, nc, 2) && cellHi(r - dr, c - dc) === '4') go(2); /* nur oben am Ende hinaus, seitlich ist Geländer */ if (open(nr, nc) && walkL(nr, nc, 0)) go(0); }
+                    else if (l === 1) { if (walkL(nr, nc, 1) && hgt(nr, nc, 1) - h <= 1 && (h <= 1 || cellTop(nr, nc) === ' ')) go(1); if (h === 5 && walkL(nr, nc, 2) && cellHi(r - dr, c - dc) === '4') go(2); /* nur oben am Ende hinaus, seitlich ist Geländer */ if (open(nr, nc) && cell(nr, nc) !== 'D' /* über Türen steht ein Sturz */ && walkL(nr, nc, 0)) go(0); }
                     else { if (walkL(nr, nc, 2)) go(2); else if (cellHi(nr, nc) === '5' && cellHi(nr + dr, nc + dc) === '4') go(1); else if (cellTop(nr, nc) === 'H') { if (walkL(nr, nc, 1)) go(1); else if (open(nr, nc) && walkL(nr, nc, 0)) go(0); } } } }
             if (end < 0) return null; const path = []; let cur = end; while (cur !== s) { const ci = (cur / NL) | 0; path.push({ r: (ci / COLS) | 0, c: ci % COLS, l: cur % NL }); cur = prev[cur]; } return path.reverse();
         }
@@ -3748,7 +3748,7 @@
  <div class="miwahl"><h4>EINGANG</h4><div>${M.eingaenge.map((e, i) => karte('e', i, i === A.e, `<i>${i + 1}</i> ${e.n}`, e.d)).join('')}</div>
  <h4>WAFFE</h4><div>${P.map(k => karte('w', k, k === A.w, w[k].name, w[k].info || { mp5: 'Leise und schnell. Gut für enge Räume.', m4a1: 'Genau auf jede Entfernung, aber laut.', pump: 'Stark auf kurze Entfernung, sehr laut.' }[k] || '')).join('')}</div>
  <h4>EXTRA</h4><div>${Object.entries(MI_EXTRA).map(([k, [n, d]]) => karte('x', k, k === A.x, n, d)).join('')}</div>
- <p class="mitasten">${IS_TOUCH ? 'Lupe: Täter anrufen · Hand halten: befreien und festnehmen' : `<b>${keyName(BIND.abil)}</b> Täter anrufen · <b>${keyName(BIND.use)}</b> befreien und festnehmen · <b>4</b> Granate · <b>${keyName(BIND.walk)}</b> leise gehen`}</p></div></div>
+ <p class="mitasten">${IS_TOUCH ? '📢 Täter anrufen · 🔦 Lampe · Hand halten: befreien und festnehmen' : `<b>${keyName(BIND.abil)}</b> Täter anrufen · <b>${keyName(BIND.use)}</b> befreien und festnehmen · <b>4</b> Granate · <b>${keyName(BIND.walk)}</b> leise gehen`}</p></div></div>
  <div><button id="miBack">Zurück</button><button id="miGo" class="primary">Auf Sendung gehen</button></div>`);
             document.querySelectorAll('[data-mi]').forEach(el => el.onclick = () => { const [g, k] = el.dataset.mi.split(':'); A[g] = g === 'e' ? +k : k; try { localStorage.setItem('miwahl', JSON.stringify(A)); } catch (e) { } miBriefing(); });
             { const g = $('miPlan').getContext('2d'), s = 400 / COLS; radarLay(g, s, 1); const punkt = (r, c, t, on) => { g.fillStyle = on ? '#e47449' : '#13202f'; g.strokeStyle = '#f3eadb'; g.lineWidth = 3; g.beginPath(); g.arc((c + 0.5) * s, (r + 0.5) * s, 17, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#f3eadb'; g.font = 'bold 20px Barlow, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, (c + 0.5) * s, (r + 0.5) * s + 1); }; M.eingaenge.forEach((e, i) => punkt(e.at[0], e.at[1], i + 1, i === A.e)); }
@@ -3762,7 +3762,8 @@
             for (const b of bots) scene.remove(b.mesh); bots.length = 0; clearDrops(); clearNades(); clearBlood(); $('killfeed').innerHTML = '';
             Object.assign(CFG, CFG_DEF, { skill: 0 }); applyCfg(); // feste Regeln (nicht gespeichert)
             Object.assign(MI, { on: true, aus: false, zeit: 0, alarm: false, uhr: M.geduld, ziel: null, halt: 0, rufT: 0, tick: 0, schuss: 0, treffer: 0, unrecht: 0, gTreffer: 0, opfer: [], gehoert: -9, stand: 0, yaw0: E.yaw, roll: 0 }); KAM.glitch = 1;
-            initAudio(); if (menuChar) menuChar.group.visible = false; started = true; paused = false; gameEnded = false; roundKills = 0; $('overlay').style.display = 'none'; $('hud').style.display = 'block'; $('dead').style.display = 'none'; document.body.classList.add('mi');
+            initAudio(); if (menuChar) menuChar.group.visible = false; started = true; paused = false; gameEnded = false; roundKills = 0; $('overlay').style.display = 'none'; $('hud').style.display = 'block'; $('dead').style.display = 'none'; document.body.classList.add('mi'); $('tPing').innerHTML = '🔦'; // Handy: Taschenlampe statt Ping, Rufen liegt auf tAbil
+           
             Object.assign(G, { state: 'live', t: 0, timer: 0, round: 1, msgT: 0, bomb: { state: 'none', x: 0, y: 0, z: 0, t: BOMB_TIME, carrier: null } }); G.spotted.clear(); bombMesh.visible = false;
             // Spieler
             Object.assign(p, { team: 'CT', alive: true, health: 100, armor: A.x === 'weste' ? 100 : 50, helmet: A.x === 'weste', kills: 0, deaths: 0, ult: 0, vx: 0, vz: 0, vy: 0, yaw: E.yaw, pitch: 0, eyeH: 1.65, onGround: true, kit: false, immune: false, rushT: 0, recoil: 0, lastShotT: -9, camY: undefined, slot: 1 }); setScoped(false); miStelle(p, ...E.at); blindT = 0;
@@ -3841,7 +3842,7 @@
             miHud();
         }
         function miAktion(dt) { // [E] halten: befreien, festnehmen, Einsatz beenden · tippen: Geisel wartet / folgt
-            const p = player; MI.ziel = null; let txt = '', T = 1.3; if (p.alive && !MI.aus) { let bd = 2.2; for (const b of bots) { if (!b.alive || !(b.geisel || (b.auf && !b.fest))) continue; const d = miAbst(b, p); if (d < bd) { const a = Math.abs(angleDiff(p.yaw, Math.atan2(p.x - b.x, p.z - b.z))); if (a < 1.1) { bd = d; MI.ziel = b; } } }
+            const p = player; MI.ziel = null; let txt = '', T = 1.3; if (p.alive && !MI.aus) { let bd = 2.2; for (const b of bots) { if (!b.alive || !(b.geisel || (b.auf && !b.fest))) continue; const d = miAbst(b, p) + (b.frei ? 1 : 0) /* Gefesselte und Ergebene zuerst */; if (d < bd) { const a = Math.abs(angleDiff(p.yaw, Math.atan2(p.x - b.x, p.z - b.z))); if (a < 1.1) { bd = d; MI.ziel = b; } } }
                 const [r, c] = MI.M.sammeln; if (!MI.ziel && !miGeiseln().some(g => g.alive) && miGeiseln().some(g => g.raus) && Math.hypot(p.x - cx(c), p.z - cx(r)) < 3 && p.y < 1) MI.ziel = 'ende'; }
             const z = MI.ziel, e = keyName(BIND.use), an = down('use'), H = (a, b) => IS_TOUCH ? 'Hand ' + a + ': ' + b : `[${e}] ${a}: ${b}`;
             if (z) txt = z === 'ende' ? H('halten', 'Einsatz beenden') : z.auf ? H('halten', 'Festnehmen') : !z.frei ? H('halten', 'Geisel befreien') : H('drücken', z.folgt ? 'Geisel wartet hier' : 'Geisel kommt mit');
@@ -4484,7 +4485,7 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
         }
         function einsatzLook(d) { // Anbauteile nur an Einsatz-Waffen zeigen; Handy: Lupe wird zur Lampe
             const m = vmModels[d.key]; if (FIG && d.laut && !m.userData.anbau) { const a = FIG.anbau(d.key); if (a) m.add(m.userData.anbau = a); } if (m.userData.anbau) m.userData.anbau.visible = !!d.laut;
-            const b = $('tAbil'); if (!b.dataset.std) b.dataset.std = b.innerHTML; const h = d.laut ? '🔦' : b.dataset.std; if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
+            const b = $('tAbil'); if (!b.dataset.std) b.dataset.std = b.innerHTML; const h = MI.on ? '📢' : d.laut ? '🔦' : b.dataset.std; if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
         }
         function updateVM() { const d = curDef(); if (FIG) FIG.eigen(myLook(), player.team === 'T'); for (const k in vmModels) vmModels[k].visible = (k === d.key); einsatzLook(d); const w = player.weapons[player.slot]; if (w && w.sk !== undefined) vmSkin(d.key, w.sk); else applySkins(); } function selectSlot(n) { const p = player; if (!p.weapons[n] || n === p.slot) return false; const cur = p.weapons[p.slot]; if (cur) cur.reloading = false; p.lastSlot = p.slot; p.slot = n; p.switchT = 1; setScoped(false); updateVM(); return true; }
         function setScoped(v) { player.scoped = v; camera.fov = v ? 20 : 75; camera.updateProjectionMatrix(); $('scope').style.display = v ? 'block' : 'none'; if (!v && IS_TOUCH) zielHalt = false; }

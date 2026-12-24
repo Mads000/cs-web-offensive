@@ -2628,7 +2628,7 @@
 "befreien und festnehmen ·":"free and arrest ·",
 "Granate ·":"grenade ·",
 "leise gehen":"walk quietly",
-"Lupe: Täter anrufen · Hand halten: befreien und festnehmen":"Magnifier: call out to suspects · Hold hand: free and arrest",
+"📢 Täter anrufen · 🔦 Lampe · Hand halten: befreien und festnehmen":"📢 call out to suspects · 🔦 light · Hold hand: free and arrest",
 "Auf Sendung gehen":"Go live",
 "LIVE: Folge #":"LIVE: Episode #",
 "Das Publikum sieht, was deine Bodycam sieht. Die Täter wissen noch nichts von dir.":"The audience sees what your bodycam sees. The suspects don't know about you yet.",
