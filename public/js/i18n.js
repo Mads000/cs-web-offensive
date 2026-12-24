@@ -2640,6 +2640,8 @@
 "Eingänge":"Entrances",
 "Zeit nach Alarm":"Time after alarm",
 "Beste Note":"Best grade",
+"Beste Note: *":"Best grade: *",
+"Spur":"Clue",
 "Folge starten":"Start episode",
 "Eigene Mission":"Custom mission",
 "Eigene Missionen":"Custom missions",
