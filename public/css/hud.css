@@ -401,6 +401,7 @@ body.mi #killfeed { top: 170px }
 .mikarte { width: min(330px, 80vw); min-height: 190px; padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; text-align: left; cursor: pointer; border: 1px solid var(--line); border-radius: 4px; background: linear-gradient(rgba(19, 32, 47, .25), rgba(19, 32, 47, .95)), radial-gradient(circle at 75% 20%, #e47449, #22344a 60%) }
 .mikarte[data-ms=labor] { background: linear-gradient(rgba(19, 32, 47, .25), rgba(19, 32, 47, .95)), radial-gradient(circle at 75% 20%, #4fae8a, #22344a 60%) }
 .mikarte[data-ms=bombe] { background: linear-gradient(rgba(19, 32, 47, .25), rgba(19, 32, 47, .95)), radial-gradient(circle at 75% 20%, #5a86b8, #22344a 60%) }
+.mikarte[data-ms=lager] { background: linear-gradient(rgba(19, 32, 47, .25), rgba(19, 32, 47, .95)), radial-gradient(circle at 75% 20%, #e0a92e, #22344a 60%) }
 .mikarte:hover { border-color: var(--hl) }
 .mikarte small, .mikarte em { font-size: 13px; font-style: normal; color: var(--mut) }
 .mikarte b { font-size: 28px; line-height: 1.1 }
