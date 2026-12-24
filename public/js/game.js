@@ -672,6 +672,7 @@
                 KAM.sc = new THREE.Scene(); KAM.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), KAM.mat)); KAM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); }
             if (KAM.rt.width !== db.x || KAM.rt.height !== db.y) KAM.rt.setSize(db.x, db.y); const u = KAM.mat.uniforms; u.asp.value = db.x / db.y; u.time.value = now % 60; u.gl.value = KAM.glitch; return KAM.rt; }
         function renderMain() {
+            if (MI.plan) { miKarte(); return; } // Briefing: Rundflug über die Karte der Mission
             if (!started || gameEnded) { menuStudio(); return; } // alle Menüs + Endscreens (Hauptmenü, Karriere, Einstellungen …): Studio statt Kartenansicht
             if (skyMap.tick) skyMap.tick(); // Stadion: Laufschrift, Bildschirme, Hologramme
             const kam = kamRT(); renderer.setRenderTarget(kam || crtRT()); renderer.render(scene, camera); if (kam) { renderer.setRenderTarget(null); renderer.render(KAM.sc, KAM.cam); } else crtPass();
@@ -3739,25 +3740,45 @@
             document.querySelectorAll('[data-ms]').forEach(el => el.onclick = () => { sessionStorage.setItem('mission', el.dataset.ms); location.reload(); });
             $('msBack').onclick = () => { sessionStorage.setItem('opentab', 'play'); showMenu(); };
         }
+        function miKarteAn() { // 3D-Karte hinter dem Briefing: Eingänge als Schilder, ziehen dreht, Schild antippen wählt
+            const M = MI.M, neu = !MI.plan, P = MI.plan = MI.plan || { yaw: 0.6, zieh: null }; if (!neu) return miKarteAn.bild();
+            document.body.classList.add('miplan'); vm.visible = false; for (const b of bots) b.mesh.visible = false; if (!MI.blau) miWagen(); P.sonne = sun.intensity; sun.intensity = 1.05; P.nebel = scene.fog; scene.fog = null;
+            const schild = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, fog: false, toneMapped: false })); o.renderOrder = 999; scene.add(o); return o; };
+            P.schilder = M.eingaenge.map(e => { const o = schild(), [r, c, l] = e.at; o.position.set(cx(c), lvY(l) + (l ? 3 : 6), cx(r)); return o; });
+            miKarteAn.bild = () => P.schilder.forEach((o, i) => { const on = i === MI.wahl.e, g = o.material.map.image.getContext('2d'); g.clearRect(0, 0, 128, 128); g.fillStyle = on ? '#e47449' : '#13202f'; g.strokeStyle = '#f3eadb'; g.lineWidth = 7; g.beginPath(); g.arc(64, 64, 54, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#f3eadb'; g.font = 'bold 72px Barlow, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, 64, 69); o.scale.setScalar(on ? 5.5 : 4); o.material.map.needsUpdate = true; }); miKarteAn.bild();
+            const O = $('overlay'), frei = e => MI.plan === P && !e.target.closest('.milage,.miwahl,button'); P.los = new AbortController(); const op = { signal: P.los.signal };
+            O.addEventListener('pointerdown', e => { if (frei(e)) P.zieh = { x: e.clientX, x0: e.clientX, y0: e.clientY }; }, op);
+            addEventListener('pointermove', e => { if (P.zieh) { P.yaw -= (e.clientX - P.zieh.x) * 0.006; P.zieh.x = e.clientX; } }, op); addEventListener('pointercancel', () => { P.zieh = null; }, op);
+            addEventListener('pointerup', e => { const z = P.zieh; P.zieh = null; if (!z || Math.hypot(e.clientX - z.x0, e.clientY - z.y0) > 8) return; P.schilder.forEach((o, i) => { const v = o.position.clone().project(camera); if (Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY) < 34) document.querySelector(`[data-mi="e:${i}"]`).click(); }); }, op);
+        }
+        function miKarte() { // Kamera kreist über der Karte und rückt zum gewählten Eingang
+            const P = MI.plan, t = performance.now() / 1000, dt = Math.min(0.05, t - (P.t || t)); P.t = t; if (!P.zieh) P.yaw += dt * 0.09;
+            const [r, c] = MI.M.eingaenge[MI.wahl.e].at, zx = WORLD_W / 2 * 0.6 + cx(c) * 0.4, zz = WORLD_D / 2 * 0.6 + cx(r) * 0.4, k = P.x === undefined ? 1 : Math.min(1, dt * 3); P.x = (P.x || 0) + (zx - (P.x || 0)) * k; P.z = (P.z || 0) + (zz - (P.z || 0)) * k;
+            const W = innerWidth, H = innerHeight, eng = W <= 1000 || H <= 560, R = Math.max(WORLD_W, WORLD_D) * 0.92;
+            if (camera.fov !== 45) { camera.fov = 45; camera.updateProjectionMatrix(); } camera.position.set(P.x + Math.sin(P.yaw) * R, R * 0.8, P.z + Math.cos(P.yaw) * R); camera.lookAt(P.x, 0, P.z);
+            if (eng) camera.setViewOffset(W, H, W * 0.24, 0, W, H); else if (camera.view) camera.clearViewOffset();
+            if (skyMap.tick) skyMap.tick(); miLicht(dt); renderer.setRenderTarget(null); renderer.render(scene, camera);
+        }
+        function miKarteAus() { const P = MI.plan; if (!P) return; MI.plan = null; P.los.abort(); P.schilder.forEach(o => { scene.remove(o); o.material.map.dispose(); o.material.dispose(); }); document.body.classList.remove('miplan'); vm.visible = true; sun.intensity = P.sonne; scene.fog = P.nebel; if (camera.view) camera.clearViewOffset(); }
         function miBriefing() {
             $('hud').style.display = 'none'; const M = MI.M, w = miWaffen(), P = miPrim(), A = MI.wahl; if (!P.includes(A.w)) A.w = P[0]; if (!MI_EXTRA[A.x]) A.x = 'flash'; if (!M.eingaenge[A.e]) A.e = 0;
             for (const f of MI_FITS) FIG && FIG.vor('fit|T|' + f + '~1'); for (const f of MI_ZIVIL) if (FIG) { FIG.vor('fit|CT|' + f + '~1'); FIG.vor('fit|CT|' + f + '~2'); } // Haltungen vorbauen, damit beim Ergeben nichts hakt
             const karte = (gr, k, on, n, d) => `<div class="miw${on ? ' on' : ''}" data-mi="${gr}:${k}"><b>${n}</b><span>${d}</span></div>`;
             showOverlay(`<h1 style="font-size:34px">${M.n.toUpperCase()}<small>${M.folge} · ${M.ort}</small></h1>
- <div class="mibrief"><div class="milage"><h4>LAGE</h4><p>${M.lage}</p><h4>AUFTRAG</h4><ul>${M.auftrag.map(t => `<li>${t}</li>`).join('')}</ul><canvas id="miPlan" width="400" height="400"></canvas></div>
+ <div class="mibrief"><div class="milage"><h4>LAGE</h4><p>${M.lage}</p><h4>AUFTRAG</h4><ul>${M.auftrag.map(t => `<li>${t}</li>`).join('')}</ul></div>
  <div class="miwahl"><h4>EINGANG</h4><div>${M.eingaenge.map((e, i) => karte('e', i, i === A.e, `<i>${i + 1}</i> ${e.n}`, e.d)).join('')}</div>
  <h4>WAFFE</h4><div>${P.map(k => karte('w', k, k === A.w, w[k].name, w[k].info || { mp5: 'Leise und schnell. Gut für enge Räume.', m4a1: 'Genau auf jede Entfernung, aber laut.', pump: 'Stark auf kurze Entfernung, sehr laut.' }[k] || '')).join('')}</div>
  <h4>EXTRA</h4><div>${Object.entries(MI_EXTRA).map(([k, [n, d]]) => karte('x', k, k === A.x, n, d)).join('')}</div>
  <p class="mitasten">${IS_TOUCH ? '📢 Täter anrufen · 🔦 Lampe · Hand halten: befreien und festnehmen' : `<b>${keyName(BIND.abil)}</b> Täter anrufen · <b>${keyName(BIND.use)}</b> befreien und festnehmen · <b>4</b> Granate · <b>${keyName(BIND.walk)}</b> leise gehen`}</p></div></div>
- <div><button id="miBack">Zurück</button><button id="miGo" class="primary">Auf Sendung gehen</button></div>`);
+ <div><button id="miBack">Zurück</button><button id="miGo" class="primary">Auf Sendung gehen</button></div>`, true);
             document.querySelectorAll('[data-mi]').forEach(el => el.onclick = () => { const [g, k] = el.dataset.mi.split(':'); A[g] = g === 'e' ? +k : k; try { localStorage.setItem('miwahl', JSON.stringify(A)); } catch (e) { } miBriefing(); });
-            { const g = $('miPlan').getContext('2d'), s = 400 / COLS; radarLay(g, s, 1); const punkt = (r, c, t, on) => { g.fillStyle = on ? '#e47449' : '#13202f'; g.strokeStyle = '#f3eadb'; g.lineWidth = 3; g.beginPath(); g.arc((c + 0.5) * s, (r + 0.5) * s, 17, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#f3eadb'; g.font = 'bold 20px Barlow, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, (c + 0.5) * s, (r + 0.5) * s + 1); }; M.eingaenge.forEach((e, i) => punkt(e.at[0], e.at[1], i + 1, i === A.e)); }
+            miKarteAn();
             $('miBack').onclick = leaveGame; $('miGo').onclick = miStart;
         }
 
         // ── Aufbau: Geiseln und Täter jedes Mal woanders
         function miFelder(z) { const [l, x0, y0, x1, y1] = z, o = []; for (let r = y0; r <= y1; r++) for (let c = x0; c <= x1; c++) if (walkL(r, c, l) && !/[1-5D]/.test(chAt(r, c, l))) o.push({ r, c, l }); return o; }
-        function miStart() {
+        function miStart() { miKarteAus();
             const M = MI.M, p = player, A = MI.wahl, E = M.eingaenge[A.e];
             for (const b of bots) scene.remove(b.mesh); bots.length = 0; clearDrops(); clearNades(); clearBlood(); $('killfeed').innerHTML = '';
             Object.assign(CFG, CFG_DEF, { skill: 0 }); applyCfg(); // feste Regeln (nicht gespeichert)
