@@ -3414,7 +3414,7 @@
 "Kurier flieht in *":"Courier flees in *",
 "[*] * fahren":"[*] Drive *",
 "Hand antippen: * fahren":"Tap hand: Drive *",
-"Stick: Gas und Lenken, nach unten bremsen · Sprung-Knopf: Handbremse · Ducken: Ansicht · Hand: aussteigen":"Stick: throttle and steering, pull down to brake · Jump button: handbrake · Crouch: view · Hand: get out",
+"Lenkrad links · Gas und Bremse rechts · P: Handbremse · 🎥: Ansicht · Hand: aussteigen":"Steering wheel left · Throttle and brake right · P: handbrake · 🎥: view · Hand: get out","BREMSE":"BRAKE","Lenkrad":"Steering wheel",
 "Sprung-Knopf doppelt tippen: fliegen · Map-Editor: ☰ antippen":"Double-tap the jump button: fly · Map editor: tap ☰",
 "* doppelt drücken: fliegen · Map-Editor: Esc drücken":"Press * twice: fly · Map editor: press Esc",
 "* doppelt drücken: fliegen · Map-Editor: Esc drücken · 🧱 Baumodus: B":"Press * twice: fly · Map editor: press Esc · 🧱 Build mode: B",

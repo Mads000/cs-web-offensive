@@ -181,6 +181,20 @@ body.ex #timer, body.ex #aliveL, body.ex #aliveR, body.ex #money, body.ex #tBuy 
 .mob #tUse { right: 236px; bottom: 72px; width: 52px; height: 52px }
 .mob #tPing { right: 239px; bottom: 134px; width: 46px; height: 46px }
 .mob #tAbil { right: 239px; bottom: 188px; width: 46px; height: 46px }
+/* ── Fahren am Handy: Lenkrad links, Gas und Bremse rechts ── */
+#tLenk, #tGas, #tBrems { display: none }
+.mob.fahr #tLenk { display: block; position: absolute; left: max(38px, env(safe-area-inset-left)); bottom: 34px; width: 164px; height: 164px; pointer-events: auto; touch-action: none; color: rgba(242,239,233,.8); background: radial-gradient(circle, rgba(10,14,20,.5) 62%, transparent 71%); border-radius: 50%; transform: scale(var(--tbs,1)); transform-origin: 0 100% }
+#tLenk svg { width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)) }
+.mob.fahr #tGas, .mob.fahr #tBrems { display: flex; flex-direction: column; line-height: 1 }
+.mob.fahr #tGas { right: max(34px, env(safe-area-inset-right)); bottom: 28px; width: 104px; height: 128px; border-radius: 22px; font-size: 34px; background: radial-gradient(circle at 50% 30%, rgba(74,176,120,.66), rgba(22,92,62,.62)); border-color: rgba(170,240,200,.55) }
+.mob.fahr #tBrems { right: calc(max(34px, env(safe-area-inset-right)) + 118px); bottom: 28px; width: 86px; height: 92px; border-radius: 20px; font-size: 24px; background: radial-gradient(circle at 50% 30%, rgba(232,98,72,.62), rgba(150,40,30,.58)); border-color: rgba(255,175,155,.55) }
+#tGas small, #tBrems small { margin-top: 6px; font: 700 12px 'Barlow Condensed', Arial, sans-serif; letter-spacing: .12em }
+.mob.fahr #tstick, .mob.fahr #tFire, .mob.fahr #tReload, .mob.fahr #tWalk, .mob.fahr #tScope, .mob.fahr #tPing, .mob.fahr #tAbil, .mob.fahr #tNext, .mob.fahr #tBuy, .mob.fahr.fahraus #tFire2 { display: none !important }
+.mob.fahr #tJump, .mob.fahr #tCrouch, .mob.fahr #tUse { left: auto !important; top: auto !important; width: 54px; height: 54px }
+.mob.fahr #tJump { right: calc(max(34px, env(safe-area-inset-right)) + 134px) !important; bottom: 134px !important; font-size: 0 }
+.mob.fahr #tCrouch { right: calc(max(34px, env(safe-area-inset-right)) + 70px) !important; bottom: 172px !important; font-size: 0 }
+.mob.fahr #tUse { right: max(34px, env(safe-area-inset-right)) !important; bottom: 172px !important }
+.mob.fahr #tJump::after { content: 'P'; font: 700 24px 'Barlow Condensed', Arial, sans-serif } .mob.fahr #tCrouch::after { content: '🎥'; font-size: 20px; filter: grayscale(1) brightness(2.6) }
 /* ── Handy-Kaufmenü: alle Kategorien nebeneinander, kompakte Karten → kein Scrollen ── */
 body.mob #buy .bhead { padding: 6px 14px }
 body.mob #buy .bgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 6px 10px }
