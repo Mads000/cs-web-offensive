@@ -106,7 +106,7 @@
         const lvlOf = xp => Math.floor(Math.sqrt(xp / 60)) + 1, xpFor = l => 60 * (l - 1) * (l - 1), rankOf = l => RANKS[Math.min(RANKS.length - 1, Math.floor((l - 1) / 3))];
         const ACHS = [ // [id, Icon, Name, Beschreibung, Bedingung(Statistik, Level)]
             ['first', '🩸', 'Erstes Blut', 'Erziele Deinen ersten Kill', s => s.kills >= 1], ['k100', '💯', 'Hundert', '100 Kills', s => s.kills >= 100], ['k1000', '☠️', 'Tausend Tode', '1.000 Kills', s => s.kills >= 1000],
-            ['hs50', '🎯', 'Kopfgeldjäger', '50 Headshots', s => s.hs >= 50], ['knife', '🔪', 'Klingenmeister', 'Kill mit dem Messer', s => s.knife >= 1], ['awp', '🔭', 'Scharfschütze', '10 Kills mit der AWP', s => s.awp >= 10],
+            ['hs50', '🎯', 'Kopfgeldjäger', '50 Headshots', s => s.hs >= 50], ['knife', '🔪', 'Klingenmeister', 'Kill mit dem Messer', s => s.knife >= 1], ['awp', '🔭', 'Scharfschütze', '10 Kills mit der Titan .338', s => s.awp >= 10],
             ['ace', '⭐', 'Ass', '5 Kills, ohne zu sterben', s => s.ace >= 1], ['plant', '💣', 'Sprengmeister', 'Bombe 10× legen', s => s.plant >= 10], ['defuse', '🧯', 'Entschärfer', 'Bombe entschärfen', s => s.defuse >= 1],
             ['win1', '🏆', 'Erster Sieg', 'Ein Match gewinnen', s => s.wins >= 1], ['win25', '👑', 'Champion', '25 Matches gewinnen', s => s.wins >= 25], ['m10', '🎮', 'Stammspieler', '10 Matches spielen', s => s.matches >= 10],
             ['glwin', '⚔️', 'Gladiator', 'Gauntlet oder 1v1 gewinnen', s => s.glwins >= 1], ['cases', '📦', 'Sammler', '25 Cases öffnen', s => s.cases >= 25], ['made', '🛠', 'Baumeister', 'Eigene Karte oder Arena speichern', s => s.made >= 1],
@@ -120,7 +120,7 @@
             else if (ev === 'duck') { add('ducks'); xp += 2; if (x.gold) { add('gducks'); xp += 8; } if (st.ducks >= 10 && !store.inv.includes('knife_duck')) { store.inv.push('knife_duck'); saveStore(); toast('🎁 Belohnung freigeschaltet!', 'Butterfly | Quietscheente – jetzt im Inventar'); }
                 if (st.ducks >= 20 && !st.duckHat) { st.duckHat = 1; toast('🎁 Entenhut freigeschaltet!', 'Inventar → Agenten: aufsetzen'); }
                 if (st.ducks >= 100 && !st.goldDuck) { st.goldDuck = 1; toast('🎁 Goldente freigeschaltet!', 'Neuer Agent im Inventar'); }
-                if (st.ducks >= 500 && !store.inv.includes('awp_duck')) { store.inv.push('awp_duck'); saveStore(); toast('🎁 AWP | Ententeich freigeschaltet!', 'Jetzt im Inventar'); } }
+                if (st.ducks >= 500 && !store.inv.includes('awp_duck')) { store.inv.push('awp_duck'); saveStore(); toast('🎁 Titan .338 | Ententeich freigeschaltet!', 'Jetzt im Inventar'); } }
             else if (ev === 'dhend') { add('dhgames'); xp += Math.min(150, Math.round((x.score || 0) / 2)); }
             else if (ev === 'match' || ev === 'glmatch') { add('matches'); add('coins', x.won ? 100 : 20); toast('🪙 +' + (x.won ? 100 : 20) + ' Coins', (x.won ? 'Sieg' : 'Niederlage') + ' · Kills geben je 10 Coins · Shop im Hauptmenü'); xp += 50; if (x.won) { add(ev === 'match' ? 'wins' : 'glwins'); xp += 100; } }
             const before = lvlOf(PRG.xp); PRG.xp += xp; const lv = lvlOf(PRG.xp);
@@ -2373,15 +2373,15 @@
         // =====================================================================
         const W = {
             knife: { key: 'knife', name: 'Butterfly', slot: 3, dmg: 50, rate: 0.5, melee: true, snd: 'knife', speed: 7 },
-            usp: { key: 'usp', name: 'USP .45', slot: 2, dmg: 34, rate: 0.17, mag: 12, res: 100, reload: 2.2, spread: 0.011, auto: false, price: 500, recoil: 0.012, snd: 'pistol', acc: 0.3, speed: 6.5 },
-            glock: { key: 'glock', name: 'Glock-18', slot: 2, dmg: 28, rate: 0.15, mag: 20, res: 120, reload: 2.2, spread: 0.013, auto: false, price: 400, recoil: 0.01, snd: 'pistol', acc: 0.3, speed: 6.5 },
-            deagle: { key: 'deagle', name: 'Desert Eagle', slot: 2, dmg: 63, rate: 0.28, mag: 7, res: 35, reload: 2.2, spread: 0.012, auto: false, price: 650, recoil: 0.035, snd: 'pistol', acc: 0.3, speed: 6.5 },
-            pump: { key: 'pump', name: 'Pump Shotgun', slot: 1, dmg: 11, pellets: 8, rate: 0.9, mag: 8, res: 32, reload: 3.2, spread: 0.05, auto: false, price: 1700, recoil: 0.045, snd: 'pump', acc: 0.3, speed: 6.2 },
-            mp5: { key: 'mp5', name: 'MP5 Navy', slot: 1, dmg: 26, rate: 0.08, mag: 30, res: 120, reload: 2.6, spread: 0.015, auto: true, price: 1500, recoil: 0.006, snd: 'smg', acc: 0.3, speed: 6.5 },
-            ak47: { key: 'ak47', name: 'AK-47', slot: 1, dmg: 36, rate: 0.1, mag: 30, res: 90, reload: 2.5, spread: 0.009, auto: true, price: 2500, recoil: 0.017, snd: 'rifle', acc: 0.35, speed: 6 },
-            m4a1: { key: 'm4a1', name: 'M4A1', slot: 1, dmg: 33, rate: 0.09, mag: 30, res: 90, reload: 3.0, spread: 0.008, auto: true, price: 3100, recoil: 0.013, snd: 'rifle', acc: 0.37, speed: 6 },
-            awp: { key: 'awp', name: 'AWP', slot: 1, dmg: 115, rate: 1.45, mag: 10, res: 30, reload: 3.6, spread: 0.08, scopedSpread: 0.0006, auto: false, price: 4750, recoil: 0.06, snd: 'awp', acc: 0.55, scope: true, speed: 5 },
-            scout: { key: 'scout', name: 'Scout', slot: 1, dmg: 88, rate: 1.15, mag: 10, res: 30, reload: 2.9, spread: 0.05, scopedSpread: 0.0008, auto: false, price: 1700, recoil: 0.045, snd: 'scout', acc: 0.75, scope: true, speed: 6.2 },
+            usp: { key: 'usp', name: 'Whisper .45', slot: 2, dmg: 34, rate: 0.17, mag: 12, res: 100, reload: 2.2, spread: 0.011, auto: false, price: 500, recoil: 0.012, snd: 'pistol', acc: 0.3, speed: 6.5 },
+            glock: { key: 'glock', name: 'Striker 17', slot: 2, dmg: 28, rate: 0.15, mag: 20, res: 120, reload: 2.2, spread: 0.013, auto: false, price: 400, recoil: 0.01, snd: 'pistol', acc: 0.3, speed: 6.5 },
+            deagle: { key: 'deagle', name: 'Goliath .50', slot: 2, dmg: 63, rate: 0.28, mag: 7, res: 35, reload: 2.2, spread: 0.012, auto: false, price: 650, recoil: 0.035, snd: 'pistol', acc: 0.3, speed: 6.5 },
+            pump: { key: 'pump', name: 'Breacher 12', slot: 1, dmg: 11, pellets: 8, rate: 0.9, mag: 8, res: 32, reload: 3.2, spread: 0.05, auto: false, price: 1700, recoil: 0.045, snd: 'pump', acc: 0.3, speed: 6.2 },
+            mp5: { key: 'mp5', name: 'Phantom 9', slot: 1, dmg: 26, rate: 0.08, mag: 30, res: 120, reload: 2.6, spread: 0.015, auto: true, price: 1500, recoil: 0.006, snd: 'smg', acc: 0.3, speed: 6.5 },
+            ak47: { key: 'ak47', name: 'Reaper 47', slot: 1, dmg: 36, rate: 0.1, mag: 30, res: 90, reload: 2.5, spread: 0.009, auto: true, price: 2500, recoil: 0.017, snd: 'rifle', acc: 0.35, speed: 6 },
+            m4a1: { key: 'm4a1', name: 'Raptor MK4', slot: 1, dmg: 33, rate: 0.09, mag: 30, res: 90, reload: 3.0, spread: 0.008, auto: true, price: 3100, recoil: 0.013, snd: 'rifle', acc: 0.37, speed: 6 },
+            awp: { key: 'awp', name: 'Titan .338', slot: 1, dmg: 115, rate: 1.45, mag: 10, res: 30, reload: 3.6, spread: 0.08, scopedSpread: 0.0006, auto: false, price: 4750, recoil: 0.06, snd: 'awp', acc: 0.55, scope: true, speed: 5 },
+            scout: { key: 'scout', name: 'Longbow SR-7', slot: 1, dmg: 88, rate: 1.15, mag: 10, res: 30, reload: 2.9, spread: 0.05, scopedSpread: 0.0008, auto: false, price: 1700, recoil: 0.045, snd: 'scout', acc: 0.75, scope: true, speed: 6.2 },
             he: { key: 'he', name: 'HE-Granate', slot: 4, nade: true, price: 300, speed: 6.8 },
             smoke: { key: 'smoke', name: 'Smoke', slot: 4, nade: true, price: 300, speed: 6.8 },
             flash: { key: 'flash', name: 'Flashbang', slot: 4, nade: true, price: 200, speed: 6.8 },
@@ -2395,12 +2395,12 @@
         // Einsatz-Waffen (Missionen & Erkunden): eigene Werte auf Basis von W, W selbst bleibt für die alten Modi unverändert.
         // ads = Streuung beim Zielen (Faktor) · visier = Höhe der Visierlinie am Modell · laut = Hörweite des Schusses in Metern · leise = Schalldämpfer · einzeln = Patronen einzeln nachladen
         const EINSATZ = {
-            m4a1: { name: 'M4 Kompakt', dmg: 48, rate: 0.085, res: 90, reload: 2.4, spread: 0.022, recoil: 0.011, ads: 0.2, visier: 0.0957, laut: 60, rolle: 'Sturmgewehr', info: 'Für jede Lage. Stark auf mittlere Distanz, aber laut.' },
-            mp5: { name: 'MP5 SD', dmg: 36, res: 90, reload: 2.2, spread: 0.02, recoil: 0.005, ads: 0.25, visier: 0.095, laut: 10, leise: true, snd: 'leise', speed: 6.6, rolle: 'Maschinenpistole', info: 'Schallgedämpft und ruhig. Ideal, um unbemerkt vorzurücken.' },
-            pump: { name: 'Breacher 12', dmg: 16, mag: 6, res: 18, reload: 0.55, einzeln: true, spread: 0.05, ads: 0.7, visier: 0.0913, laut: 65, rolle: 'Schrotflinte', info: 'Stoppt jeden im Raum. Schwach auf Distanz, lädt Patrone für Patrone.' },
-            scout: { name: 'SR-7 Präzision', dmg: 130, mag: 5, res: 15, laut: 75, rolle: 'Präzisionsgewehr', info: 'Ein Treffer genügt. Für Dächer und lange Gassen, schlecht im Haus.' },
-            usp: { name: 'USP SD', dmg: 36, res: 36, reload: 1.8, spread: 0.018, ads: 0.25, visier: 0.066, laut: 10, leise: true, snd: 'leise', rolle: 'Pistole', info: 'Schallgedämpft, 12 Schuss.' },
-            glock: { name: 'Glock 17', dmg: 32, rate: 0.12, mag: 17, res: 51, reload: 1.7, spread: 0.02, ads: 0.28, visier: 0.066, laut: 45, rolle: 'Pistole', info: 'Schnell und 17 Schuss, dafür laut.' },
+            m4a1: { dmg: 48, rate: 0.085, res: 90, reload: 2.4, spread: 0.022, recoil: 0.011, ads: 0.2, visier: 0.0957, laut: 60, rolle: 'Sturmgewehr', info: 'Für jede Lage. Stark auf mittlere Distanz, aber laut.' },
+            mp5: { dmg: 36, res: 90, reload: 2.2, spread: 0.02, recoil: 0.005, ads: 0.25, visier: 0.095, laut: 10, leise: true, snd: 'leise', speed: 6.6, rolle: 'Maschinenpistole', info: 'Schallgedämpft und ruhig. Ideal, um unbemerkt vorzurücken.' },
+            pump: { dmg: 16, mag: 6, res: 18, reload: 0.55, einzeln: true, spread: 0.05, ads: 0.7, visier: 0.0913, laut: 65, rolle: 'Schrotflinte', info: 'Stoppt jeden im Raum. Schwach auf Distanz, lädt Patrone für Patrone.' },
+            scout: { dmg: 130, mag: 5, res: 15, laut: 75, rolle: 'Präzisionsgewehr', info: 'Ein Treffer genügt. Für Dächer und lange Gassen, schlecht im Haus.' },
+            usp: { dmg: 36, res: 36, reload: 1.8, spread: 0.018, ads: 0.25, visier: 0.066, laut: 10, leise: true, snd: 'leise', rolle: 'Pistole', info: 'Schallgedämpft, 12 Schuss.' },
+            glock: { dmg: 32, rate: 0.12, mag: 17, res: 51, reload: 1.7, spread: 0.02, ads: 0.28, visier: 0.066, laut: 45, rolle: 'Pistole', info: 'Schnell und 17 Schuss, dafür laut.' },
             flash: { name: 'Blendgranate', rolle: 'Granate', info: 'Blendet alle, die hinsehen.' },
             smoke: { name: 'Rauchgranate', rolle: 'Granate', info: 'Nimmt Gegnern die Sicht.' }
         };
@@ -2887,34 +2887,34 @@
         const vm = new THREE.Group(); camera.add(vm); const vmModels = {}; for (const k in W) { vmModels[k] = makeViewModel(k); vm.add(vmModels[k]); }
         for (const k in vmModels) vmModels[k].traverse(o => { if (o.isMesh && (o.material.isMeshLambertMaterial || o.material.isMeshToonMaterial || o.material.isMeshStandardMaterial) && o.material.color.getHex() !== 0xd2a679 && !o.userData.ns) { o.material = o.material.clone(); o.userData.oc = o.material.color.getHex(); } }); for (const k in vmModels) inkify(vmModels[k], 0.35, 1);// ================= SKINS & CASES =================
         const SKINS = [
-            { id: 'glock_candy', w: 'glock', n: 'Glock-18 | Candy Apple', c: 0xc23b22, r: 1 },
-            { id: 'usp_royal', w: 'usp', n: 'USP .45 | Royal Blue', c: 0x2255cc, r: 1 },
-            { id: 'mp5_moss', w: 'mp5', n: 'MP5 | Mossgrün', c: 0x55aa44, r: 1 },
-            { id: 'ak_jungle', w: 'ak47', n: 'AK-47 | Jungle', c: 0x4a7a3a, r: 1 },
-            { id: 'm4_urban', w: 'm4a1', n: 'M4A1 | Urban Storm', c: 0x7a8aa0, r: 1 },
-            { id: 'deagle_night', w: 'deagle', n: 'Desert Eagle | Midnight', c: 0x223355, r: 1 },
-            { id: 'glock_fade', w: 'glock', n: 'Glock-18 | Fade', c: 0xcc66ff, r: 2 },
-            { id: 'mp5_toxic', w: 'mp5', n: 'MP5 | Toxic', c: 0x66ff44, r: 2 },
-            { id: 'ak_red', w: 'ak47', n: 'AK-47 | Redline', c: 0xd03030, r: 2 },
-            { id: 'm4_asiimov', w: 'm4a1', n: 'M4A1 | Asiimov', c: 0xff8c20, r: 2 },
-            { id: 'awp_neon', w: 'awp', n: 'AWP | Neon Rider', c: 0x9933ff, r: 2 },
-            { id: 'scout_frost', w: 'scout', n: 'Scout | Frostbite', c: 0x9fd3ff, r: 1 },
-            { id: 'scout_ember', w: 'scout', n: 'Scout | Ember', c: 0xff6a2a, c2: 0x1a0a05, p: 'tiger', r: 2 },
-            { id: 'scout_viper', w: 'scout', n: 'Scout | Viper', c: 0x3dff9a, c2: 0x0a140f, p: 'neon', r: 3 },
-            { id: 'deagle_blaze', w: 'deagle', n: 'Desert Eagle | Blaze', c: 0xff7020, r: 3 },
-            { id: 'awp_dragon', w: 'awp', n: 'AWP | Dragon Lore', c: 0xe0b84a, r: 3 },
-            { id: 'ak_gold', w: 'ak47', n: 'AK-47 | Gold Arabesque', c: 0xd4af37, r: 3 },
+            { id: 'glock_candy', w: 'glock', n: 'Striker 17 | Candy Apple', c: 0xc23b22, r: 1 },
+            { id: 'usp_royal', w: 'usp', n: 'Whisper .45 | Royal Blue', c: 0x2255cc, r: 1 },
+            { id: 'mp5_moss', w: 'mp5', n: 'Phantom 9 | Mossgrün', c: 0x55aa44, r: 1 },
+            { id: 'ak_jungle', w: 'ak47', n: 'Reaper 47 | Jungle', c: 0x4a7a3a, r: 1 },
+            { id: 'm4_urban', w: 'm4a1', n: 'Raptor MK4 | Urban Storm', c: 0x7a8aa0, r: 1 },
+            { id: 'deagle_night', w: 'deagle', n: 'Goliath .50 | Midnight', c: 0x223355, r: 1 },
+            { id: 'glock_fade', w: 'glock', n: 'Striker 17 | Fade', c: 0xcc66ff, r: 2 },
+            { id: 'mp5_toxic', w: 'mp5', n: 'Phantom 9 | Toxic', c: 0x66ff44, r: 2 },
+            { id: 'ak_red', w: 'ak47', n: 'Reaper 47 | Redline', c: 0xd03030, r: 2 },
+            { id: 'm4_asiimov', w: 'm4a1', n: 'Raptor MK4 | Asiimov', c: 0xff8c20, r: 2 },
+            { id: 'awp_neon', w: 'awp', n: 'Titan .338 | Neon Rider', c: 0x9933ff, r: 2 },
+            { id: 'scout_frost', w: 'scout', n: 'Longbow SR-7 | Frostbite', c: 0x9fd3ff, r: 1 },
+            { id: 'scout_ember', w: 'scout', n: 'Longbow SR-7 | Ember', c: 0xff6a2a, c2: 0x1a0a05, p: 'tiger', r: 2 },
+            { id: 'scout_viper', w: 'scout', n: 'Longbow SR-7 | Viper', c: 0x3dff9a, c2: 0x0a140f, p: 'neon', r: 3 },
+            { id: 'deagle_blaze', w: 'deagle', n: 'Goliath .50 | Blaze', c: 0xff7020, r: 3 },
+            { id: 'awp_dragon', w: 'awp', n: 'Titan .338 | Dragon Lore', c: 0xe0b84a, r: 3 },
+            { id: 'ak_gold', w: 'ak47', n: 'Reaper 47 | Gold Arabesque', c: 0xd4af37, r: 3 },
             { id: 'knife_fade', w: 'knife', n: 'Butterfly | Fade', c: 0xff66cc, r: 4 },
             { id: 'knife_doppler', w: 'knife', n: 'Butterfly | Doppler', c: 0x4466ff, r: 4 },
-            { id: 'mp5_carbon', w: 'mp5', n: 'MP5 | Carbon', c: 0x3b4148, c2: 0x1c1f23, p: 'carbon', r: 1 },
-            { id: 'm4_wood', w: 'm4a1', n: 'M4A1 | Woodland', c: 0x55663a, c2: 0x2f3a22, c3: 0x8a7a50, p: 'camo', r: 1 },
-            { id: 'pump_tiger', w: 'pump', n: 'Pump Shotgun | Tiger', c: 0xe08a2a, c2: 0x1a1208, p: 'tiger', r: 2 },
-            { id: 'usp_neon', w: 'usp', n: 'USP .45 | Neon Grid', c: 0x00e5ff, c2: 0x0a0f1a, p: 'neon', r: 3 },
-            { id: 'ak_neon', w: 'ak47', n: 'AK-47 | Neon Revolution', c: 0xff3df0, c2: 0x120a1a, p: 'neon', r: 3 },
+            { id: 'mp5_carbon', w: 'mp5', n: 'Phantom 9 | Carbon', c: 0x3b4148, c2: 0x1c1f23, p: 'carbon', r: 1 },
+            { id: 'm4_wood', w: 'm4a1', n: 'Raptor MK4 | Woodland', c: 0x55663a, c2: 0x2f3a22, c3: 0x8a7a50, p: 'camo', r: 1 },
+            { id: 'pump_tiger', w: 'pump', n: 'Breacher 12 | Tiger', c: 0xe08a2a, c2: 0x1a1208, p: 'tiger', r: 2 },
+            { id: 'usp_neon', w: 'usp', n: 'Whisper .45 | Neon Grid', c: 0x00e5ff, c2: 0x0a0f1a, p: 'neon', r: 3 },
+            { id: 'ak_neon', w: 'ak47', n: 'Reaper 47 | Neon Revolution', c: 0xff3df0, c2: 0x120a1a, p: 'neon', r: 3 },
             { id: 'knife_tiger', w: 'knife', n: 'Butterfly | Tiger Tooth', c: 0xf0b030, c2: 0x2a1600, p: 'tiger', r: 4 },
             { id: 'knife_duck', w: 'knife', n: 'Butterfly | Quietscheente', c: 0xffd84a, c2: 0xf2a227, p: 'duck', r: 4, noCase: 1 }, // Belohnung Entenjagd (10 Enten)
-            { id: 'ak_britannia', w: 'ak47', n: 'AK-47 | Britannia', c: 0xc8102e, c2: 0x012169, p: 'ujack', r: 3 }, { id: 'm4_union', w: 'm4a1', n: 'M4A1 | Union', c: 0xc8102e, c2: 0x012169, p: 'ujack', r: 2 }, { id: 'deagle_coolbrit', w: 'deagle', n: 'Desert Eagle | Cool Britannia', c: 0xc8102e, c2: 0x1c1e22, p: 'ujack', r: 2 }, // Britpop: Union-Jack-Skins
-            { id: 'awp_duck', w: 'awp', n: 'AWP | Ententeich', c: 0xffd84a, c2: 0xf2a227, p: 'duck', r: 4, noCase: 1 } // Belohnung Entenjagd (500 Enten)
+            { id: 'ak_britannia', w: 'ak47', n: 'Reaper 47 | Britannia', c: 0xc8102e, c2: 0x012169, p: 'ujack', r: 3 }, { id: 'm4_union', w: 'm4a1', n: 'Raptor MK4 | Union', c: 0xc8102e, c2: 0x012169, p: 'ujack', r: 2 }, { id: 'deagle_coolbrit', w: 'deagle', n: 'Goliath .50 | Cool Britannia', c: 0xc8102e, c2: 0x1c1e22, p: 'ujack', r: 2 }, // Britpop: Union-Jack-Skins
+            { id: 'awp_duck', w: 'awp', n: 'Titan .338 | Ententeich', c: 0xffd84a, c2: 0xf2a227, p: 'duck', r: 4, noCase: 1 } // Belohnung Entenjagd (500 Enten)
         ];
         // Muster je Skin: [muster, farbe2, farbe3]
         const SKIN_LOOK = { glock_candy: ['solid'], usp_royal: ['solid'], mp5_moss: ['camo', 0x2d4a24, 0x8fb070], ak_jungle: ['camo', 0x2a3a20, 0x8a7a50], m4_urban: ['camo', 0x4a5568, 0xb8c0cc], deagle_night: ['stripes', 0x0e1424], glock_fade: ['fade', 0xff5fb0, 0xffd34d], mp5_toxic: ['stripes', 0x111111], ak_red: ['stripes', 0x141414], m4_asiimov: ['asiimov', 0x1a1a1a], awp_neon: ['neon', 0x0d0a16], deagle_blaze: ['fade', 0xffb020, 0xfff060], awp_dragon: ['dragon', 0x2f6b3a, 0xc0392b], ak_gold: ['gold', 0x7a5a10], knife_fade: ['fade', 0x8a5cff, 0xffd34d], knife_doppler: ['doppler', 0x0a0f3a] };
@@ -3569,7 +3569,7 @@
             if (DM.on || (GL.on && GL.v1)) { /* Deathmatch & 1v1: keine Waffen-Drops */ } else if (e.isPlayer) { if (e.weapons[1]) { const dd = dropWeapon(e.weapons[1].def, e.x, e.z, e.weapons[1].ammo, e.weapons[1].res, e.weapons[1].sk, e.y); if (dd && NET.on) { dd.did = NET.pid + '-' + dropSeq++; netSend({ type: 'wdrop', w: dd.def.key, x: dd.x, y: dd.y, z: dd.z, a: dd.ammo, rs: dd.res, did: dd.did, sk: dd.sk }); } e.weapons[1] = null; } }
             else if (!e.remote && e.weapon && e.weapon.slot === 1) { const dd = dropWeapon(e.weapon, e.x, e.z, e.weapon.mag, 0, null, e.y); if (dd && NET.on && NET.host) { dd.did = NET.pid + '-' + dropSeq++; netSend({ type: 'wdrop', w: dd.def.key, x: dd.x, y: dd.y, z: dd.z, a: dd.ammo, rs: dd.res, did: dd.did, sk: null }); } }
             if (att && att !== e) { if (att.team !== e.team || GL.on || DM.on) { att.kills++; botUltAdd(att); att.money = Math.min(16000, att.money + (w && w.key === 'knife' ? 1500 : w && w.key === 'awp' ? 100 : 300)); dmRefill(att); if (att.isPlayer) { sfx('kill'); killPop(e.name, hs); killBanner(); ultAdd(1); } if (GL.on && att.glP && att.glP.vamp && att.alive) att.health = Math.min(att.maxHP || 100, att.health + 10 * att.glP.vamp); } else att.kills--; } killfeed(att, e, w, hs);
-            if (NET.on && (e.isPlayer || (NET.host && !e.remote))) netSend({ type: 'kf', ap: att ? (att.isPlayer ? NET.pid : att.pid || null) : null, an: att ? att.name : null, at: att ? att.team : '', vn: e.name, vt: e.team, w: w ? w.name : null, hs: !!hs, rw: w && (w.key === 'knife' || w.name === 'Butterfly' || w.name === 'Karambit') ? 1500 : w && (w.key === 'awp' || w.name === 'AWP') ? 100 : 300, x: e.x, y: e.y || 0, z: e.z }); dmHealSpawn(e.x, e.y, e.z); if (G.bomb.carrier === e && G.bomb.state === 'carried') { G.bomb.state = 'dropped'; G.bomb.x = e.x; G.bomb.z = e.z; G.bomb.y = e.y || 0; G.bomb.carrier = null; bombMesh.visible = true; bombMesh.position.set(e.x, G.bomb.y, e.z); if (e.isPlayer) e.weapons[5] = null; }
+            if (NET.on && (e.isPlayer || (NET.host && !e.remote))) netSend({ type: 'kf', ap: att ? (att.isPlayer ? NET.pid : att.pid || null) : null, an: att ? att.name : null, at: att ? att.team : '', vn: e.name, vt: e.team, w: w ? w.name : null, hs: !!hs, rw: w && (w.key === 'knife' || w.name === 'Butterfly' || w.name === 'Karambit') ? 1500 : w && (w.key === 'awp' || w.name === W.awp.name) ? 100 : 300, x: e.x, y: e.y || 0, z: e.z }); dmHealSpawn(e.x, e.y, e.z); if (G.bomb.carrier === e && G.bomb.state === 'carried') { G.bomb.state = 'dropped'; G.bomb.x = e.x; G.bomb.z = e.z; G.bomb.y = e.y || 0; G.bomb.carrier = null; bombMesh.visible = true; bombMesh.position.set(e.x, G.bomb.y, e.z); if (e.isPlayer) e.weapons[5] = null; }
             if (e.isPlayer) playerDie(att); else { e.mesh.rotation.x = -Math.PI / 2; e.mesh.scale.y = 1; e.crouch = false; e.mesh.position.set(e.x, (e.y || 0) + 0.3, e.z); e.target = null; e.flash.visible = false; } checkRoundEnd();
         }
         function playerDie(att) { const p = player; $('sub').textContent = ''; $('msg').textContent = ''; /* alte Hinweise (z.B. „Taste [5]“) weg */ p.scoped = false; setScoped(false); p.weapons[5] = null; if (DM.on) { $('dead').style.display = 'block'; $('dead').firstElementChild.innerHTML = (att ? `Von <span class="${att.team === 'CT' ? 'ct' : 't'}">${att.name}</span> getötet` : 'Gestorben') + '<div id="dmresp" style="font-size:16px;margin-top:10px;color:var(--hl)">Respawn in 3</div>'; closeBuy(); return; } if (GL.on) { $('dead').style.display = 'block'; $('dead').firstElementChild.innerHTML = (att ? `Von <span class="${att.team === 'CT' ? 'ct' : 't'}">${att.name}</span> eliminiert` : 'Eliminiert') + '<div style="font-size:13px;color:#aaa;margin-top:8px">🚁 Freecam: WASD fliegen · Leertaste/Strg hoch/runter</div>'; startFreecam(); return; } $('dead').style.display = 'block'; $('dead').firstElementChild.innerHTML = (att ? `Du wurdest von <span class="${att.team === 'CT' ? 'ct' : 't'}">${att.name}</span> getötet` : 'Du bist gestorben') + '<div id="specname" style="font-size:16px;margin-top:6px;color:var(--hl)"></div><div style="font-size:12px;color:#aab4c0;margin-top:4px">' + (IS_TOUCH ? '◀ ▶ oder Tippen: Spieler wechseln' : 'Linksklick: nächsten Spieler beobachten') + '</div>'; closeBuy(); specTarget = null; cycleSpec(); }
@@ -3862,7 +3862,7 @@
         const AL_TIME = 60, AL_MODES = { // [Icon, Name, Beschreibung, Ziele gleichzeitig, Radius, bewegt]
             grid: ['🟦', 'Gridshot', '3 Ziele gleichzeitig · schnell umschalten', 3, 0.34, 0], flick: ['⚡', 'Flick', 'Ein Ziel taucht irgendwo auf · Reaktion zählt', 1, 0.3, 0],
             micro: ['🔬', 'Präzision', 'Winzige Ziele · Genauigkeit zählt', 1, 0.14, 0], strafe: ['↔️', 'Tracking', 'Ziele laufen seitlich · mitziehen & Counter-Strafe', 2, 0.3, 1] };
-        const AL_WEAPONS = { ak47: '🔫 AK-47', deagle: '🦅 Deagle', usp: '🔹 USP', awp: '🔭 AWP' };
+        const AL_WEAPONS = { ak47: '🔫 Reaper 47', deagle: '🦅 Goliath .50', usp: '🔹 Whisper .45', awp: '🔭 Titan .338' };
         const AL = { on: false, mode: 'grid', w: 'ak47', t: 0, shots: 0, hits: 0, score: 0, rts: [], targets: [], base: null, ended: false };
         const _alRay = new THREE.Raycaster(), _alV = new THREE.Vector3(), _alD = new THREE.Vector3();
         function alFree(x, y, z, yaw) { _alV.set(x, y, z); _alD.set(-Math.sin(yaw), 0, -Math.cos(yaw)); _alRay.set(_alV, _alD); _alRay.far = 40; const h = _alRay.intersectObjects(GA.cur ? GA.cur.meshes : mapMeshes, false)[0]; return h ? h.distance : 40; }
@@ -5541,7 +5541,7 @@ Ist die Taste schon belegt, werden beide Aktionen getauscht.</p>
             if (!C) return '<span>Regeln des Hosts werden geladen…</span>';
             const L = [C.rounds + ' Runden', C.teamSize + ' gegen ' + C.teamSize, (C.bots === 0 ? '🚫 Keine Bots' : 'Bots: ' + SKILL_LBL[C.skill]), '$ ' + C.money], F = [];
             if (C.agTheme) F.push(C.agTheme === 1 ? '🦆 Alle Enten' : 'Alle: ' + (NONDUCK[C.agTheme - 2] || {}).n);
-            if (C.hsOnly) F.push('🎯 Nur Headshots'); if (C.wpn) F.push(['', '🔫 Nur Pistolen', '🔭 Nur AWP'][C.wpn]); if (C.grav !== 100) F.push('🌙 Schwerkraft ' + C.grav + ' %');
+            if (C.hsOnly) F.push('🎯 Nur Headshots'); if (C.wpn) F.push(['', '🔫 Nur Pistolen', '🔭 Nur Titan .338'][C.wpn]); if (C.grav !== 100) F.push('🌙 Schwerkraft ' + C.grav + ' %');
             if (C.jump !== 100) F.push('🦘 Sprung ' + C.jump + ' %'); if (C.speed !== 100) F.push('⚡ Tempo ' + C.speed + ' %'); if (C.infAmmo) F.push('♾ Munition');
             return L.map(t => `<span>${t}</span>`).join('') + F.map(t => `<span class="fun">${t}</span>`).join('');
         }
@@ -5567,7 +5567,7 @@ Ist die Taste schon belegt, werden beide Aktionen getauscht.</p>
  ${sec('🎭 AUSSEHEN')}${sel('agTheme', 'Agenten-Thema', [0, 1, ...NONDUCK.map((a, i) => i + 2)], v => v === 0 ? 'Frei (jeder seinen)' : v === 1 ? '🦆 Alle sind Enten' : 'Alle: ' + NONDUCK[v - 2].n)}
  ${sec('🎉 SPASS-MODI')}
  ${sel('hsOnly', 'Nur Headshots', [0, 1], v => v ? 'An' : 'Aus')}
- ${sel('wpn', 'Waffen', [0, 1, 2], v => ['Alle', 'Nur Pistolen', 'Nur AWP'][v])}
+ ${sel('wpn', 'Waffen', [0, 1, 2], v => ['Alle', 'Nur Pistolen', 'Nur Titan .338'][v])}
  ${sel('grav', 'Schwerkraft', [100, 60, 30], v => v === 100 ? 'Normal' : v === 60 ? 'Mond (60 %)' : 'Weltraum (30 %)')}
  ${sel('jump', 'Sprunghöhe', [100, 140, 200], v => v + ' %')}
  ${sel('speed', 'Lauftempo', [100, 125, 150], v => v + ' %')}
@@ -7028,7 +7028,7 @@ Ist die Taste schon belegt, werden beide Aktionen getauscht.</p>
         ];
         const DH_PW = [['ex', '💥', 'Sprengmunition', 0xff7a30], ['rf', '🔫', 'Dauerfeuer', 0x46e07a], ['cl', '🔗', 'Combo-Halter', 0x3fa9ff]], DH_PWT = 20; // Kiste abschießen → 20 s Effekt für den Schützen
         const dhWin = by => DH.pw[by] && DH.pw[by].k === 'cl' ? 6 : 2.5; // Combo-Zeitfenster
-        const DH_WEAPONS = { ak47: ['🔫', 'AK-47', 'Allrounder · Deagle als Zweitwaffe'], pump: ['💥', 'Schrotflinte', 'Breite Streuung – stark gegen Schwärme'], awp: ['🔭', 'AWP', 'Nur Kopftreffer zählen – dafür ×2 Punkte'] };
+        const DH_WEAPONS = { ak47: ['🔫', 'Reaper 47', 'Allrounder · Goliath .50 als Zweitwaffe'], pump: ['💥', 'Breacher 12', 'Breite Streuung – stark gegen Schwärme'], awp: ['🔭', 'Titan .338', 'Nur Kopftreffer zählen – dafür ×2 Punkte'] };
         const DH_LOOKS = [[0xffd84a, 0xffd84a, 0xf5c93a], [0x8a6a4a, 0x1f6b3a, 0x6b7f9a], [0xf3f3ef, 0xf3f3ef, 0xe2e2dc]]; // Badeente, Stockente, Hausente
         const DH = { on: false, w: 'ak47', ducks: [], t: 0, id: 0, spawnT: 0, sendT: 0, sc: {}, ice: 0, frz: {}, combo: {}, fin: 0, rush: 0, ev: {}, fams: {}, me: { n: 0, gold: 0, sp: 0, cb: 0 }, ended: false, wave: 0, pw: {}, pwT: 16, myc: { n: 0, t: 0 } };
         const dhMe = () => NET.on ? NET.pid : 'me';
@@ -7744,7 +7744,7 @@ Ist die Taste schon belegt, werden beide Aktionen getauscht.</p>
             if (NET.on && NET.host) netSend({ type: 'glabil', bot: bots.indexOf(b), k: A.key, lv: A.lv, g: A.g, yaw: b.yaw });
         }
         // ================= GAUNTLET: SHOW – Arena-Ereignisse, plötzlicher Tod, Tipps & Störaktionen des Publikums (Bots machen offline mit) =================
-        const GL_EV = { glass: ['🥃', 'GLASKANONE', 'alle nur halbe HP'], turbo: ['⚡', 'TURBO', '+30 % Tempo'], pistol: ['🔫', 'PISTOLEN-DUELL', 'nur Desert Eagle'], dark: ['🌑', 'NACHT', 'kurze Sicht'] };
+        const GL_EV = { glass: ['🥃', 'GLASKANONE', 'alle nur halbe HP'], turbo: ['⚡', 'TURBO', '+30 % Tempo'], pistol: ['🔫', 'PISTOLEN-DUELL', 'nur Goliath .50'], dark: ['🌑', 'NACHT', 'kurze Sicht'] };
         const GL_SAB = { smoke: ['🌫', 'Rauch'], flash: ['✨', 'Blendgranate'], heal: ['🩹', 'Heilpaket'] }, GL_SD = 15; // plötzlicher Tod: letzte 15 s
         function glBan(txt) { let el = $('glBan'); if (!el) { el = document.createElement('div'); el.id = 'glBan'; $('hud').appendChild(el); } el.textContent = txt; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
         function glStat(k) { PRG.st[k] = (PRG.st[k] || 0) + 1; try { localStorage.setItem('prog', JSON.stringify(PRG)); } catch (e) { } }
