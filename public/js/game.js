@@ -665,7 +665,7 @@
                 wagen: [3, 29], sammeln: [5, 25], haeuser: ['Empfangshalle', 'Gepäckhalle', 'Stellwerk', 'Café', 'Direktion', 'Zug', 'Bahnsteig 2'], orte: {}, ruhig: ['Vorplatz', 'Brücke', 'Galerie', 'Gleis 1', 'Gleis 2'], gruppen: [1, 1, 1, 1], taeter: 8, waffen: ['glock', 'glock', 'mp5', 'mp5'], geduld: 120, zuender: 300, sollzeit: 210, laternen: []
             },
             lager: {
-                n: 'Lagerhalle', folge: 'Folge 4', ort: 'Verlassene Lagerhalle', map: 'de_lager', art: 'sturm', kurz: 'Kämpf dich Halle für Halle bis zum Boss vor.',
+                n: 'Lagerhalle', folge: 'Folge 4', ort: 'Verlassene Lagerhalle', map: 'de_lager', bilder: 2, art: 'sturm', kurz: 'Kämpf dich Halle für Halle bis zum Boss vor.',
                 lage: 'Eine Bande hat sich in der verlassenen Lagerhalle 7 verschanzt. Draußen stehen nur zwei Wachen, doch mit jeder Halle werden es mehr, und sie sind besser bewaffnet. Ganz hinten im Versand wartet ihr Boss.',
                 auftrag: ['Sichere Halle für Halle. Erst dann öffnet sich das nächste Tor.', 'An jedem Tor bekommst du Munition und Verbandszeug. Stirbst du, machst du dort weiter.', 'Nimm die Täter fest oder schalte sie aus. Festnahmen geben mehr Punkte.'],
                 eingaenge: [{ n: 'Ladehof', d: 'Vom Einsatzwagen an den Lastwagen vorbei zu Tor 1.', at: [3, 9, 0], yaw: -Math.PI / 2 }], wagen: [2, 4], sammeln: [6, 5], haeuser: [], orte: {}, ruhig: [], gruppen: [], taeter: 0, waffen: ['glock'], geduld: 0, sollzeit: 480, laternen: [],
@@ -705,7 +705,7 @@
                 haeuser: ['Empfangshalle', 'Gepäckhalle', 'Stellwerk', 'Café', 'Direktion', 'Zug'], orte: {}, beute: ['Geldtasche 1', 'Geldtasche 2', 'Geldtasche 3', 'Geldtasche 4', 'Geldtasche 5', 'Geldtasche 6'], sollzeit: 115, laternen: []
             },
             jagd: {
-                n: 'Verfolgungsjagd', folge: 'Folge 4', ort: 'Eulengrund', map: 'de_wald', art: 'jagd', kurz: 'Finde die Spuren im Wald und stoppe den Fluchtwagen des Kuriers.',
+                n: 'Verfolgungsjagd', folge: 'Folge 4', ort: 'Eulengrund', map: 'de_wald', bilder: 2, art: 'jagd', kurz: 'Finde die Spuren im Wald und stoppe den Fluchtwagen des Kuriers.',
                 lage: 'Ein Kurier versteckt sich mit einem Originalband im Eulengrund, einem Waldstück voller verlassener Häuser. Acht Täter decken ihn. Sobald er merkt, dass du ihm auf der Spur bist, flieht er mit dem Wagen.',
                 auftrag: ['Suche drei Spuren in den verlassenen Häusern.', 'Stoppe den Fluchtwagen: rammen oder schießen. Nimm den Kurier fest.', 'Fahrzeuge sind schnell, aber laut. Stell sie früh ab, wenn du leise bleiben willst.'],
                 eingaenge: [{ n: 'Motorrad', d: 'Schnell und wendig, passt zwischen die Bäume.', at: [79, 50, 0], yaw: Math.PI / 2, fz: 'motorrad' }, { n: 'Geländewagen', d: 'Schwer und stabil, gut zum Rammen.', at: [9, 48, 0], yaw: Math.PI / 2, fz: 'jeep' }, { n: 'Zu Fuß', d: 'Leise von Westen durch den Wald.', at: [42, 4, 0], yaw: -Math.PI / 2 }],
@@ -838,7 +838,7 @@
                     [1, 'liege', 16, 26, 'n', 1, 2], [1, 'liege', 19, 26, 'n', 1, 2], [1, 'liege', 22, 26, 'n', 1, 2], [1, 'vorhang', 18, 26, 'w', 2, 0], [1, 'vorhang', 21, 26, 'w', 2, 0], [1, 'tropf', 17, 26, 'n', 1, 1], [1, 'rollstuhl', 23, 23, 'n', 1, 1], [1, 'schrank', 15, 30, 'w', 2, 1], [1, 'matratze', 22, 31, 's', 2, 1],
                     [1, 'schreibtisch', 28, 27, 's', 2, 2], [1, 'buecher', 27, 31, 's', 3, 1], [1, 'tresor', 26, 22, 'n', 1, 1], [1, 'sofa', 26, 25, 'w', 2, 1], [1, 'bild', 28, 22, 'n', 1, 0]],
                 ein: [['Haupteingang', 7, 19, 0, 4], ['Klinikpark', 34, 20, 0, 0], ['Dach', 9, 33, 2, 0]], lat: [[6, 16], [6, 28], [35, 12]], wachen: [[19, 28, 0, 19, 8, 0], [19, 10, 1, 19, 30, 1], [36, 6, 0, 36, 33, 0]] }]]) {
-            const m = lmap(40, 40, bau), q = mxPruef(Object.assign({ N: 40, lo: [...m], hi: [...m.hi], echt: 1 }, eintrag, d)); MX_QUELLE[k] = q; MAPS['de_' + k] = mxKarte(q); MISSIONEN[k] = Object.assign(mxMission('de_' + k, q, MAPS['de_' + k]), eintrag, { folge, eigen: undefined, bilder: eintrag.alt || d.alt ? undefined : 3 }); }
+            const m = lmap(40, 40, bau), q = mxPruef(Object.assign({ N: 40, lo: [...m], hi: [...m.hi], echt: 1 }, eintrag, d)); MX_QUELLE[k] = q; MAPS['de_' + k] = mxKarte(q); MISSIONEN[k] = Object.assign(mxMission('de_' + k, q, MAPS['de_' + k]), eintrag, { folge, eigen: undefined, bilder: eintrag.alt || d.alt ? 2 : 3 }); }
         for (const k in EIGM) mxReg(k, EIGM[k]);
         // 📺 Storyline der Missionen: Reihenfolge hier = Folgennummer. vor = was bisher geschah, funk/alarm/fertig = Funkspruch [Name, Text], spur = Fund am Ende [Titel, Text].
         // Folgen, die es noch nicht gibt, werden übersprungen; die Handlung läuft nur bis zur ersten Lücke, damit nichts verraten wird. Eigene Missionen haben keine Story.
@@ -1008,8 +1008,9 @@
             faerben(k) { const c = new THREE.Color(); this.zl.forEach((q, i) => this.zi.setColorAt(i, c.set(q[5] === k ? '#f0a070' : '#d8c7a8'))); this.zi.instanceColor.needsUpdate = true; },
             strecke(k, t) { const im = this.weg, m = new THREE.Matrix4(), p = this.orte()[k]; let n = 0; if (p) { const [x0, z0] = this.HQ, r = this.FL / 2 + 0.3, dx = p[0] - x0, x1 = Math.abs(dx) < 1 ? p[0] : p[0] - Math.sign(dx) * r, z1 = p[1]; for (const [a, b, q] of [[x0, x1, 0], [z0, z1, 1]]) { const L = Math.abs(b - a), s = Math.sign(b - a), ab = q ? 0 : t * 1.4 % 0.8; for (let d = ab; d < L && n < 160; d += 0.8) { m.makeRotationY(q ? Math.PI / 2 : 0); if (q) m.setPosition(x0, 0.06, a + s * d); else m.setPosition(a + s * d, 0.06, z1); im.setMatrixAt(n++, m); } } } im.count = n; im.instanceMatrix.needsUpdate = true; },
             nadeln(an) { // Nadeln als Knöpfe, damit sie scharf, übersetzt und antippbar sind
-                const el = $('knadeln'); if (!el) return; if (!el.firstChild) { el.innerHTML = Object.keys(this.orte()).map(k => { const m = MISSIONEN[k], no = PRG.st['miB_' + k]; return `<button class="nadel${no ? ' fertig' : ''}" data-kn="${k}"><i>${m.eigen ? '★' : (m.folge.match(/\d+/) || ['•'])[0]}</i><span><b>${m.n}</b><small>${no ? 'Beste Note: ' + miNote(no) : m.ort}</small></span></button>`; }).join(''); el.onclick = e => { const b = e.target.closest('.nadel'); if (!b) return; if (this.klick) this.klick(b.dataset.kn); else { msPick(); this.wahl(b.dataset.kn); } }; }
-                for (const b of el.children) { const p = this.punkt(b.dataset.kn), da = p && p.x > 8 && p.x < innerWidth - 60 && p.y > 90 && p.y < innerHeight - 8; b.style.visibility = da ? '' : 'hidden'; if (da) { b.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translateY(-100%)`; b.style.zIndex = Math.round(p.y) + (b.dataset.kn === an ? 2000 : 0); } b.classList.toggle('an', b.dataset.kn === an); }
+                const el = $('knadeln'); if (!el) return; if (!el.firstChild) { el.innerHTML = Object.keys(this.orte()).map(k => { const m = MISSIONEN[k], no = PRG.st['miB_' + k]; return `<button class="nadel${no ? ' fertig' : ''}" data-kn="${k}"><i>${m.eigen ? '★' : (m.folge.match(/^Folge (\d+)/) || [0, '•'])[1]}</i><span><b>${m.n}</b><small>${no ? 'Beste Note: ' + miNote(no) : m.ort}</small></span></button>`; }).join(''); el.onclick = e => { const b = e.target.closest('.nadel'); if (!b) return; if (this.klick) this.klick(b.dataset.kn); else { msPick(); this.wahl(b.dataset.kn); } }; }
+                const breit = innerWidth / innerHeight >= 1.3, ueb = this.m === 'uebersicht', links = !breit ? 8 : ueb ? innerWidth * 0.36 : innerWidth * 0.58; // breites Bild: hinter Akte und Schriftzug keine Nadeln
+                for (const b of el.children) { const p = this.punkt(b.dataset.kn), da = p && p.x > (ueb || (p.y > innerHeight * 0.22 && p.y < innerHeight * 0.72) ? links : 8) && p.x < innerWidth - 60 && p.y > 90 && p.y < innerHeight - 8; b.style.visibility = da ? '' : 'hidden'; if (da) { b.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translateY(-100%)`; b.style.zIndex = Math.round(p.y) + (b.dataset.kn === an ? 2000 : 0); } b.classList.toggle('an', b.dataset.kn === an); }
             },
             bild(t, ar, wide) { // Kamera & Bewegung
                 const O = this.orte(), ks = Object.keys(O), ueb = this.m === 'uebersicht', an = this.k || (ueb ? null : ks[Math.floor(t / 7) % Math.min(3, ks.length)]), c3 = MST.c3, dt = Math.min(0.1, t - (this.t || t)); this.t = t;
@@ -4784,7 +4785,7 @@
             if (MI.fahrt > 0) { MI.fahrt = Math.max(0, MI.fahrt - dt); const k = MI.fahrt / 2.6, x = cx(F.at[1]), z = cx(F.at[0]); MI.flucht.position.x = x + 30 * k * k; if (!MI.fahrt) { Object.assign(MI.box, { minX: x - 2.8, maxX: x + 2.6, minZ: z - 0.98, maxZ: z + 0.98 }); AGRID.delete(aabbs); if (Math.abs(p.x - x) < 3.3 && Math.abs(p.z - z) < 1.5) [p.x, p.z] = mcTreff(); } }
             if ((MI.naechste -= dt) <= 0) mcTrupp(); if (!MI.da && MI.zeit >= F.an) mcAnkunft(); const rest = F.an + F.warte - MI.zeit; if (rest <= 0) return miEnde(false, F.zug ? 'Der Zug ist ohne dich abgefahren.' : 'Der Fluchtwagen ist ohne dich abgefahren.');
             if (rest < 20 && !MI.warnT) { MI.warnT = 1; msg('ABFAHRT IN 20 SEKUNDEN', 'Jetzt zum Fluchtpunkt!', 4); sfx('start'); }
-            if ((MI.tick -= dt) > 0) return; MI.tick = 0.4;
+            if ((MI.tick -= dt) > 0) return; MI.tick = 0.4; miFunkTick();
             for (const b of bots) { if (!b.alive || !b.target) continue; if (b.crew) { if (MI.mit && miAbst(b, p) > 15) { b.target = null; b.losT = 1.4; } continue; } if (b.nades.length && !(b.blindT > 0)) { const t = b.target, d = Math.hypot(t.x - b.x, t.z - b.z); if (d > 7 && d < 20 && Math.random() < 0.35) botThrowAt(b, 'flash', t.x, t.z); } } // Crew löst sich vom Kampf, wenn der Spieler weiterzieht; Kommando wirft Blendgranaten
             miHud();
         }
@@ -6791,13 +6792,47 @@ Ist die Taste schon belegt, werden beide Aktionen getauscht.</p>
  <div style="font-size:12px;line-height:1.7;color:#cfd8e3">
  <b>CLUTCH wird eine Einsatz-Show: ein Einzelspieler-Shooter mit SWAT-Missionen, gefilmt mit Deiner Bodycam. Während des Umbaus kann sich alles ändern und auch mal etwas nicht funktionieren.</b><br><br>
  <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">🚨 NEU: MISSIONEN</p>
- Jede Mission ist eine Folge der Show: Du bekommst einen Einsatz und musst ihn lösen. Bisher gibt es Geiselnahme, Drogenlabor, Bombe und Lagerhalle, weitere kommen mit der Zeit.<br>
+ Jede Mission ist eine Folge der Show: Du bekommst einen Einsatz und musst ihn lösen. Staffel 1 mit zehn Folgen ist komplett, dazu kommen Zugaben und Deine eigenen Missionen.<br>
  Dafür werden auch Waffen, Karten, Kulissen und Menüs überarbeitet.<br><br>
  <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">⛔ VORERST NICHT SPIELBAR</p>
  Unranked, Ranked, Customs, Deathmatch, Gauntlet, 1v1 und Entenjagd sind aus dem Menü genommen, ebenso Freunde und Gruppen.<br><br>
  <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">✅ BLEIBT DA</p>
  Erkunden, Aim-Lab und die Editoren für Karten, Arenen und Skins.<br>
  Dein Account, Deine Skins, Coins und eigenen Karten bleiben erhalten.<br>
+ </div></div>
+ <div class="cspanel newscard"><h3>NEU · PATCH 4.0 „AUF SENDUNG"</h3>
+ <div style="font-size:12px;line-height:1.7;color:#cfd8e3">
+ <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">🚨 STAFFEL 1: DER REGISSEUR</p>
+ Aus einzelnen Missionen wird eine Geschichte in zehn Folgen. Jemand inszeniert Verbrechen in der Stadt, nur für die Kamera. Finde heraus, wer dahintersteckt.<br>
+ Einsatzleiterin Mara meldet sich über Funk, Moderator Falko kommentiert live. Nach jeder gelösten Folge findest Du eine neue Spur.<br>
+ Alle Folgen sind frei wählbar. Der Reihe nach macht die Geschichte am meisten Sinn.<br><br>
+ <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">🎬 NEUE EINSÄTZE</p>
+ Banküberfall: Rette vier Geiseln aus der Stadtbank.<br>
+ Hallenbad: Räum ein verlassenes Schwimmbad mit leerem Becken und kaputtem Dach.<br>
+ Lagerhalle: Kämpf Dich durch fünf Abschnitte, die immer schwerer werden, bis zum Boss. Nach jedem Tor wird gespeichert.<br>
+ Vermisst: Such nachts in der alten Klinik nach einem Kamerateam.<br>
+ Verfolgungsjagd: Finde im Wald Spuren und stoppe den Fluchtwagen.<br>
+ Der Boss: Fass die Zielperson in der Villa, und zwar lebend.<br><br>
+ <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">🔄 ROLLENTAUSCH</p>
+ In drei Missionen spielst Du die Gegenseite: Pack mit Deiner Crew die Beute ein, halte das Einsatzkommando auf und erwisch rechtzeitig den Fluchtwagen oder den Zug.<br>
+ Je mehr Beute Du trägst, desto langsamer wirst Du.<br><br>
+ <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">🏍 WALD UND FAHRZEUGE</p>
+ Neue große Karte Eulengrund: ein Waldstück mit verlassenem Hotel, Tankstelle, Sägewerk und Forstamt.<br>
+ Fahr Motorrad oder Geländewagen, auch beim freien Erkunden.<br><br>
+ <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">🛠 MISSIONSEDITOR</p>
+ Bau eigene Missionen mit eigenen Karten: Häuser, Räume, Möbel, Täter und Auftrag. Oder nimm eine fertige Mission als Vorlage.<br>
+ Du findest ihn im Reiter EDITOR. Teilen kannst Du Deine Missionen mit einem Code.<br>
+ Eigene Missionen geben keine Coins und keine XP.<br><br>
+ <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">🗺 MENÜ UND MISSIONSAUSWAHL</p>
+ Im Hauptmenü siehst Du jetzt die Einsatzkarte der Stadt statt der drehenden Figur. Alle Menüs sind wieder kantiger.<br>
+ Missionen wählst Du direkt auf der Karte, mit echten Szenenbildern und Deiner besten Note.<br><br>
+ <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">🔫 WAFFEN UND FIGUREN</p>
+ Alle Schusswaffen haben eigene Namen: Reaper 47, Raptor MK4, Phantom 9, Breacher 12, Longbow SR-7, Titan .338, Goliath .50, Whisper .45 und Striker 17. Deine Skins bleiben erhalten.<br>
+ Gesichter, Kleidung und Ausrüstung der Figuren sind feiner.<br><br>
+ <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">📺 SCHON SEIT KURZEM DABEI</p>
+ Die Folgen Geiselnahme, Drogenlabor und Bombe, die Altstadt mit begehbaren Häusern und Dächern, das Filmstudio rund um die Karten, der Bodycam-Look sowie Shop und Inventar mit Waffenbildern.<br><br>
+ <p style="margin:6px 0;color:var(--hl);font:bold 13px Arial">🧪 HILF MIT</p>
+ Das Update ist riesig. Wenn etwas ruckelt, zu schwer ist oder klemmt, sag uns über 🐞 Fehler melden Bescheid.<br>
  </div></div>
  <div class="cspanel newscard"><h3><span style="background:#d9643a;color:#0f1923;border-radius:4px;padding:1px 6px;margin-right:6px;font-size:11px;vertical-align:middle">TEST</span>SKYWAY-ARENA</h3>
  <div style="font-size:12px;line-height:1.7;color:#cfd8e3">
@@ -6817,7 +6852,7 @@ Ist die Taste schon belegt, werden beide Aktionen getauscht.</p>
  Jede Karte hat ihre eigene Wandoberfläche: Sienna Putz, Kasbah Sandstein, Tundra Metallpaneele, Mire Holz, Ironworks Wellblech.<br>
  Werbung im Stadion mit dem CLUTCH-Logo in den Farben des Menüs. Die Kamera im Hauptmenü schwebt höher.<br>
  </div></div>
- <div class="cspanel newscard"><h3>NEU · PATCH 3.8 „MAP-EDITOR BETA"</h3>
+ <div class="cspanel newscard"><h3>PATCH 3.8 „MAP-EDITOR BETA"</h3>
  <div style="font-size:12px;line-height:1.7;color:#cfd8e3">
 
  <p style="margin:6px 0;color:#ffd84a;font:bold 13px Arial">🧪 HINWEIS: BETA</p>
