@@ -1,6 +1,6 @@
 // Service Worker: macht das Spiel installierbar und lädt es schnell / offline.
 // Spielseite: erst Netz (damit Updates sofort ankommen), sonst Zwischenspeicher. Bibliotheken & Icons: Zwischenspeicher zuerst.
-const CACHE = 'clutch-v4'; // Version erhöhen → alter Zwischenspeicher wird beim Update gelöscht
+const CACHE = 'clutch-v5'; // Version erhöhen → alter Zwischenspeicher wird beim Update gelöscht
 const GAME = ['/css/base.css', '/css/lowpoly.css', '/css/hud.css', '/css/mobile.css', '/css/theme-v.css', '/js/i18n.js', '/js/game.js']; // Spieldateien neben der Seite
 const CORE = ['/', ...GAME, '/manifest.json', '/icon-192.png', '/icon-512.png', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 

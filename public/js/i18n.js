@@ -311,7 +311,7 @@
 "Sekunden nach Alarm":"Seconds after alarm",
 "Zünder in Sekunden":"Fuse in seconds",
 "Farben":"Colours",
-"Industrie":"Industrial",
+"Industrie":"Industrial","Arena Orange":"Arena Orange","Arena Türkis":"Arena Teal","Arena Rot":"Arena Red","Arena Grün":"Arena Green","Arena Blau":"Arena Blue","STELLWAND":"SET WALL","NICHT ANLEHNEN":"DO NOT LEAN","RUHE BITTE":"QUIET PLEASE","KAMERA LÄUFT":"CAMERAS ROLLING","TRAININGSARENA":"TRAINING ARENA",
 "Wüste":"Desert",
 "Häuser":"Houses",
 "Echte Fassaden":"Real facades",
