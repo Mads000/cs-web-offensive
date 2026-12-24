@@ -415,7 +415,7 @@ html.dsV .mispick :is(h2, h3, .mikarte b, .mikarte em, .mifakt b) { font-family:
 .miinfo small { font-size: 17px; font-weight: 600; color: var(--hl) }
 .miinfo h3 { margin: 2px 0 8px; font-size: calc(84px * var(--k, 1)); line-height: .9; text-transform: uppercase; letter-spacing: 0; overflow-wrap: anywhere }
 #overlay .miinfo p { margin: 0 0 18px; font-size: 18px; line-height: 1.4; color: var(--cream) }
-#overlay .miinfo .mispur { margin-top: -8px; font-size: 16px } .mispur b { color: var(--hl) }
+#overlay .miinfo .mispur { width: auto; margin: -8px 0 18px; padding: 0; border: 0; background: none; font-size: 16px } .mispur b { color: var(--hl) } #overlay .miinfo .mispur b { font-size: inherit }
 .mifakt { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 22px } .mifakt > div { padding-left: 10px; border-left: var(--kt) } .mifakt b { display: block; font-size: 32px; line-height: 1 } .mifakt span { font-size: 14px; color: rgba(243, 234, 219, .75) } .mifakt .gut { border-left-color: var(--hl) } .mifakt .gut b { color: var(--hl) }
 .miknopf { display: flex; gap: 10px } html.dsV #overlay .miknopf button { margin: 0; padding: 13px 22px; font-size: 16px } html.dsV #overlay .miknopf .primary { flex: 1; font-size: 20px }
 .mireihe { pointer-events: auto; display: flex; gap: 8px; margin-top: auto; padding: 12px 36px 24px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(243, 234, 219, .3) transparent; touch-action: pan-x }
@@ -483,3 +483,12 @@ html.dsV .minote { font: 800 120px/1 'Barlow Condensed', Barlow, sans-serif !imp
 #fzHud { display: none; position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); pointer-events: none; color: #f3eadb; text-align: center; text-shadow: 0 1px 4px rgba(0, 0, 0, .7) }
 #fzHud b { font: 700 44px/1 'Barlow Condensed', Arial, sans-serif }
 #fzHud span { margin-left: 6px; font-size: 14px; opacity: .8 }
+
+/* 📺 Storyline: Funkspruch im Einsatz, Vorgeschichte im Briefing, Spur am Ende */
+#miFunk { position: absolute; left: 50%; top: 96px; width: max-content; max-width: min(560px, 60vw); transform: translate(-50%, -8px); padding: 8px 14px; box-sizing: border-box; border-left: 3px solid var(--hl); background: rgba(13, 22, 33, .82); color: #f3eadb; font-size: 16px; line-height: 1.35; text-align: left; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none }
+#miFunk.on { opacity: 1; transform: translate(-50%, 0) }
+#miFunk b { margin-right: 10px; color: var(--hl) }
+.mibrief .mivor { margin-bottom: 14px }
+.mispur { width: min(460px, 90vw); margin: 0 auto 18px; padding: 12px 16px; box-sizing: border-box; border-left: 3px solid var(--hl); background: rgba(13, 22, 33, .84); text-align: left }
+.mispur small { display: block; font-size: 13px; color: var(--hl) } .mispur b { font-size: 22px } .mispur p { margin: 4px 0 0; font-size: 15px; line-height: 1.45 } .mispur em { display: block; margin-top: 6px; font-style: normal; font-size: 14px; color: var(--mut) }
+.mob #miFunk { top: 132px; max-width: 46vw; font-size: 12px; padding: 5px 10px }
