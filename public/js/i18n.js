@@ -176,7 +176,7 @@
 "Bitte den ganzen Code kopieren, er beginnt mit CLUTCHM:":"Please copy the whole code, it starts with CLUTCHM:",
 "Kleines Gelände":"Small plot",
 "Mittleres Gelände":"Medium plot",
-"Großes Gelände":"Large plot",
+"Großes Gelände":"Large plot","Ganzes Grundstück":"Entire plot","Stadtgebiet":"City area","STADTGEBIET":"CITY AREA","Wohnviertel":"Residential district","Stadtpark":"City park","Hier entsteht dein Set":"Your set goes here","Freies Grundstück":"Free plot","PLATZ AUF DER RIESENMAP":"PLACE ON THE BIG MAP","Tippe ein freies Grundstück an. Sind alle belegt, wächst die Stadt nach Osten.":"Tap a free plot. Once all are taken, the city grows eastward.","Dieses Grundstück ist belegt.":"This plot is taken.",
 "Leer, alles selbst bauen":"Empty, build everything yourself",
 "Fertige Mission umbauen":"Rebuild a finished mission",
 "Übernehmen":"Apply",
