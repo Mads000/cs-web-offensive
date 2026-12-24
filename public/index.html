@@ -51,6 +51,8 @@
     <script src="js/i18n.js"></script>
     <div id="loader"><img src="icon-192.png" alt=""><b>CLUTCH</b><i></i><small id="ldTxt">Lade Spiel…</small></div>
     <script>
+        // Folge gestartet: Ladebild zeigt die Szene der Mission
+        try { const b = JSON.parse(sessionStorage.getItem('mibild')), l = document.getElementById('loader'); sessionStorage.removeItem('mibild'); if (b) { l.classList.add('mi'); if (b[0]) l.style.backgroundImage = `linear-gradient(rgba(11,19,29,.68), rgba(11,19,29,.68)), url(${b[0]})`; l.querySelector('b').textContent = b[2]; document.getElementById('ldTxt').textContent = b[1]; } } catch (e) { }
         // Falls beim Laden etwas schiefgeht: Hinweis statt endlosem Ladebildschirm
         addEventListener('error', () => { const t = document.getElementById('ldTxt'); if (t && document.getElementById('loader')) t.textContent = 'Fehler beim Laden – bitte Seite neu laden.'; });
     </script>

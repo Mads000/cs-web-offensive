@@ -397,14 +397,40 @@ body.mi #killfeed { top: 170px }
 #miRuf { left: 50%; bottom: 26%; transform: translateX(-50%); white-space: nowrap; font-size: 24px; font-weight: 700 }
 #miRuf.on { display: block; animation: miRuf 1.2s forwards }
 @keyframes miRuf { 0%, 70% { opacity: 1 } 100% { opacity: 0 } }
-.mispick { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 14px 0 20px }
-.mikarte { width: min(330px, 80vw); min-height: 190px; padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; text-align: left; cursor: pointer; border: 1px solid var(--line); border-radius: 4px; background: linear-gradient(rgba(19, 32, 47, .25), rgba(19, 32, 47, .95)), radial-gradient(circle at 75% 20%, #e47449, #22344a 60%) }
-.mikarte[data-ms=labor] { background: linear-gradient(rgba(19, 32, 47, .25), rgba(19, 32, 47, .95)), radial-gradient(circle at 75% 20%, #4fae8a, #22344a 60%) }
-.mikarte[data-ms=bombe] { background: linear-gradient(rgba(19, 32, 47, .25), rgba(19, 32, 47, .95)), radial-gradient(circle at 75% 20%, #5a86b8, #22344a 60%) }
-.mikarte:hover { border-color: var(--hl) }
-.mikarte small, .mikarte em { font-size: 13px; font-style: normal; color: var(--mut) }
-.mikarte b { font-size: 28px; line-height: 1.1 }
-.mikarte span { font-size: 15px }
+/* Missionsauswahl: gewählte Folge im Vollbild, unten der Streifen mit allen Folgen */
+#overlay > .mispick { position: absolute; inset: 0; max-width: none; display: flex; flex-direction: column; overflow: hidden; text-align: left; background: #0b131d; color: var(--cream); --kt: var(--kante, 3px solid rgba(243, 234, 219, .5)) }
+.mispick > :not(.mibild) { position: relative; z-index: 1 }
+.mibild { position: absolute; inset: 0 } .mibild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; opacity: 0; transition: opacity .5s } .mibild img.on { opacity: 1 }
+.mibild .lauf1 { animation: miLauf1 7s linear forwards } .mibild .lauf2 { animation: miLauf2 7s linear forwards }
+@keyframes miLauf1 { from { transform: scale(1.03) } to { transform: scale(1.12) translateX(-1.2%) } } @keyframes miLauf2 { from { transform: scale(1.12) translateX(1.2%) } to { transform: scale(1.04) } }
+.mibild::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 19, 29, .94) 0, rgba(11, 19, 29, .72) 32%, rgba(11, 19, 29, 0) 62%), linear-gradient(0deg, rgba(11, 19, 29, .96) 0, rgba(11, 19, 29, .5) 26%, rgba(11, 19, 29, 0) 45%), linear-gradient(180deg, rgba(11, 19, 29, .75), rgba(11, 19, 29, 0) 16%), repeating-linear-gradient(0deg, rgba(0, 0, 0, .13) 0 1px, transparent 1px 3px) }
+.mibild.stoer { animation: miStoer .34s steps(1) }
+@keyframes miStoer { 0% { transform: translateX(-2.5%); filter: saturate(0) brightness(1.9); clip-path: inset(0 0 58% 0) } 22% { transform: translateX(2%); filter: hue-rotate(60deg) brightness(1.3); clip-path: inset(38% 0 14% 0) } 45% { transform: translateX(-1%); filter: saturate(2.4); clip-path: inset(12% 0 40% 0) } 68% { transform: translateX(.6%); filter: brightness(1.4); clip-path: none } 100% { transform: none; filter: none } }
+.mikopf { display: flex; align-items: baseline; gap: 20px; padding: 26px 44px 0 } .mikopf > span { font-size: 16px; color: rgba(243, 234, 219, .75) }
+html.dsV .mispick :is(h2, h3, .mikarte b, .mikarte em, .mifakt b) { font-family: 'Barlow Condensed', Barlow, sans-serif !important; font-weight: 700 }
+.mispick h2 { margin: 0; font-size: 34px; line-height: 1; text-transform: uppercase; letter-spacing: .04em }
+.mirec { margin-left: auto; display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums } .mirec b { font-weight: 500 } .mirec i { width: 12px; height: 12px; background: #ff4a3a; animation: miRec 1.4s steps(2) infinite }
+.miinfo { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; width: min(680px, 92%); padding: 0 44px; box-sizing: border-box }
+.miinfo small { font-size: 18px; font-weight: 600; color: var(--hl) }
+.miinfo h3 { margin: 2px 0 10px; font-size: calc(104px * var(--k, 1)); line-height: .88; text-transform: uppercase; letter-spacing: 0; overflow-wrap: anywhere }
+#overlay .miinfo p { margin: 0 0 22px; max-width: 460px; font-size: 19px; line-height: 1.45; color: var(--cream) }
+.mifakt { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-bottom: 26px } .mifakt > div { padding-left: 11px; border-left: var(--kt) } .mifakt b { display: block; font-size: 34px; line-height: 1 } .mifakt span { font-size: 14px; color: rgba(243, 234, 219, .75) } .mifakt .gut { border-left-color: var(--hl) } .mifakt .gut b { color: var(--hl) }
+.miknopf { display: flex; gap: 10px } html.dsV #overlay .miknopf button { margin: 0; padding: 14px 24px; border-radius: 0; border-left: var(--kt); font-size: 17px } html.dsV #overlay .miknopf .primary { padding: 14px 40px; font-size: 21px; border-left: 4px solid var(--hl) }
+.mireihe { display: flex; gap: 12px; padding: 14px 44px 30px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(243, 234, 219, .3) transparent; touch-action: pan-x }
+.mikarte { position: relative; flex: 0 0 252px; height: 142px; box-sizing: border-box; padding: 10px 13px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; cursor: pointer; background: var(--navy2); border: 1px solid var(--line); border-left: var(--kt); transition: transform .18s, border-color .18s }
+.mikarte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; filter: brightness(.55) saturate(.7); transition: filter .18s } .mikarte::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(11, 19, 29, .92), transparent 65%) }
+.mikarte :is(small, b, em) { position: relative; z-index: 1 } .mikarte small { font-size: 13px; color: rgba(243, 234, 219, .8) } .mikarte b { font-size: 25px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.mikarte em { position: absolute; right: 0; top: 0; min-width: 36px; padding: 5px 0; text-align: center; font-style: normal; font-size: 24px; line-height: 1; background: var(--hl); color: var(--navy) }
+.mikarte:hover { border-color: rgba(243, 234, 219, .5); border-left-color: var(--hl) } .mikarte:hover img { filter: brightness(.85) }
+.mikarte.on { transform: translateY(-8px); border-color: var(--cream); border-left: 5px solid var(--hl) } .mikarte.on img { filter: none }
+.mibau { background: repeating-linear-gradient(-45deg, #1f3146 0 14px, #1a2a3d 14px 28px) } .mibau::after { display: none } .mikarte.mibau b { white-space: normal }
+.mitrenn { flex: none; align-self: stretch; display: flex; align-items: flex-end; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 4px 0 12px; padding-left: 8px; border-right: var(--kt); font-size: 14px; font-weight: 600; justify-content: center; align-items: center }
+.mispick.ab .mibild { animation: miAb .45s ease-in forwards } .mispick.ab > :not(.mibild) { opacity: 0; transition: opacity .15s } @keyframes miAb { 30% { filter: brightness(2.2) saturate(.3); transform: scale(1.04) } 100% { filter: brightness(.35); transform: scale(1.22) } }
+@media (max-height: 620px) { .mikopf { padding: 10px 24px 0 } .mispick h2 { font-size: 24px } .miinfo { padding: 0 24px; width: min(540px, 80%) } .miinfo small { font-size: 14px } .miinfo h3 { font-size: calc(52px * var(--k, 1)); margin-bottom: 4px } #overlay .miinfo p { font-size: 15px; margin-bottom: 8px; line-height: 1.35 } .mifakt { margin-bottom: 10px; gap: 6px 18px } .mifakt b { font-size: 22px } .mifakt span { font-size: 13px } .mob .mirec { position: relative; top: 14px } html.dsV #overlay .miknopf button { padding: 9px 16px; font-size: 14px } html.dsV #overlay .miknopf .primary { padding: 9px 28px; font-size: 16px } .mireihe { padding: 10px 24px 12px; gap: 8px } .mikarte { flex-basis: 168px; height: 84px; padding: 6px 9px } .mikarte b { font-size: 19px } .mikarte small { font-size: 11px } .mikarte.on { transform: translateY(-4px) } .mikarte em { min-width: 26px; font-size: 18px; padding: 3px 0 } .mitrenn { font-size: 11px } }
+@media (max-width: 700px) { .mikopf { padding: 16px 18px 0; gap: 12px; flex-wrap: wrap } .miinfo { justify-content: flex-end; width: 100%; padding: 0 18px 8px } .miinfo h3 { font-size: calc(62px * var(--k, 1)) } .mifakt { gap: 10px 18px } .mireihe { padding: 12px 18px 20px } .mibild img { object-position: 62% 50% } .mibild::after { background: linear-gradient(0deg, rgba(11, 19, 29, .97) 25%, rgba(11, 19, 29, .75) 50%, rgba(11, 19, 29, 0) 78%), linear-gradient(180deg, rgba(11, 19, 29, .75), rgba(11, 19, 29, 0) 16%) } }
+@media (prefers-reduced-motion: reduce) { .mibild *, .mibild.stoer, .mirec i { animation: none !important } }
+/* Ladebild nach dem Start einer Folge */
+#loader.mi { background-size: cover; background-position: 70% 50% } html.dsV #loader.mi { background-color: #0b131d } #loader.mi img { display: none } #loader.mi b { text-transform: uppercase }
 .miplan #overlay { justify-content: space-between; padding: 26px 0; box-sizing: border-box; touch-action: none; cursor: grab; text-shadow: 0 1px 4px rgba(8, 14, 22, .9) }
 .mibrief { display: flex; justify-content: space-between; align-items: center; gap: 26px; text-align: left; width: 100%; flex: 1 1 0; min-height: 0; padding: 0 28px; box-sizing: border-box }
 .milage, .miwahl { padding: 18px; background: rgba(13, 22, 33, .84); border: 1px solid var(--line); border-radius: 4px; cursor: default; text-shadow: none; max-height: 100%; overflow-y: auto; box-sizing: border-box }

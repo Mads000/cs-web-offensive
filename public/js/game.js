@@ -586,10 +586,10 @@
         try { const nm = JSON.parse(sessionStorage.getItem('netmap') || 'null'); if (nm && /^(my|pub)_/.test(nm.k)) regMap(nm.k, nm); } catch (e) { }
         function mapNet() { const i = CMAP_INFO[MAPNAME]; return i ? Object.assign({ k: MAPNAME, g: MAPS[MAPNAME] || MAP }, i) : null; } // Original-Raster (ohne Stadion-Rand)
         function netMapChanged(m) { if (m.cmap) sessionStorage.setItem('netmap', JSON.stringify(m.cmap)); return !!m.map && (m.map !== MAPNAME ? !!(MAPS[m.map] || m.cmap) : !!(m.cmap && m.cmap.g.join() !== MAP.join())); }
-        // 🚁 Missionen = Folgen der Show, gefilmt von der Bodycam. Neue Mission = neuer Eintrag hier (Karte in MAPS mit .zonen); Felder als [Zeile, Spalte, Ebene]. Ablauf: Abschnitt MISSIONEN
+        // 🚁 Missionen = Folgen der Show, gefilmt von der Bodycam. Neue Mission = neuer Eintrag hier (Karte in MAPS mit .zonen); Felder als [Zeile, Spalte, Ebene]; bilder = Anzahl Szenenbilder img/mission-<Schlüssel>-1.webp …, ohne: gezeichneter Lageplan. Ablauf: Abschnitt MISSIONEN
         const MISSIONEN = {
             geisel: {
-                n: 'Geiselnahme', folge: 'Folge 1', ort: 'Altstadt bei Nacht', map: 'de_altstadt', nacht: 1, kurz: 'Befreie drei Geiseln aus den Häusern der Altstadt.',
+                n: 'Geiselnahme', folge: 'Folge 1', ort: 'Altstadt bei Nacht', map: 'de_altstadt', bilder: 3, nacht: 1, kurz: 'Befreie drei Geiseln aus den Häusern der Altstadt.',
                 lage: 'Acht Täter halten in der Altstadt drei Geiseln fest. Niemand weiß, in welchen Häusern. Lösen sie Alarm aus, bleibt dir gut eine Minute, dann bedrohen sie die Geiseln.',
                 auftrag: ['Finde die Geiseln und bring sie zum Einsatzwagen.', 'Nimm die Täter fest oder schalte sie aus. Festnahmen geben mehr Punkte.', 'Bleib leise, solange es geht.'],
                 eingaenge: [{ n: 'Nordtor', d: 'Vom Einsatzwagen direkt ins Rathaus.', at: [7, 28, 0], yaw: Math.PI }, { n: 'Hinterhof', d: 'Durch den Innenhof im Westen.', at: [21, 10, 0], yaw: -Math.PI / 2 }, { n: 'Dach', d: 'Vom Rathausdach über die Treppe nach unten.', at: [15, 30, 2], yaw: Math.PI / 2 }],
@@ -597,7 +597,7 @@
                 laternen: [[5, 18], [5, 31], [13, 15], [21, 15], [30, 15], [38, 15], [13, 34], [24, 34], [36, 34], [21, 21], [21, 29], [28, 21], [28, 29], [44, 20], [44, 29], [22, 9]]
             },
             labor: {
-                n: 'Drogenlabor', folge: 'Folge 2', ort: 'Wäscherei bei Nacht', map: 'de_labor', nacht: 1, art: 'beweise', kurz: 'Stürme das Labor hinter der Wäscherei und sichere vier Beweise.',
+                n: 'Drogenlabor', folge: 'Folge 2', ort: 'Wäscherei bei Nacht', map: 'de_labor', bilder: 3, nacht: 1, art: 'beweise', kurz: 'Stürme das Labor hinter der Wäscherei und sichere vier Beweise.',
                 lage: 'Hinter einer Wäscherei betreiben neun Täter ein Drogenlabor. Vier Beweise liegen im Gebäude verteilt. Lösen sie Alarm aus, fangen sie nach einer Minute an, die Beweise zu verbrennen.',
                 auftrag: ['Finde die vier Beweise und sichere sie.', 'Nimm die Täter fest oder schalte sie aus. Festnahmen geben mehr Punkte.', 'Bleib leise, solange es geht.'],
                 eingaenge: [{ n: 'Ladentür', d: 'Durch die Wäscherei ins Labor.', at: [6, 12, 0], yaw: Math.PI }, { n: 'Garage', d: 'Vom Hinterhof durch das Tor.', at: [36, 27, 0], yaw: 0 }, { n: 'Dach', d: 'Blick in die Laborhalle, dann über die Treppe ins Büro.', at: [30, 20, 2], yaw: 0 }],
@@ -605,7 +605,7 @@
                 laternen: [[21, 10], [21, 16], [24, 13], [5, 12], [5, 28], [21, 3], [21, 36], [37, 14], [37, 28], [12, 36]]
             },
             bombe: {
-                n: 'Bombe', folge: 'Folge 3', ort: 'Hauptbahnhof', map: 'de_bahnhof', art: 'bombe', kurz: 'Finde die echte Bombe im Bahnhof und entschärfe sie rechtzeitig.',
+                n: 'Bombe', folge: 'Folge 3', ort: 'Hauptbahnhof', map: 'de_bahnhof', bilder: 3, art: 'bombe', kurz: 'Finde die echte Bombe im Bahnhof und entschärfe sie rechtzeitig.',
                 lage: 'Im Hauptbahnhof stehen vier verdächtige Koffer, in einem tickt eine Bombe. Acht Täter bewachen sie. Bei Alarm verkürzen sie den Zünder auf zwei Minuten.',
                 auftrag: ['Prüfe die Koffer und entschärfe die Bombe.', 'Nimm Täter fest. Jeder Festgenommene verrät einen Koffer.', 'Bleib leise, sonst bleibt dir weniger Zeit.'],
                 eingaenge: [{ n: 'Haupteingang', d: 'Vom Vorplatz direkt in die Empfangshalle.', at: [4, 16, 0], yaw: -Math.PI * 0.75 }, { n: 'Gleis 2', d: 'Hinter dem abgestellten Zug zu den Bahnsteigen.', at: [37, 9, 0], yaw: 0 }, { n: 'Dach', d: 'Über die Treppe in die Direktion.', at: [10, 30, 2], yaw: Math.PI }],
@@ -738,6 +738,7 @@
                 KAM.sc = new THREE.Scene(); KAM.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), KAM.mat)); KAM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); }
             if (KAM.rt.width !== db.x || KAM.rt.height !== db.y) KAM.rt.setSize(db.x, db.y); const u = KAM.mat.uniforms; u.asp.value = db.x / db.y; u.time.value = now % 60; u.gl.value = KAM.glitch; return KAM.rt; }
         function renderMain() {
+            if (document.querySelector('.mispick')) return; // Missionsauswahl verdeckt alles: 3D-Menü nicht zeichnen
             if (MI.plan) { miKarte(); return; } // Briefing: Rundflug über die Karte der Mission
             if (!started || gameEnded) { menuStudio(); return; } // alle Menüs + Endscreens (Hauptmenü, Karriere, Einstellungen …): Studio statt Kartenansicht
             if (skyMap.tick) skyMap.tick(); // Stadion: Laufschrift, Bildschirme, Hologramme
@@ -3882,12 +3883,36 @@
         const miUhr = t => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 
         // ── Auswahl & Briefing
-        function msPick() { // Einstieg aus dem Menü: eine Karte je Mission; Start lädt die Seite mit der Karte der Mission neu
-            showOverlay(`<h1 style="font-size:34px">MISSIONEN<small>DIE LIVE-SHOW AUS DEINER BODYCAM</small></h1>
- <div class="mispick">${Object.entries(MISSIONEN).map(([k, m]) => `<div class="mikarte" data-ms="${k}"><small>${m.folge} · ${m.ort}</small><b>${m.n}</b><span>${m.kurz}</span><em>${PRG.st['miB_' + k] ? 'Beste Note: ' + miNote(PRG.st['miB_' + k]) : 'Noch nicht geschafft'}</em></div>`).join('')}</div>
- <div><button id="msBack">Zurück</button></div>`);
-            document.querySelectorAll('[data-ms]').forEach(el => el.onclick = () => { sessionStorage.setItem('mission', el.dataset.ms); location.reload(); });
-            $('msBack').onclick = () => { sessionStorage.setItem('opentab', 'play'); showMenu(); };
+        function miPlanBild(m) { // Ersatzbild für Missionen ohne Szenenbilder: Grundriss der Karte als schräges Modell
+            const K = MAPS[m.map], c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1280; c.height = 720; g.fillStyle = '#0f1b29'; g.fillRect(0, 0, 1280, 720); if (!K || !K.length) return c.toDataURL('image/jpeg', 0.8);
+            const R = K.length, C = K[0].length, s = 1150 / (R + C), hoch = s * 1.7, X = (r, q) => 780 + (q - r) * s * 0.72, Y = (r, q) => 90 + (q + r) * s * 0.42, wand = (r, q) => r < 0 || q < 0 || r >= R || q >= C || K[r][q] === '#';
+            const fl = (col, ...p) => { g.fillStyle = col; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+            for (let r = 0; r < R; r++) for (let q = 0; q < C; q++) { const w = wand(r, q); if (w && [-1, 0, 1].every(a => [-1, 0, 1].every(b => wand(r + a, q + b)))) continue; // Inneres von Mauern weglassen
+                const h = w ? hoch : /[cbCfh]/.test(K[r][q]) ? hoch * 0.35 : 0, A = [X(r, q), Y(r, q) - h], B = [X(r, q + 1), Y(r, q + 1) - h], D = [X(r + 1, q + 1), Y(r + 1, q + 1) - h], E = [X(r + 1, q), Y(r + 1, q) - h], t = p => [p[0], p[1] + h];
+                if (h) { fl('#1a2c40', E, D, t(D), t(E)); fl('#22384f', D, B, t(B), t(D)); } fl(w ? '#4a6684' : h ? '#6b5a4a' : K[r][q] === 'D' ? '#e47449' : '#1d3046', A, B, D, E); }
+            (m.eingaenge || []).forEach((e, i) => { if (!e.at) return; const x = X(e.at[0] + 0.5, e.at[1] + 0.5), y = Y(e.at[0] + 0.5, e.at[1] + 0.5); g.fillStyle = '#e47449'; g.fillRect(x - 2, y - 62, 4, 62); g.fillRect(x - 17, y - 92, 34, 34); g.fillStyle = '#13202f'; g.font = '700 26px "Barlow Condensed", Arial'; g.textAlign = 'center'; g.fillText(i + 1, x, y - 66); });
+            return c.toDataURL('image/jpeg', 0.85);
+        }
+        function msPick() { // Einstieg aus dem Menü: gewählte Folge im Vollbild, unten alle Folgen; Start lädt die Seite mit der Karte der Mission neu
+            const alle = Object.entries(MISSIONEN), eigen = alle.filter(([, m]) => m.eigen), show = alle.filter(([, m]) => !m.eigen), note = k => PRG.st['miB_' + k] ? miNote(PRG.st['miB_' + k]) : '', bauen = typeof mxListe === 'function', plan = {};
+            const bilder = k => { const m = MISSIONEN[k]; return m.bilder ? Array.from({ length: m.bilder }, (_, i) => `img/mission-${k}-${i + 1}.webp`) : [plan[k] || (plan[k] = miPlanBild(m))]; };
+            const fakten = m => { const n = (m.gruppen || []).reduce((a, b) => a + b, 0), A = { beweise: 'Beweise', bombe: 'Koffer' }; return [m.taeter && ['Täter', m.taeter], n && (!m.art || A[m.art]) && [m.art ? A[m.art] : 'Geiseln', n], m.eingaenge && ['Eingänge', m.eingaenge.length], m.zuender ? ['Zünder', miUhr(m.zuender)] : m.geduld && ['Zeit nach Alarm', miUhr(m.geduld)]].filter(Boolean); };
+            const kachel = ([k, m]) => `<div class="mikarte" data-ms="${k}"><img src="${bilder(k)[0]}" alt=""><small>${m.folge}</small><b>${m.n}</b>${note(k) ? `<em>${note(k)}</em>` : ''}</div>`;
+            showOverlay(`<div class="mispick"><div class="mibild"><img alt=""><img alt=""></div>
+ <div class="mikopf"><h2>Missionen</h2><span>${show.filter(([k]) => note(k)).length} von ${show.length} geschafft</span><div class="mirec"><i></i>REC <b></b></div></div>
+ <div class="miinfo"></div>
+ <div class="mireihe">${show.map(kachel).join('')}${eigen.length || bauen ? `<div class="mitrenn">Eigene Missionen</div>${eigen.map(kachel).join('')}` : ''}${bauen ? '<div class="mikarte mibau"><b>Eigene Mission bauen</b></div>' : ''}</div></div>`);
+            const O = document.querySelector('.mispick'), Q = q => O.querySelector(q), [b0, b1] = O.querySelectorAll('.mibild img'), keys = [...show, ...eigen].map(e => e[0]), los = new AbortController(); let wahl = null, nr = 0, oben = b0, seit = 0, start = false;
+            const zeig = hart => { const L = bilder(wahl), neu = oben === b0 ? b1 : b0, url = L[nr % L.length]; seit = performance.now(); const an = () => { if (neu.dataset.url !== url) return; oben.classList.remove('on'); neu.className = 'on ' + ['lauf1', 'lauf2'][nr % 2]; oben = neu; if (hart) { Q('.mibild').classList.remove('stoer'); void O.offsetWidth; Q('.mibild').classList.add('stoer'); } }; neu.dataset.url = url; neu.className = ''; neu.src = url; neu.decode().then(an, an); };
+            const nimm = (k, ton) => { if (k === wahl || start) return; wahl = k; nr = 0; const m = MISSIONEN[k], N = note(k); try { localStorage.setItem('miletzte', k); } catch (e) { } if (ton) { sfx('ui'); noise(0.12, 2600, 0.05, 0, 'bandpass'); }
+                O.querySelectorAll('[data-ms]').forEach(el => { const on = el.dataset.ms === k; el.classList.toggle('on', on); if (on) el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: ton ? 'smooth' : 'auto' }); });
+                Q('.miinfo').innerHTML = `<small>${m.folge} · ${m.ort}</small><h3 style="--k:${Math.min(1, 10.5 / Math.max(...m.n.split(/[\s-]+/).map(w => w.length)))}">${m.n}</h3><p>${m.kurz}</p><div class="mifakt">${fakten(m).map(([n, v]) => `<div><b>${v}</b><span>${n}</span></div>`).join('')}<div class="${N ? 'gut' : ''}"><b>${N || '–'}</b><span>Beste Note</span></div></div><div class="miknopf"><button id="msGo" class="primary">Folge starten</button><button id="msBack">Zurück</button></div>`;
+                $('msGo').onclick = los1; $('msBack').onclick = zurueck; zeig(true); };
+            const zurueck = () => { sessionStorage.setItem('opentab', 'play'); showMenu(); }, los1 = () => { if (start) return; start = true; const m = MISSIONEN[wahl]; sessionStorage.setItem('mission', wahl); try { sessionStorage.setItem('mibild', JSON.stringify([m.bilder ? bilder(wahl)[0] : '', m.folge, m.n])); } catch (e) { } sfx('start'); O.classList.add('ab'); setTimeout(() => location.reload(), 450); };
+            O.querySelectorAll('[data-ms]').forEach(el => { el.onclick = () => nimm(el.dataset.ms, true); el.ondblclick = los1; }); if (bauen) Q('.mibau').onclick = () => mxListe();
+            addEventListener('keydown', e => { if (!O.isConnected) return los.abort(); if (e.target.closest && e.target.closest('input,textarea,select')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) nimm(keys[(keys.indexOf(wahl) + d + keys.length) % keys.length], true); else if (e.key === 'Enter') los1(); else if (e.key === 'Escape') zurueck(); else return; e.preventDefault(); e.stopPropagation(); }, { capture: true, signal: los.signal });
+            const uhr = setInterval(() => { if (!O.isConnected) { clearInterval(uhr); los.abort(); return; } Q('.mirec b').textContent = new Date().toLocaleTimeString('de-DE'); if (!start && performance.now() - seit > 5000 && bilder(wahl).length > 1) { nr++; zeig(); } }, 500);
+            Q('.mirec b').textContent = new Date().toLocaleTimeString('de-DE'); const letzte = localStorage.getItem('miletzte'); nimm(keys.includes(letzte) ? letzte : keys[0]);
         }
         function miKarteAn() { // 3D-Karte hinter dem Briefing: Eingänge als Schilder, ziehen dreht, Schild antippen wählt
             const M = MI.M, neu = !MI.plan, P = MI.plan = MI.plan || { yaw: 0.6, zieh: null }; if (!neu) return miKarteAn.bild();
