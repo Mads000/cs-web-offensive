@@ -675,7 +675,7 @@
             if (MI.plan) { miKarte(); return; } // Briefing: Rundflug über die Karte der Mission
             if (!started || gameEnded) { menuStudio(); return; } // alle Menüs + Endscreens (Hauptmenü, Karriere, Einstellungen …): Studio statt Kartenansicht
             if (skyMap.tick) skyMap.tick(); // Stadion: Laufschrift, Bildschirme, Hologramme
-            const kam = kamRT(); renderer.setRenderTarget(kam || crtRT()); renderer.render(scene, camera); if (kam) { renderer.setRenderTarget(null); renderer.render(KAM.sc, KAM.cam); } else crtPass();
+            const kam = kamRT(); renderer.setRenderTarget(kam || crtRT()); if (kam) kam.depthBuffer = kam.stencilBuffer = false; /* nur das Farbbild glätten: Tiefe und Schablone mitzukopieren bremst unter Windows jedes Bild um mehrere ms */ renderer.render(scene, camera); if (kam) { kam.depthBuffer = kam.stencilBuffer = true; renderer.setRenderTarget(null); renderer.render(KAM.sc, KAM.cam); } else crtPass();
         }
 
         function makeTex(w, h, fn, rx = 1, ry = 1) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); fn(g, w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; }
@@ -2785,12 +2785,13 @@
         applySkins(); applyStickers();
         const muzzleSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, color: 0xffd080, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); muzzleSprite.scale.set(0.35, 0.35, 1); muzzleSprite.visible = false; vm.add(muzzleSprite);
         const muzzleLight = new THREE.PointLight(0xffc070, 0, 9); muzzleLight.position.set(0.3, -0.2, -1.0); camera.add(muzzleLight);
-        // Waffenlampe (Einsatz-Waffen): ein Lichtkegel an der Kamera, entsteht erst beim ersten Einschalten
+        // Waffenlampe (Einsatz-Waffen): ein Lichtkegel an der Kamera, entsteht mit der Ausrüstung und bleibt in der Szene; aus = Helligkeit 0 (Ein- und Ausblenden würde alle Shader neu bauen, ca. 250 ms Hänger)
         const LAMPE = { on: false, l: null }; let zielHalt = false; // zielHalt: Zielen gedrückt (Handy: umgeschaltet)
-        function lampeUm() { if (!player.alive || !curDef().laut) return; LAMPE.on = !LAMPE.on; sfx('ui'); if (!LAMPE.l) { const l = LAMPE.l = new THREE.SpotLight(0xfff4e0, 2.2, 34, 0.36, 0.6, 1.2); l.position.set(0.12, -0.12, 0); l.target.position.set(0, 0, -10); camera.add(l, l.target); } }
+        function lampeBau() { if (LAMPE.l) return; const l = LAMPE.l = new THREE.SpotLight(0xfff4e0, 0, 34, 0.36, 0.6, 1.2); l.position.set(0.12, -0.12, 0); l.target.position.set(0, 0, -10); camera.add(l, l.target); }
+        function lampeUm() { if (!player.alive || !curDef().laut) return; LAMPE.on = !LAMPE.on; sfx('ui'); lampeBau(); }
         function modusUm() { const w = player.weapons[player.slot]; if (!w || !w.def.laut || !w.def.auto) return; w.semi = !w.semi; sfx('empty'); msg('', w.semi ? 'Einzelfeuer' : 'Dauerfeuer', 1.2); }
         function einsatzAusruestung(prim, sek, nades) { // legt dem Spieler Einsatz-Waffen an, z. B. ('mp5', 'usp', { flash: 2, smoke: 1 })
-            const p = player; p.weapons[1] = EINSATZ[prim] ? mkWeapon(EINSATZ[prim]) : null; p.weapons[2] = mkWeapon(EINSATZ[sek] || EINSATZ.usp);
+            lampeBau(); const p = player; p.weapons[1] = EINSATZ[prim] ? mkWeapon(EINSATZ[prim]) : null; p.weapons[2] = mkWeapon(EINSATZ[sek] || EINSATZ.usp);
             p.nades = Object.assign({ he: 0, flash: 0, smoke: 0, molly: 0 }, nades); p.slot = p.weapons[1] ? 1 : 2; p.lastSlot = 2; p.switchT = 1; setScoped(false); syncNadeSlot();
         }
         const imEinsatz = () => EX.on && !AL.on, waffeDef = k => imEinsatz() && EINSATZ[k] || W[k]; // Kaufmenü beim Erkunden: nur Einsatz-Waffen
@@ -4465,7 +4466,7 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
             if (w && w.reloading) { w.reloadT -= dt * (player.rushT > 0 ? 1.2 : 1); if (w.reloadT <= 0) { w.reloading = false; const need = w.def.mag - w.ammo, take = Math.min(w.def.einzeln ? 1 : need, w.res); w.ammo += take; w.res -= take; if (w.def.einzeln && need > 1 && w.res > 0) { w.reloading = true; w.reloadT = w.def.reload; sfx('reload'); } } }
             p.kick = Math.max(0, p.kick - dt * 8); p.switchT = Math.max(0, p.switchT - dt * 4 * (p.rushT > 0 ? 1.2 : 1));
             const zd = curDef(); p.ads = !!(zielHalt && zd.ads && p.alive && !buyOpen && !(w && w.reloading) && p.switchT <= 0); p.adsK = clamp((p.adsK || 0) + (p.ads ? dt : -dt) * 7, 0, 1); const ak = p.adsK * p.adsK * (3 - 2 * p.adsK); // Zielen über das Visier
-            if (LAMPE.l) LAMPE.l.visible = LAMPE.on && p.alive && !!zd.laut;
+            if (LAMPE.l) LAMPE.l.intensity = LAMPE.on && p.alive && zd.laut ? 2.2 : 0;
             if (zd.key === 'knife') vmModels.knife.rotation.z = p.switchT * Math.PI * 2;
             if (p.inspK) { const m = vmModels[p.inspK]; if (mouseDown || p.ads || p.switchT > 0 || p.scoped || !p.alive || (w && w.reloading) || p.inspK !== curDef().key) p.inspT = 0; p.inspT = Math.max(0, p.inspT - dt);
                 const u = 1 - p.inspT / 2.4, e = Math.sin(u * Math.PI);
