@@ -420,5 +420,5 @@ html.dsV .minote { font: 800 120px/1 'Barlow Condensed', Barlow, sans-serif !imp
 .migrund { font-size: 18px; margin: 0 0 14px }
 .mizeilen { width: min(460px, 90vw); margin: 0 auto 18px; font-size: 16px }
 .mizeilen > div { display: grid; grid-template-columns: 1fr 90px 80px; padding: 7px 0; border-bottom: 1px solid var(--line); text-align: left } .mizeilen b, .mizeilen i { text-align: right; font-style: normal }
-.mob #miHud { left: 126px; top: 8px; width: 160px; font-size: 12px } .mob #miCam { right: 132px; top: 8px; font-size: 11px }
+.mob #miHud { left: 126px; top: 8px; width: 160px; font-size: 12px } .mob #miCam { right: 132px; top: 26px; font-size: 11px }
 @media (max-width: 1000px), (max-height: 560px) { .mibrief { grid-template-columns: minmax(0, 1fr); gap: 10px; max-height: 60vh; overflow-y: auto; padding: 0 16px; box-sizing: border-box } #miPlan { display: none } .miw { padding: 7px 9px } }
