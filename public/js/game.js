@@ -612,6 +612,62 @@
                 wagen: [3, 29], sammeln: [5, 25], haeuser: ['Empfangshalle', 'Gepäckhalle', 'Stellwerk', 'Café', 'Direktion', 'Zug', 'Bahnsteig 2'], orte: {}, ruhig: ['Vorplatz', 'Brücke', 'Galerie', 'Gleis 1', 'Gleis 2'], gruppen: [1, 1, 1, 1], taeter: 8, waffen: ['glock', 'glock', 'mp5', 'mp5'], geduld: 120, zuender: 300, sollzeit: 210, laternen: []
             }
         };
+        // 📺 Storyline der Missionen: Reihenfolge hier = Folgennummer. vor = was bisher geschah, funk/alarm/fertig = Funkspruch [Name, Text], spur = Fund am Ende [Titel, Text].
+        // Folgen, die es noch nicht gibt, werden übersprungen; die Handlung läuft nur bis zur ersten Lücke, damit nichts verraten wird. Eigene Missionen haben keine Story.
+        const STAFFEL = 'Staffel 1: Der Regisseur', STORY = {
+            geisel: {
+                vor: 'Premiere bei CLUTCH TV: Zum ersten Mal ist ein Einsatzkommando live auf Sendung. Du trägst Bodycam 01, Mara leitet den Einsatz und Falko moderiert. Kaum läuft die Kamera, kommt der erste Notruf.',
+                funk: ['Mara', 'Hier Mara, Einsatzleitung. Ich bin die ganze Zeit in deinem Ohr. Geh ruhig rein.'], alarm: ['Falko', 'Jetzt wird es spannend, liebe Zuschauer! Bleiben Sie dran!'], fertig: ['Mara', 'Gute Arbeit. Einer der Täter hatte Papiere dabei, die sehe ich mir an.'],
+                spur: ['Der Drehplan', 'In der Jacke eines Täters steckt ein gedruckter Drehplan. Uhrzeit und Ort der Geiselnahme stehen schon drauf, unterschrieben mit „Der Regisseur“. Der nächste Drehort ist eine Wäscherei.']
+            },
+            labor: {
+                vor: 'Die Geiselnahme war geplant wie ein Film. Auf dem Drehplan des Unbekannten, der sich „Der Regisseur“ nennt, steht als Nächstes eine Wäscherei. Mara will wissen, wer das alles bezahlt.',
+                funk: ['Mara', 'Der Drehplan stimmt, hier ist wirklich ein Labor. Irgendjemand wusste das vor uns.'], alarm: ['Falko', 'Und da ist der Alarm! Die Quote geht durch die Decke!'], fertig: ['Mara', 'Wir haben das Laborbuch. Moment, da steht eine Lieferung für heute.'],
+                spur: ['Das Laborbuch', 'Mit dem Geld aus dem Labor wurden vier Koffer gekauft. Lieferadresse: Hauptbahnhof. Neben dem Datum steht: „Zur besten Sendezeit“.']
+            },
+            bombe: {
+                vor: 'Das Laborbuch führt zum Hauptbahnhof. Dort stehen jetzt vier Koffer, und in einem tickt es. Der Regisseur hat sich die beste Sendezeit ausgesucht.',
+                funk: ['Mara', 'Vier Koffer, wie im Laborbuch. Der Bahnhof ist geräumt, du bist allein mit ihnen.'], alarm: ['Falko', 'Schalten Sie jetzt nicht ab! Die Zeit läuft!'], fertig: ['Mara', 'Der Zünder war genau auf das Ende der Sendung gestellt. Das ist kein Zufall.'],
+                spur: ['Der Schlüssel', 'Unter dem Zünder klebt ein kleiner Schlüssel mit einer Nummer. Er gehört zu einem Schließfach in der Stadtbank. Wer ihn dort versteckt hat, wollte, dass du ihn findest.']
+            },
+            bank: {
+                vor: 'Der Schlüssel aus dem Koffer gehört zu einem Schließfach in der Stadtbank. Noch bevor du dort bist, wird die Bank überfallen. Jemand will das Fach vor dir öffnen.',
+                funk: ['Mara', 'Die Täter lassen das Bargeld liegen. Sie wollen nur an das eine Schließfach. Hol zuerst die Geiseln raus.'], alarm: ['Falko', 'Was für ein Drehbuch! Ich meine natürlich: was für ein Abend!'], fertig: ['Mara', 'Das Schließfach gehört uns. Darin liegt nur ein einziges Foto.'],
+                spur: ['Das Foto', 'Das Foto zeigt die Täter aus allen bisherigen Folgen, zusammen in einem leeren Schwimmbecken. Auf der Rückseite steht: „Besetzung, Staffel 1“. Das Hallenbad ist seit Jahren geschlossen.']
+            },
+            bad: {
+                vor: 'Das Foto aus dem Schließfach führt zu einem verlassenen Hallenbad. Hier hat der Regisseur seine Täter ausgesucht und mit ihnen geprobt. Offenbar treffen sie sich dort noch immer.',
+                funk: ['Mara', 'Das Bad steht seit Jahren leer, aber drinnen brennt Licht. Nimm die ganze Truppe hoch.'], alarm: ['Falko', 'Jetzt gehen sie baden, meine Damen und Herren!'], fertig: ['Mara', 'Das Becken ist sauber. In den Umkleiden liegen Lieferscheine.'],
+                spur: ['Die Frachtpapiere', 'In einem Spind liegen Frachtpapiere für eine Lagerhalle am Stadtrand. Geliefert wurden Scheinwerfer, Kameras und ganze Hauswände aus Sperrholz.']
+            },
+            lager: {
+                vor: 'Die Frachtpapiere führen zu einer Lagerhalle am Stadtrand. Scheinwerfer, Kameras, Hauswände aus Sperrholz: Dort baut der Regisseur seine Tatorte. Er weiß, dass du kommst.',
+                funk: ['Mara', 'Die Halle ist gut bewacht. Arbeite dich Stück für Stück vor.'], alarm: ['Falko', 'Mitten hinein in die Höhle des Löwen!'], fertig: ['Mara', 'Hier liegen Drehbücher. Eins für jede Folge, auch für heute.'],
+                spur: ['Die Drehbücher', 'Für jede Folge gibt es ein fertiges Drehbuch, geschrieben vor der Sendung. Im nächsten steht ein vermisstes Kamerateam: „Die drei wissen zu viel. Drehort: die alte Klinik.“']
+            },
+            klinik: {
+                vor: 'Laut Drehbuch wird ein vermisstes Kamerateam in einer verlassenen Klinik festgehalten. Die drei haben für den Regisseur gefilmt, bis sie gemerkt haben, dass die Verbrechen echt sind.',
+                funk: ['Mara', 'Das Kamerateam ist irgendwo da drin. Die drei sind unsere einzigen Zeugen.'], alarm: ['Falko', 'Ganz schön gruselig, oder? Bleiben Sie bei uns!'], fertig: ['Mara', 'Das Team ist in Sicherheit. Die drei wollen sofort aussagen.'],
+                spur: ['Die Zeugen', 'Den Regisseur hat das Kamerateam nie gesehen. Die drei wissen nur: Vor jedem Dreh bekamen die Täter eine Rolle und einen kleinen Koffer mit Ausrüstung.']
+            },
+            seite: {
+                vor: 'Das Kamerateam sagt, jeder Täter spielte eine Rolle. Um zu verstehen, wie sie gelenkt wurden, stellt Mara eine Tat nach. Diesmal spielst du die andere Seite. Alles ist gestellt, geschossen wird mit Platzpatronen.',
+                funk: ['Mara', 'Rekonstruktion läuft. Denk wie ein Täter und achte auf alles, was dir seltsam vorkommt.'],
+                spur: ['Der Ohrhörer', 'In jedem Koffer lag ein Ohrhörer. Ihre Befehle kamen über Funk, und zwar auf der Frequenz von CLUTCH TV. Der Regisseur sitzt im Sender.']
+            },
+            jagd: {
+                vor: 'Die Befehle an die Täter kamen aus dem Sender. Jetzt will der Regisseur das Originalband verschwinden lassen, auf dem alles zu hören ist. Ein Kurier soll es wegbringen und versteckt sich tief im Wald.',
+                funk: ['Mara', 'Der Kurier hat das Originalband und ist hier irgendwo. Schnapp dir ein Fahrzeug und such nach Hinweisen.'], fertig: ['Mara', 'Wir haben das Band. Das musst du dir selbst anhören.'],
+                spur: ['Das Originalband', 'Auf dem Band gibt der Regisseur den Tätern ihre Befehle. Du kennst die Stimme. Sie begrüßt jeden Abend die Zuschauer: Falko.']
+            },
+            villa: {
+                vor: 'Falko, der Moderator, ist der Regisseur. Jedes Verbrechen war für die Quote. In seiner Villa feiert er gerade seinen Erfolg, bewacht von seinen letzten Leuten. Bring ihn lebend raus.',
+                funk: ['Falko', 'Willkommen zum Finale, Bodycam 01! Ganz ehrlich: Ohne dich wäre die Show nichts geworden.'], alarm: ['Falko', 'Perfekt! Genau so steht es im Drehbuch!'], fertig: ['Mara', 'Wir haben ihn. Seine Sendung ist vorbei.'],
+                spur: ['Ende der Staffel', 'Der Regisseur ist gefasst, das Drehbuch ist zu Ende. Eine letzte Seite fehlt darin. Darauf stand nur die Überschrift: „Staffel 2“.']
+            }
+        };
+        const FOLGEN = Object.keys(STORY).filter(k => MISSIONEN[k]), STORY_DA = Object.keys(STORY).findIndex(k => !MISSIONEN[k]); // STORY_DA: erste Lücke, -1 = Staffel vollständig
+        [...FOLGEN, ...Object.keys(MISSIONEN).filter(k => !STORY[k])].forEach((k, i) => { const m = MISSIONEN[k]; delete MISSIONEN[k]; MISSIONEN[k] = m; if (STORY[k]) m.folge = 'Folge ' + (i + 1); }); // auch die Übersicht zeigt sie in dieser Reihenfolge, Missionen ohne Story danach
         const MI_LADEN = (() => { try { const k = sessionStorage.getItem('mission'); sessionStorage.removeItem('mission'); return MISSIONEN[k] ? k : null; } catch (e) { return null; } })(), MI_NACHT = !!MI_LADEN && !!MISSIONEN[MI_LADEN].nacht; // gewählte Mission: gilt für genau ein Laden der Seite
         const MAPNAME = (k => MAPS[k] ? k : 'de_dusty')(MI_LADEN ? MISSIONEN[MI_LADEN].map : localStorage.getItem('map') || 'de_dusty');
         const MAP_NAMES = { de_dusty: 'Sienna', de_bazaar: 'Kasbah', de_frost: 'Tundra', de_moisty: 'Mire', de_foundry: 'Ironworks', de_skyway: 'Skyway', de_training: 'Training', de_altstadt: 'Altstadt', de_labor: 'Wäscherei', de_bahnhof: 'Hauptbahnhof', ar_dustyard: 'Sienna Yard', ar_frostbox: 'Tundra Box', ar_moistpit: 'Mire Pit', ar_skyline: 'Skyline' }; // Anzeigenamen der eingebauten Karten
@@ -3882,6 +3938,15 @@
         const miUhr = t => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 
         // ── Auswahl & Briefing
+        function miStory(k) { // Story einer Folge für Briefing, Endscreen und Übersicht: { titel, vor, spur, offen, weiter } · ohne Story: null
+            const i = FOLGEN.indexOf(k); if (i < 0 || (STORY_DA >= 0 && i >= STORY_DA)) return null; const S = STORY[k], da = q => !!PRG.st['miB_' + q], offen = i > 0 && !da(FOLGEN[i - 1]) && !da(k), W = FOLGEN[i + 1];
+            return { titel: STAFFEL, offen, vor: offen ? `Hier geht die Geschichte aus ${MISSIONEN[FOLGEN[i - 1]].folge} weiter. Spiel sie zuerst, wenn du alles der Reihe nach erleben willst.` : S.vor, spur: da(k) ? S.spur : null, weiter: W && (STORY_DA < 0 || i + 1 < STORY_DA) ? W : null, ende: k === Object.keys(STORY).pop() };
+        }
+        function miFunk(f) { // Funkspruch einblenden: [Name, Text], ohne = ausblenden
+            let el = $('miFunk'); if (!el) { el = document.createElement('div'); el.id = 'miFunk'; $('hud').appendChild(el); } clearTimeout(miFunk.t); el.classList.toggle('on', !!f); if (!f) { miFunk.bis = 0; return; }
+            el.innerHTML = `<b>${f[0]}</b><span>${f[1]}</span>`; const T = 2.5 + f[1].length * 0.055; miFunk.bis = now + T; miFunk.t = setTimeout(() => el.classList.remove('on'), T * 1000); noise(0.12, 2400, 0.06, 0, 'bandpass'); tone(1150, 0.06, 0.05, 0, 'square', 1150); }
+        function miFunkTick() { // höchstens je einmal: Begrüßung, Alarm, Ziel erreicht
+            const S = miStory(MI.k) && STORY[MI.k]; if (!S || G.msgT > 0 || (now < miFunk.bis && (!MI.fertig || MI.funk.fertig))) return; /* nicht über andere Meldungen reden */ for (const [n, an] of [['funk', MI.zeit > 7], ['alarm', MI.alarm], ['fertig', MI.fertig]]) if (an && S[n] && !MI.funk[n]) { MI.funk[n] = 1; if (n === 'alarm') MI.funk.funk = 1; miFunk(S[n]); return; } }
         function msPick() { // Einstieg aus dem Menü: eine Karte je Mission; Start lädt die Seite mit der Karte der Mission neu
             showOverlay(`<h1 style="font-size:34px">MISSIONEN<small>DIE LIVE-SHOW AUS DEINER BODYCAM</small></h1>
  <div class="mispick">${Object.entries(MISSIONEN).map(([k, m]) => `<div class="mikarte" data-ms="${k}"><small>${m.folge} · ${m.ort}</small><b>${m.n}</b><span>${m.kurz}</span><em>${PRG.st['miB_' + k] ? 'Beste Note: ' + miNote(PRG.st['miB_' + k]) : 'Noch nicht geschafft'}</em></div>`).join('')}</div>
@@ -3910,11 +3975,11 @@
         }
         function miKarteAus() { const P = MI.plan; if (!P) return; MI.plan = null; P.los.abort(); P.schilder.forEach(o => { scene.remove(o); o.material.map.dispose(); o.material.dispose(); }); document.body.classList.remove('miplan'); vm.visible = true; sun.intensity = P.sonne; scene.fog = P.nebel; if (camera.view) camera.clearViewOffset(); }
         function miBriefing() {
-            $('hud').style.display = 'none'; const M = MI.M, w = miWaffen(), P = miPrim(), A = MI.wahl; if (!P.includes(A.w)) A.w = P[0]; if (!MI_EXTRA[A.x]) A.x = 'flash'; if (!M.eingaenge[A.e]) A.e = 0;
+            $('hud').style.display = 'none'; const M = MI.M, S = miStory(MI.k), w = miWaffen(), P = miPrim(), A = MI.wahl; if (!P.includes(A.w)) A.w = P[0]; if (!MI_EXTRA[A.x]) A.x = 'flash'; if (!M.eingaenge[A.e]) A.e = 0;
             for (const f of MI_FITS) FIG && FIG.vor('fit|T|' + f + '~1'); for (const f of MI_ZIVIL) if (FIG) { FIG.vor('fit|CT|' + f + '~1'); FIG.vor('fit|CT|' + f + '~2'); } // Haltungen vorbauen, damit beim Ergeben nichts hakt
             const karte = (gr, k, on, n, d) => `<div class="miw${on ? ' on' : ''}" data-mi="${gr}:${k}"><b>${n}</b><span>${d}</span></div>`;
             showOverlay(`<h1 style="font-size:34px">${M.n.toUpperCase()}<small>${M.folge} · ${M.ort}</small></h1>
- <div class="mibrief"><div class="milage"><h4>LAGE</h4><p>${M.lage}</p><h4>AUFTRAG</h4><ul>${M.auftrag.map(t => `<li>${t}</li>`).join('')}</ul></div>
+ <div class="mibrief"><div class="milage">${S ? `<h4>${S.offen ? 'STORY' : MI.k === FOLGEN[0] ? 'STAFFEL 1: DER REGISSEUR' : 'WAS BISHER GESCHAH'}</h4><p class="mivor">${S.vor}</p>` : ''}<h4>LAGE</h4><p>${M.lage}</p><h4>AUFTRAG</h4><ul>${M.auftrag.map(t => `<li>${t}</li>`).join('')}</ul></div>
  <div class="miwahl"><h4>EINGANG</h4><div>${M.eingaenge.map((e, i) => karte('e', i, i === A.e, `<i>${i + 1}</i> ${e.n}`, e.d)).join('')}</div>
  <h4>WAFFE</h4><div>${P.map(k => karte('w', k, k === A.w, w[k].name, w[k].info || { mp5: 'Leise und schnell. Gut für enge Räume.', m4a1: 'Genau auf jede Entfernung, aber laut.', pump: 'Stark auf kurze Entfernung, sehr laut.' }[k] || '')).join('')}</div>
  <h4>EXTRA</h4><div>${Object.entries(MI_EXTRA).map(([k, [n, d]]) => karte('x', k, k === A.x, n, d)).join('')}</div>
@@ -3931,7 +3996,7 @@
             const M = MI.M, p = player, A = MI.wahl, E = M.eingaenge[A.e];
             for (const b of bots) scene.remove(b.mesh); bots.length = 0; clearDrops(); clearNades(); clearBlood(); $('killfeed').innerHTML = '';
             Object.assign(CFG, CFG_DEF, { skill: 0 }); applyCfg(); // feste Regeln (nicht gespeichert)
-            Object.assign(MI, { on: true, aus: false, zeit: 0, alarm: false, uhr: M.zuender || M.geduld, entschaerft: false, ziel: null, halt: 0, rufT: 0, tick: 0, schuss: 0, treffer: 0, unrecht: 0, gTreffer: 0, opfer: [], gehoert: -9, stand: 0, yaw0: E.yaw, roll: 0 }); KAM.glitch = 1;
+            Object.assign(MI, { on: true, aus: false, zeit: 0, alarm: false, uhr: M.zuender || M.geduld, entschaerft: false, ziel: null, halt: 0, rufT: 0, tick: 0, schuss: 0, treffer: 0, unrecht: 0, gTreffer: 0, opfer: [], funk: {}, gehoert: -9, stand: 0, yaw0: E.yaw, roll: 0 }); KAM.glitch = 1; miFunk();
             initAudio(); if (menuChar) menuChar.group.visible = false; started = true; paused = false; gameEnded = false; roundKills = 0; $('overlay').style.display = 'none'; $('hud').style.display = 'block'; $('dead').style.display = 'none'; document.body.classList.add('mi'); $('tPing').innerHTML = '🔦'; // Handy: Taschenlampe statt Ping, Rufen liegt auf tAbil
            
             Object.assign(G, { state: 'live', t: 0, timer: 0, round: 1, msgT: 0, bomb: { state: 'none', x: 0, y: 0, z: 0, t: BOMB_TIME, carrier: null } }); G.spotted.clear(); bombMesh.visible = false;
@@ -4026,7 +4091,7 @@
                 if (b.funk > 0 && !(b.blindT > 0) && (b.funk -= dt) <= 0) miAlarm(); if (b.auf) continue;
                 if (b.blindT > 0) { b.wach = true; if (!b.geblendet) { b.geblendet = true; if (miAbst(b, p) < 10 && Math.random() < 0.45 * b.rufN) miErgib(b); } } else b.geblendet = false;
                 if (b.health < 35 && !b.schwach) { b.schwach = true; if (miAbst(b, p) < 16 && Math.random() < 0.4) miErgib(b); } }
-            if ((MI.tick -= dt) > 0) return; MI.tick = 0.4; if (Math.random() < 0.004) KAM.glitch = 0.6; // seltener: Schritte, Leichenfund, Geiseluhr
+            if ((MI.tick -= dt) > 0) return; MI.tick = 0.4; miFunkTick(); if (Math.random() < 0.004) KAM.glitch = 0.6; // seltener: Schritte, Leichenfund, Geiseluhr
             if (p.alive && p.speed > 3 && !p.walk && !p.crouch && p.onGround) for (const b of bots) if (miFrei(b) && !b.wach && Math.hypot(b.x - p.x, b.z - p.z) + Math.abs(b.y - p.y) * 2 < 6.5) { b.wach = true; miSuche(b, p.x, p.z, p.y); }
             if (!MI.alarm) for (const o of MI.opfer) for (const b of bots) if (miFrei(b) && !b.funk && !(b.blindT > 0) && miAbst(b, o) < 10 && miSicht(b, o)) { b.funk = 1.8; b.wach = true; miSuche(b, o.x, o.z, o.y); }
             const gef = miGefangen(), akt = bots.filter(miFrei); if (MI.alarm && gef.length && akt.length) { MI.uhr -= 0.4; if (MI.uhr <= 0 && !akt.some(b => b.henker)) { let best = null, bd = 1e9; for (const b of akt) if (!b.target && !(b.blindT > 0)) for (const g of gef) { const d = miAbst(b, g); if (d < bd) { bd = d; best = [b, g]; } } if (best) { best[0].henker = best[1]; best[0].droht = 0; msg('', best[1].ding ? 'Ein Täter will Beweise verbrennen!' : 'Eine Geisel wird bedroht!', 3); } } }
@@ -4079,11 +4144,13 @@
         function miEnde(ok, grund) {
             if (MI.aus) return; MI.aus = true; gameEnded = true; document.exitPointerLock(); hideProgress(); setScoped(false); $('sub').textContent = ''; $('msg').textContent = ''; sfx(ok ? 'win' : 'lose');
             const M = MI.M, q = MI.schuss ? Math.min(1, MI.treffer / MI.schuss) : 1, L = miZeilen(); L.splice(3, 0, ['Zeit', miUhr(MI.zeit), 1500 * clamp(2 - MI.zeit / M.sollzeit, 0, 1)], ['Treffer', Math.round(q * 100) + ' %', 1500 * Math.min(1, q / 0.5)]);
-            const S = miSumme(L), P = Math.floor(S / 100), alt = PRG.st['miB_' + MI.k] || 0; if (ok && P > alt) PRG.st['miB_' + MI.k] = P; PRG.st.miN = (PRG.st.miN || 0) + 1; xpEvent('match', { won: ok }); later(() => miPublikum(ok), 700);
+            const S = miSumme(L), P = Math.floor(S / 100), alt = PRG.st['miB_' + MI.k] || 0; if (ok && P > alt) PRG.st['miB_' + MI.k] = P; PRG.st.miN = (PRG.st.miN || 0) + 1; xpEvent('match', { won: ok }); later(() => miPublikum(ok), 700); miFunk(); const B = ok && miStory(MI.k), sp = B && B.spur;
             showOverlay(`<h1 style="font-size:34px">${ok ? 'SHOWWERTUNG' : 'SENDUNG ABGEBROCHEN'}<small>${M.folge} · ${M.n}</small></h1>
  ${ok ? `<div class="minote">${miNote(P)}<div><strong>${miZahl(S)}</strong><span>von 10.000 Punkten</span>${P > alt ? '<em>Neuer Rekord</em>' : ''}</div></div>` : `<p class="migrund">${grund}</p>`}
  <div class="mizeilen">${L.map(([a, b, c]) => `<div><span>${a}</span><b>${b}</b><i>${ok ? (c < 0 ? '−' : '+') + miZahl(Math.abs(Math.round(c / 10) * 10)) : ''}</i></div>`).join('')}</div>
- <div><button id="miMenu">Zum Menü</button><button id="miAgain" class="primary">Nochmal</button></div>`);
+ ${sp ? `<div class="mispur"><small>${B.ende ? STAFFEL : 'Neue Spur'}</small><b>${sp[0]}</b><p>${sp[1]}</p>${B.weiter || B.ende ? '' : '<em>Fortsetzung folgt</em>'}</div>` : ''}
+ <div><button id="miMenu">Zum Menü</button><button id="miAgain"${sp && B.weiter ? '' : ' class="primary"'}>Nochmal</button>${sp && B.weiter ? `<button id="miWeiter" class="primary">Nächste Folge: ${MISSIONEN[B.weiter].n}</button>` : ''}</div>`);
+            if (sp && B.weiter) $('miWeiter').onclick = () => { sessionStorage.setItem('mission', B.weiter); location.reload(); };
             $('miAgain').onclick = miBriefing; $('miMenu').onclick = leaveGame;
         }
         // ── 🎥 Bodycam & Show: Kamera am Körper, Einblendung, Ansagen, Live-Punkte, Publikum
