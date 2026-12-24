@@ -2654,7 +2654,7 @@
         store.stick = JSON.parse(localStorage.getItem('stick') || '{}');
         const stickerTex = {};
         function wrapTex(u) { const t = new THREE.TextureLoader().load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.3, 0.3); return t; } // ein Bild ≈ 0,5 m
-        function setSticker(wkey, dataURL) {
+        function setSticker(wkey, dataURL) { delete WP.pic['w:' + wkey]; delete WP.da['w:' + wkey];
             if (dataURL) store.stick[wkey] = dataURL; else delete store.stick[wkey];
             try { localStorage.setItem('stick', JSON.stringify(store.stick)); } catch (e) { alert('Speicher voll – Bild zu groß!'); }
             stickerTex[wkey] = null; applyStickers();
@@ -4134,6 +4134,7 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
             for (const s of shells) { if (!s.m.visible) continue; s.t -= dt; s.v.y -= 7 * dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += 14 * dt; s.m.rotation.z += 9 * dt; if (s.t <= 0) s.m.visible = false; }
         }
         function knifeNames() { for (const sk of SKINS) if (sk.w === 'knife' && !sk.km) sk.n = sk.n.replace(/^(Butterfly|Karambit)/, W.knife.name); }
+        function vmMark(g) { g.traverse(o => { if (o.isMesh && (o.material.isMeshLambertMaterial || o.material.isMeshToonMaterial || o.material.isMeshStandardMaterial) && o.material.color.getHex() !== 0xd2a679 && !o.userData.ns) { o.material = o.material.clone(); o.userData.oc = o.material.color.getHex(); } }); } // Flächen, die Skins tragen
         function rebuildVM() { for (const k in vmModels) { const old = vmModels[k], g = makeViewModel(k); g.traverse(o => { if (o.isMesh && (o.material.isMeshLambertMaterial || o.material.isMeshToonMaterial || o.material.isMeshStandardMaterial) && o.material.color.getHex() !== 0xd2a679 && !o.userData.ns) { o.material = o.material.clone(); o.userData.oc = o.material.color.getHex(); } }); inkify(g, 0.35, 1); g.visible = old.visible; vm.remove(old); vm.add(g); vmModels[k] = g; } applySkins(); if (started && player.weapons[player.slot]) updateVM(); } // Waffen-Look gewechselt
         function setKnife(t) { // Messer wechseln: Viewmodel neu bauen, Namen anpassen
             if (!KNIVES[t]) return; localStorage.setItem('knifetype', t); W.knife.name = KNIVES[t]; knifeNames();
@@ -4404,24 +4405,78 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
         addEventListener('mousemove', e => { if (!locked) return; vmSwX += e.movementX; vmSwY += e.movementY; const s = 0.0022 * OPT.sens * (player.scoped ? 0.4 : 1); if (FC.on) { FC.yaw -= e.movementX * s; FC.pitch = clamp(FC.pitch - e.movementY * s, -1.5, 1.5); return; } player.yaw -= e.movementX * s; player.pitch = clamp(player.pitch - e.movementY * s, -1.5, 1.5); }); document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === renderer.domElement; if (!started || gameEnded) return; if (locked) { paused = false; if (!(GL.on && GL.phase === 'draft')) $('overlay').style.display = 'none'; if (buyOpen) document.exitPointerLock(); } else if (buyOpen || BLD.cat || (GL.on && GL.phase !== 'duel')) { mouseDown = false; } else { paused = true; mouseDown = false; showOverlay(`<h1>PAUSE</h1><p>Klicke auf „Weiter", um ins Spiel zurückzukehren.</p><button id="resume">Weiter</button>${EX.on && !AL.on && !EX.ar && !IS_TOUCH ? '<button id="pBld">' + (BLD.on ? '🚶 Baumodus beenden' : '🧱 Baumodus (B)') + '</button>' : ''}${EX.on && !AL.on ? '<button id="pEd">🛠 Map-Editor</button>' : ''}<button id="pSet">⚙️ Einstellungen</button><button id="quit" style="border-color:#c66;color:#c66">Verlassen</button>`); if ($('pEd')) $('pEd').onclick = exEdit; if ($('pBld')) $('pBld').onclick = () => { bldToggle(); $('resume').click(); }; $('resume').onclick = () => renderer.domElement.requestPointerLock(); $('pSet').onclick = showSettings; $('quit').onclick = leaveGame; } });
         document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button,.mapc,[data-cat],.subnav b,#cstabs a,.inv,.gltb')) { initAudio(); sfx('ui'); } }, true);
         addEventListener('beforeunload', e => { if (!window.cswoApp && started && !gameEnded && NET.on && !NET.inLobby) { e.preventDefault(); e.returnValue = ''; } }); // Browser: Strg+W / Neuladen mitten im Online-Match erst nachfragen (Verlassen-Knopf setzt NET.on = false → keine Frage)
-        function showOverlay(html, trans) { const o = $('overlay'); o.classList.remove('oldui'); o.innerHTML = html; o.style.display = 'flex'; o.style.background = trans ? 'none' : started && gameEnded ? 'rgba(8,11,15,.55)' : 'rgba(8,11,15,.82)'; } /* Endscreen: TV-Studio scheint durch */ function leaveGame() {
+        function showOverlay(html, trans) { const o = $('overlay'); o.classList.remove('oldui'); o.innerHTML = html; wpFill(); o.style.display = 'flex'; o.style.background = trans ? 'none' : started && gameEnded ? 'rgba(8,11,15,.55)' : 'rgba(8,11,15,.82)'; } /* Endscreen: TV-Studio scheint durch */ function leaveGame() {
             if (NET.ws) { NET.on = false; NET.ws.close(); }
             location.reload();
         }
-        function shopNav(cur) { // Umschalter oben in Cases & Shop
-            return `<div class="shopnav"><b class="${cur === 'cases' ? 'on' : ''}" data-shopnav="cases">📦 CASES (${store.cases})</b><b class="${cur === 'shop' ? 'on' : ''}" data-shopnav="shop">🪙 SKIN-SHOP</b></div>`;
+        // ── Waffen-Schaufenster: echte 3D-Modelle, als Bild auf Karten und drehbar auf der Bühne (Shop, Inventar, Cases, Gamble) ──
+        // Bild-Ids (data-wp): s:<Skin> · k:<Waffe> ohne Skin · w:<Waffe> mit Wrap · a:<Agent> · f:<Slot>:<Kleidungsteil>
+        const WP = { pic: {}, mod: {}, da: {}, q: [], raf: 0, sel: null }, WPW = 320, WPH = 176, wName = sk => sk.n.split(' | ')[1] || sk.n;
+        const wImg = id => `<img class="wimg" alt="" data-wp="${id}">`, fitLook = (sl, id) => { const f = Object.assign({}, effFit()); f[sl] = [id, FIT[sl][1]]; return fitStr(f); };
+        function wpRen() { return AGP.r || (AGP.r = new THREE.WebGLRenderer({ antialias: true, alpha: true })); } // ein Renderer für Bilder, Bühne und Agent
+        function wpModel(key, km) { // Waffe ohne Hände, um ihren Mittelpunkt drehbar
+            const alt = knifeType(), id = key === 'knife' ? km || alt : key; if (WP.mod[id]) return WP.mod[id];
+            let g; try { if (key === 'knife') localStorage.setItem('knifetype', id); g = makeViewModel(key); } finally { if (key === 'knife') localStorage.setItem('knifetype', alt); }
+            for (const o of [g.userData.hand, ...(g.userData.hand2 || [])]) if (o && o.parent) o.parent.remove(o);
+            g.visible = true; vmMark(g); if (key === 'knife') g.children.forEach(o => o.rotation.set(0, 0, 0));
+            const b = new THREE.Box3().setFromObject(g), h = new THREE.Group(); g.position.sub(b.getCenter(new THREE.Vector3())); h.add(g); h.userData.s = b.getSize(new THREE.Vector3()); return WP.mod[id] = h;
         }
-        function bindShopNav() { document.querySelectorAll('[data-shopnav]').forEach(el => el.onclick = () => el.dataset.shopnav === 'cases' ? showCases() : showShop()); }
-        function showCases() {
-            showOverlay(`<h1 style="font-size:36px">📦 CASES<small>ÖFFNEN & SAMMELN</small></h1>
- ${shopNav('cases')}<p>Du hast <b id="caseCnt" style="color:var(--hl)">${store.cases}</b> Case(s) · Für jedes beendete Match gibt es eine neue</p>
- <div id="reelbox"><div id="reel"></div><div id="marker"></div></div>
- <div><button id="btnOpen" ${store.cases < 1 ? 'disabled style="opacity:.4"' : ''}>Case öffnen</button><button id="btnBack">Zurück</button></div>
- <p style="font-size:12px;color:#8fa3b8">Neue Skins landen automatisch im Inventar</p>
- <div><input id="caseCode" placeholder="Code eingeben" style="font:bold 14px Arial;padding:7px 10px;background:#141e28;color:var(--hl);border:1px solid rgba(var(--hl-rgb), .5);border-radius:4px;width:160px"><button id="btnCode">Einlösen</button> <span id="codeMsg" style="font-size:13px"></span></div>`);
+        function wpDress(h, sk, wrap) { let i = 0; h.traverse(o => { if (!o.isMesh || o.userData.oc === undefined) return; if (wrap) { const m = o.material; m.map = stickerTex[wrap] || (stickerTex[wrap] = wrapTex(store.stick[wrap])); m.emissiveMap = null; m.color.setHex(0xffffff); m.emissive.setHex(0); m.needsUpdate = true; } else skinMat(o, sk, i); i++; }); }
+        function wpScene() { const sc = new THREE.Scene(), a = new THREE.DirectionalLight(0xfff0dc, 0.95), b = new THREE.DirectionalLight(0xe47449, 0.5); sc.add(new THREE.HemisphereLight(0xdfe9f5, 0x4a5568, 0.75)); a.position.set(3, 4, 2); b.position.set(-2, 1, -3); sc.add(a, b); return sc; }
+        function wpCam(cam, h, asp, fill) { const s = h.userData.s, t = Math.tan(cam.fov * Math.PI / 360) * fill, d = Math.max(Math.max((s.z * 0.65 + 0.3) / 2, s.z / 2) / t / asp, s.y / 2 / t); /* kleine Waffen etwas kleiner zeigen */ cam.aspect = asp; cam.position.set(d + 0.05, d * 0.08, 0); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); }
+        const WPCROP = { head: [1.7, 1.9], top: [1.2, 3], legs: [0.6, 3.2], shoes: [0.14, 1.5], all: [1.4, 3.1] };
+        const wpLook = id => { const [t, a, b] = id.split(':'); return t === 'f' ? [fitLook(a, b), a] : [a === 'fit' ? fitStr(effFit()) : a, 'all']; }, wpKey = id => /^[af]:/.test(id) ? wpLook(id).join('|') + AGP.team : id === 'k:knife' ? id + knifeType() : /^s:/.test(id) && (SKINS.find(x => x.id === id.slice(2)) || {}).w === 'knife' ? id + knifeType() : id;
+        function wpShot(id) { // ein Kartenbild rendern; null = Textur lädt noch
+            const [t, a] = id.split(':'), r = wpRen(), cam = WP.cam || (WP.cam = new THREE.PerspectiveCamera(20, 1, 0.05, 50)); let sc, fig = null, h = null;
+            if (t === 'a' || t === 'f') { const [look, crop] = wpLook(id), [y, d] = WPCROP[crop]; sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xdbeaff, 0x9a7b4f, DSV ? 0.6 : 0.7)); const sun = new THREE.DirectionalLight(0xfff2d8, DSV ? 0.75 : 1); sun.position.set(2, 4, 3); sc.add(sun);
+                fig = makeBotMesh(AGP.team, look, true, 0); scene.remove(fig.group); fig.group.position.set(0, 0, 0); fig.group.rotation.set(0, crop === 'legs' || crop === 'shoes' ? 0.7 : 0.45, 0); if (fig.flash) fig.flash.visible = false; if (fig.group.userData.fig) FIG.anim(fig.group.userData.fig, 1 / 60, 0, 0); sc.add(fig.group); cam.aspect = WPW / WPH; cam.position.set(0, y + 0.1, d); cam.lookAt(0, y, 0); cam.updateProjectionMatrix(); }
+            else { const sk = t === 's' ? SKINS.find(x => x.id === a) : null, img = t === 'w' ? store.stick[a] : sk && sk.p === 'paint' && sk.img; if (t === 's' && !sk) return '';
+                if (img && !WP.da[id]) { if (sk) skinTex(sk); else if (!stickerTex[a]) stickerTex[a] = wrapTex(img); const im = new Image(); im.onload = im.onerror = () => setTimeout(() => { WP.da[id] = 1; wpFill(); }, 120); im.src = img; return null; } // gemalte Skins & Wraps: erst Bild laden
+                h = wpModel(sk ? sk.w : a, sk && sk.km); const p = h.parent, ro = h.rotation.y; WP.was = [p, ro]; sc = WP.sc || (WP.sc = wpScene()); wpDress(h, sk, t === 'w' ? a : 0); h.rotation.set(0, -0.22, 0); h.position.y = 0; sc.add(h); wpCam(cam, h, WPW / WPH, 0.9); }
+            const c = r.domElement; if (c.width < WPW || c.height < WPH) { r.setPixelRatio(1); r.setSize(WPW * 1.25, WPH * 1.25); }
+            const pr = r.getPixelRatio(), sz = r.getSize(new THREE.Vector2()); r.setViewport(0, 0, WPW / pr, WPH / pr); r.render(sc, cam); r.setViewport(0, 0, sz.x, sz.y);
+            const o = WP.cv || (WP.cv = Object.assign(document.createElement('canvas'), { width: WPW, height: WPH })), x = o.getContext('2d'); x.clearRect(0, 0, WPW, WPH); x.drawImage(c, 0, c.height - WPH, WPW, WPH, 0, 0, WPW, WPH);
+            if (fig) { sc.remove(fig.group); disposeGroup(fig.group); } if (h) { const [p, ro] = WP.was; sc.remove(h); h.rotation.y = ro; if (p) p.add(h); }
+            return o.toDataURL('image/webp', 0.9);
+        }
+        function wpFill() { document.querySelectorAll('#overlay img[data-wp]:not([src])').forEach(el => { const id = el.dataset.wp, u = WP.pic[wpKey(id)]; if (u) el.src = u; else if (!WP.q.includes(id)) WP.q.push(id); }); if (WP.q.length && !WP.raf) WP.raf = requestAnimationFrame(wpPump); }
+        function wpPump() { // Bilder in Häppchen, damit das Menü flüssig bleibt
+            WP.raf = 0; const t = performance.now(); let n = 0;
+            while (WP.q.length && performance.now() - t < 10) { const id = WP.q.shift(), els = document.querySelectorAll(`#overlay img[data-wp="${id}"]:not([src])`); if (!els.length) continue; if (Object.keys(WP.pic).length > 400) WP.pic = {}; const u = WP.pic[wpKey(id)] || wpShot(id); n++; if (u) { WP.pic[wpKey(id)] = u; els.forEach(el => el.src = u); } }
+            if (n && AGP.draw) AGP.draw(); if (WP.q.length) WP.raf = requestAnimationFrame(wpPump); // Bühne sofort neu zeichnen: gleiche Zeichenfläche
+        }
+        function wpDrag(box) { let x = null; AGP.drag = false; box.onpointerdown = e => { x = e.clientX; AGP.drag = true; box.setPointerCapture(e.pointerId); }; box.onpointermove = e => { if (x === null) return; AGP.rot += (e.clientX - x) * 0.012; x = e.clientX; }; box.onpointerup = box.onpointercancel = () => { x = null; AGP.drag = false; }; }
+        function wpStage(key, sk, wrap) { // große, drehbare Waffe in #wp3d
+            cancelAnimationFrame(AGP.raf); AGP.draw = null; if (AGP.sc) { disposeGroup(AGP.sc); AGP.sc = null; } const box = $('wp3d'); if (!box) return;
+            const w = box.clientWidth || 600, hh = box.clientHeight || 320, r = wpRen(); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(w, hh); box.appendChild(r.domElement);
+            const sc = wpScene(), cam = new THREE.PerspectiveCamera(20, w / hh, 0.05, 50), h = wpModel(key, sk && sk.km), id = key + (sk ? sk.id : '') + (wrap ? 'w' : ''), neu = WP.sel !== id; WP.sel = id; wpCam(cam, h, w / hh, 0.86);
+            let t0 = performance.now(), sw = 0; AGP.rot = 0; wpDrag(box);
+            AGP.draw = () => { if (!document.body.contains(box)) return; const t = (performance.now() - t0) / 1000, e = neu ? Math.pow(1 - Math.min(1, t / 0.6), 3) : 0; if (!AGP.drag) sw += 0.006; wpDress(h, sk, wrap ? key : 0); h.rotation.set(0.04, AGP.rot + Math.sin(sw) * 0.42 - 0.15 + e * 2.2, 0); h.position.y = Math.sin(t * 1.3) * 0.004; sc.add(h); r.render(sc, cam); };
+            const loop = () => { if (!document.body.contains(box)) { AGP.draw = null; return; } AGP.draw(); AGP.raf = requestAnimationFrame(loop); }; loop();
+        }
+        function wStats(k) { // Balken aus den echten Waffenwerten
+            const d = W[k]; if (!d.dmg) return ''; const v = [['Schaden', d.dmg * (d.pellets || 1), 120], ['Feuerrate', 60 / d.rate, 750]]; if (!d.melee) v.push(['Magazin', d.mag, 30], ['Präzision', Math.max(4, 100 - (d.scopedSpread || d.spread) * 1900), 100]); v.push(['Tempo', d.speed - 4, 3]);
+            return `<div class="wstats">${v.map(([n, x, m]) => `<div><span>${n}</span>${bar(x, m)}</div>`).join('')}</div>`;
+        }
+        const wStage = (over, name, rar, act, extra) => `<div class="wstage" style="--rc:${rar ? RARITY[rar][0] : '#8fa3b8'}"><div id="wp3d"></div><div class="wcap"><small>${over}</small><h2>${name}</h2><em>${rar ? RARITY[rar][1] : 'Ohne Skin'}</em></div>${extra || ''}<div class="wact">${act}</div></div>`;
+        const wCard = (sk, attr, foot, cls) => `<div class="inv wcard ${cls || ''}" ${attr} style="--rc:${RARITY[sk.r][0]}">${wImg('s:' + sk.id)}<small>${sk.n.split(' | ')[0]}</small><b>${escH(wName(sk))}</b><span>${foot}</span></div>`;
+        function armHead(title, tabs) { return `<div class="armh"><button id="btnBack">Zurück</button><h1>${title}</h1><div class="shopnav">${tabs}</div><div class="armc"><span title="Sieg +100 · Niederlage +20 · Kill +10">🪙 <b>${PRG.st.coins || 0}</b></span><span title="Cases">📦 <b id="caseCnt">${store.cases}</b></span></div></div>`; }
+        function shopNav(cur) { return [['sk', 'Skins'], ['cm', 'Community'], ['fit', 'Kleidung']].map(([k, t]) => `<b class="${cur === k ? 'on' : ''}" data-stab="${k}">${t}</b>`).join('') + `<b class="${cur === 'cases' ? 'on' : ''}" data-shopnav="cases">Cases</b>`; } // Umschalter oben in Shop & Cases
+        function bindShopNav() { document.querySelectorAll('[data-shopnav]').forEach(el => el.onclick = () => showCases()); document.querySelectorAll('[data-stab]').forEach(el => el.onclick = () => { SHP.tab = el.dataset.stab; showShop(!!$('shopBox')); }); }
+        function showCases(win) { // win: gerade gezogener Skin → groß auf der Bühne
+            const ch = { 1: 68, 2: 23, 3: 7, 4: 2 }, eq = win && store.equip[win.w] === win.id;
+            showOverlay(`<div class="arm">${armHead('SHOP', shopNav('cases'))}<div class="casebox">
+ <div id="reelbox" ${win ? 'style="display:none"' : ''}><div id="reel">${SKINS.filter(s => !s.noCase).sort((a, b) => b.r - a.r).slice(0, 12).map(caseCard).join('')}</div><div id="marker"></div></div>
+ ${win ? wStage(win.n.split(' | ')[0], escH(wName(win)), win.r, `<button id="csEq" ${eq ? 'disabled' : ''}>${eq ? '✓ Ausgerüstet' : 'Ausrüsten'}</button>`) : ''}
+ <button id="btnOpen" class="primary" ${store.cases < 1 ? 'disabled' : ''}>${win ? 'Noch eins öffnen' : 'Case öffnen'}</button>
+ <div class="codds">${[1, 2, 3, 4].map(r => `<span style="--rc:${RARITY[r][0]}"><i></i><u>${RARITY[r][1]}</u> <b>${ch[r]} %</b></span>`).join('')}</div>
+ <p>Für jedes beendete Match gibt es ein neues Case. Neue Skins landen automatisch im Inventar.</p>
+ <div class="ccode"><input id="caseCode" placeholder="Code eingeben"><button id="btnCode">Einlösen</button> <span id="codeMsg"></span></div></div></div>`);
             $('btnCode').onclick = () => { const c = $('caseCode').value.toLowerCase().replace(/\s+/g, ''), m = $('codeMsg'); if (c === 'cases10') { store.cases += 10; saveStore(); $('caseCnt').textContent = store.cases; if ($('btnBack').style.display !== 'none') { $('btnOpen').disabled = false; $('btnOpen').style.opacity = ''; } m.style.color = '#7c7'; m.textContent = '+10 Cases!'; sfx('win'); } else if (c === 'coins1000') { PRG.st.coins = (PRG.st.coins || 0) + 1000; localStorage.setItem('prog', JSON.stringify(PRG)); m.style.color = '#7c7'; m.textContent = '+1000 Coins! 🪙'; sfx('win'); } else { m.style.color = '#c66'; m.textContent = 'Ungültiger Code'; if (c) accApi('code', { code: c, tok: ACC && ACC.tok }).then(r => { if (r.ok && r.pt) { if (ACC) { ACC.pt = 1; accStore(); } if (r.neu) { store.cases += 10; saveStore(); $('caseCnt').textContent = store.cases; sfx('win'); } m.style.color = '#7c7'; m.textContent = r.neu ? '🧪 Playtester-Abzeichen freigeschaltet! +10 Cases' : '🧪 Du bist schon Playtester'; return; } if (typeof r.err === 'string') { m.textContent = '⚠ ' + r.err; return; } if (!r.ok || !r.js) return; eval(r.js); m.style.color = '#7c7'; m.textContent = '✓ Aktiviert'; }).catch(() => { }); } $('caseCode').value = ''; };
-            $('btnOpen').onclick = openCase; bindShopNav(); $('btnBack').onclick = navBack;
+            $('btnOpen').onclick = win ? () => { showCases(); openCase(); } : openCase; bindShopNav(); $('btnBack').onclick = navBack;
+            if (win) { WP.sel = null; wpStage(win.w, win); $('csEq').onclick = () => { store.equip[win.w] = win.id; if (win.km && knifeType() !== win.km) setKnife(win.km); saveStore(); applySkins(); showCases(win); }; }
         }
+        const caseCard = s => `<div class="ccard" style="--rc:${RARITY[s.r][0]}">${wImg('s:' + s.id)}<b>${wName(s)}</b></div>`;
         // Coin-Shop: alle Case-Skins direkt kaufen (Belohnungs-Skins ausgenommen)
         const SHOP_PRICE = { 1: 150, 2: 400, 3: 900, 4: 2500 };
         const rPrice = r => PRICES.r && PRICES.r[r] != null ? PRICES.r[r] : SHOP_PRICE[r], skPrice = sk => PRICES.s && PRICES.s[sk.id] != null ? PRICES.s[sk.id] : rPrice(sk.r);
@@ -4455,56 +4510,43 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
             $('prBack').onclick = () => showShop(true);
         }
         function shopClaim() { if (ACC) accApi('claim', { tok: ACC.tok }).then(r => { if (r.ok && r.coins > 0) { PRG.st.coins = (PRG.st.coins || 0) + r.coins; localStorage.setItem('prog', JSON.stringify(PRG)); toast('🪙 +' + r.coins + ' Coins', 'Andere haben Deine Skins gekauft!'); if ($('shopBox')) showShop(true); } }).catch(() => { }); }
-        const SHP = { tab: 'sk', wk: null, cw: 'all', sl: 'head' }; // Shop-Reiter & Auswahl (bleibt beim Neuzeichnen)
+        const SHP = { tab: 'sk', wk: 'all', cw: 'all', sl: 'head', sel: null, fit: null }; // Shop-Reiter & Auswahl (bleibt beim Neuzeichnen)
         function showShop(noFetch) {
             if (!noFetch) { loadSkins(() => { if ($('shopBox')) showShop(true); }); shopClaim(); }
-            const coins = PRG.st.coins || 0, own = new Set(store.inv), ORDER = ['knife', 'awp', 'scout', 'ak47', 'm4a1', 'pump', 'mp5', 'deagle', 'usp', 'glock'];
-            const list = SKINS.filter(sk => !sk.noCase && SHOP_PRICE[sk.r]).sort((a, b) => (ORDER.indexOf(a.w) - ORDER.indexOf(b.w)) || (b.r - a.r));
-            const card = sk => { const has = own.has(sk.id), pr = skPrice(sk), ok = !has && coins >= pr;
-                return `<div class="inv ${has ? 'eq' : ok ? '' : 'locked'}" data-shop="${sk.id}" style="border-color:${RARITY[sk.r][0]};min-width:150px"><span class="sksw" style="background-image:url(${skinSwatch(sk)})"></span><b style="color:${RARITY[sk.r][0]}">${sk.n}</b><span>${has ? '✓ Im Inventar' : '🪙 ' + pr}</span></div>`; };
-            const me = ACC ? ACC.u : null, com = SKINS.filter(sk => sk.u && !sk.off).sort((a, b) => (b.sold - a.sold) || (b.r - a.r));
-            const ccard = sk => { const has = own.has(sk.id), pr = skPrice(sk), mine = sk.by === me;
-                return `<div class="inv ${has ? 'eq' : coins >= pr ? '' : 'locked'}" data-cshop="${sk.id}" style="border-color:${RARITY[sk.r][0]};min-width:150px;position:relative"><span class="sksw" style="background-image:url(${skinSwatch(sk)})"></span><b style="color:${RARITY[sk.r][0]}">${sk.n}</b><span>von ${sk.by} · ${sk.sold}× verkauft</span><span>${has ? '✓ Im Inventar' : '🪙 ' + pr}</span>${mine ? `<i data-rmsk="${sk.id}" title="Aus dem Shop nehmen" style="position:absolute;top:4px;right:6px;font-style:normal;cursor:pointer">🗑</i>` : ''}</div>`; };
-            // Reiter wie im Inventar: links Waffe bzw. Slot, rechts die passenden Karten
-            const tabs = [['sk', '🔫 Skins'], ['cm', '🎨 Community'], ['fit', '👕 Kleidung']].map(([k, t]) => `<b class="${SHP.tab === k ? 'on' : ''}" data-stab="${k}">${t}</b>`).join('');
-            const row = (attr, on, sw, name, sub, cnt) => `<div class="invw ${on ? 'on' : ''}" ${attr}><span class="sksw" style="${sw}"></span><div><b>${name}</b><span>${sub}</span></div><em>${cnt}</em></div>`;
-            const panel = (title, body) => `<div class="invpanel"><h5>${title}</h5><div class="invrow" style="flex-wrap:wrap">${body}</div></div>`;
-            let body = '';
-            if (SHP.tab === 'sk') { // offizielle Skins je Waffe
-                const wks = ORDER.filter(k => list.some(sk => sk.w === k)); if (!wks.includes(SHP.wk)) SHP.wk = wks[0];
-                const left = wks.map(k => { const ls = list.filter(sk => sk.w === k), h = ls.filter(sk => own.has(sk.id)).length; return row(`data-swk="${k}"`, SHP.wk === k, `background-image:url(${skinSwatch(ls[0])})`, W[k].name, 'ab 🪙 ' + Math.min(...ls.map(skPrice)), h + '/' + ls.length); }).join('');
-                body = `<div class="invgrid"><div class="invlist">${left}</div>${panel('📦 ' + (SHP.wk ? W[SHP.wk].name.toUpperCase() : '') + ' · OFFIZIELLE SKINS', list.filter(sk => sk.w === SHP.wk).map(card).join(''))}</div>`;
-            } else if (SHP.tab === 'cm') { // Community-Skins: alle oder je Waffe
-                const wks = ORDER.filter(k => com.some(sk => sk.w === k)); if (SHP.cw !== 'all' && !wks.includes(SHP.cw)) SHP.cw = 'all';
-                const left = row('data-scw="all"', SHP.cw === 'all', 'background:#2a3038', 'Alle', 'nach Verkäufen', com.length) + wks.map(k => { const ls = com.filter(sk => sk.w === k); return row(`data-scw="${k}"`, SHP.cw === k, `background-image:url(${skinSwatch(ls[0])})`, W[k].name, 'Community', ls.length); }).join('');
-                const ls = com.filter(sk => SHP.cw === 'all' || sk.w === SHP.cw);
-                body = `<div class="invgrid"><div class="invlist"><button id="btnMkSkin" style="margin:0 0 6px">＋ Skin erstellen</button>${left}</div>${panel('🎨 COMMUNITY-SKINS · Ersteller bekommt 50 % · eigene mit 🗑 aus dem Shop nehmen', ls.map(ccard).join('') || '<span style="color:#8fa3b8">Noch keine Community-Skins – erstelle den ersten!</span>')}</div>`;
-            } else { // Kleidung je Slot
-                const left = FIT_SLOTS.map(([sl, n, ic]) => { const its = FIT_ITEMS[sl].filter(it => it.pr), h = its.filter(it => fitOwn.includes(sl + ':' + it.id)).length; return `<div class="invw ${SHP.sl === sl ? 'on' : ''}" data-ssl="${sl}"><span class="sksw" style="background:#2a3038;display:flex;align-items:center;justify-content:center;font-size:18px">${ic}</span><div><b>${n}</b><span>${its.length} Teile</span></div><em>${h}/${its.length}</em></div>`; }).join('');
-                const [, sn, sic] = FIT_SLOTS.find(([sl]) => sl === SHP.sl);
-                body = `<div class="invgrid"><div class="invlist">${left}</div>${panel('👕 ' + sn.toUpperCase() + ' · im Inventar unter 👤 Agenten anziehen & frei färben', FIT_ITEMS[SHP.sl].filter(it => it.pr).map(it => { const has = fitOwn.includes(SHP.sl + ':' + it.id); return `<div class="inv ${has ? 'eq' : coins >= it.pr ? '' : 'locked'}" data-fitshop="${SHP.sl}:${it.id}" style="border-color:var(--hl);min-width:130px"><div class="agprev" style="font-size:26px;line-height:44px">${sic}</div><b>${it.n}</b><span>${sn}</span><span>${has ? '✓ Im Inventar' : '🪙 ' + it.pr}</span></div>`; }).join(''))}</div>`;
+            const coins = PRG.st.coins || 0, own = new Set(store.inv), ORDER = ['ak47', 'm4a1', 'mp5', 'pump', 'scout', 'awp', 'deagle', 'usp', 'glock', 'knife', 'he', 'flash', 'smoke', 'molly', 'c4'], top = $('shopGrid') ? $('shopGrid').scrollTop : 0;
+            const chip = (attr, on, t) => `<b class="${on ? 'on' : ''}" ${attr}>${t}</b>`, buy = (attr, pr) => coins >= pr ? `<button class="primary" ${attr}><span>Kaufen</span> 🪙 ${pr}</button>` : `<button disabled>🪙 ${pr}</button><p>Dir fehlen ${pr - coins} Coins</p>`;
+            let chips = '', cards = '', stage = '', sel = null;
+            if (SHP.tab === 'fit') { // Kleidung je Slot, Bühne = eigener Agent mit dem Teil
+                const its = FIT_ITEMS[SHP.sl].filter(it => it.pr), it = its.find(x => x.id === SHP.fit) || its[0], has = x => fitOwn.includes(SHP.sl + ':' + x.id); SHP.fit = it.id; AGP.look = fitLook(SHP.sl, it.id);
+                chips = FIT_SLOTS.map(([sl, n]) => chip(`data-ssl="${sl}"`, SHP.sl === sl, n)).join('');
+                cards = its.map(x => `<div class="inv wcard ${x === it ? 'on' : ''}" data-fsel="${x.id}" style="--rc:var(--hl)">${wImg('f:' + SHP.sl + ':' + x.id)}<b>${x.n}</b><span>${has(x) ? '✓ Im Inventar' : '🪙 ' + x.pr}</span></div>`).join('');
+                stage = `<div class="wstage" style="--rc:var(--hl)"><div id="agp3d"></div><div class="wcap"><small>${FIT_SLOTS.find(([sl]) => sl === SHP.sl)[1]}</small><h2>${it.n}</h2><em>Farbe im Inventar frei wählbar</em></div><div class="wact">${has(it) ? '<button disabled>✓ Im Inventar</button>' : buy(`data-fitshop="${SHP.sl}:${it.id}"`, it.pr)}</div></div>`;
+            } else { // offizielle und Community-Skins: alles auf einen Blick, Filter je Waffe
+                const cm = SHP.tab === 'cm', me = ACC ? ACC.u : null, all = SKINS.filter(cm ? sk => sk.u && !sk.off : sk => !sk.noCase && SHOP_PRICE[sk.r]).sort((a, b) => (cm ? b.sold - a.sold : ORDER.indexOf(a.w) - ORDER.indexOf(b.w)) || (b.r - a.r)), key = cm ? 'cw' : 'wk', wks = ORDER.filter(k => all.some(sk => sk.w === k));
+                if (!wks.includes(SHP[key])) SHP[key] = 'all'; const list = all.filter(sk => SHP[key] === 'all' || sk.w === SHP[key]); sel = list.find(sk => sk.id === SHP.sel) || list.find(sk => !own.has(sk.id)) || list[0]; SHP.sel = sel ? sel.id : null;
+                chips = ['all', ...wks].map(k => chip(`data-swk="${k}"`, SHP[key] === k, k === 'all' ? 'Alle' : W[k].name)).join('') + (cm ? '<button id="btnMkSkin">＋ Skin erstellen</button>' : '');
+                cards = list.map(sk => wCard(sk, `data-ssel="${sk.id}"`, own.has(sk.id) ? '✓ Im Inventar' : '🪙 ' + skPrice(sk), sk === sel ? 'on' : '')).join('') || '<p>Noch keine Community-Skins. Erstelle den ersten!</p>';
+                if (sel) stage = wStage(sel.n.split(' | ')[0], escH(wName(sel)), sel.r, (own.has(sel.id) ? store.equip[sel.w] === sel.id ? '<button disabled>✓ Ausgerüstet</button>' : `<button data-sheq="${sel.id}">Ausrüsten</button>` : buy(`data-${cm ? 'cshop' : 'shop'}="${sel.id}"`, skPrice(sel))) + (cm && sel.by === me ? `<button data-rmsk="${sel.id}">Aus dem Shop nehmen</button>` : ''), (cm ? `<p class="wby">von ${escH(sel.by)} · ${sel.sold}× verkauft</p>` : '') + wStats(sel.w));
             }
-            showOverlay(`<h1 style="font-size:34px">🪙 SHOP<small>🪙 ${coins} COINS · SIEG +100 · NIEDERLAGE +20 · KILL +10</small></h1>
- ${shopNav('shop')}<div class="invtabs">${tabs}</div>
- <div class="invbox" id="shopBox">${body}</div>
- <div><button id="btnPrices">💲 Preise anpassen</button><button id="btnBack">Zurück</button></div>`);
-            document.querySelectorAll('[data-stab]').forEach(el => el.onclick = () => { SHP.tab = el.dataset.stab; showShop(true); });
-            document.querySelectorAll('[data-swk]').forEach(el => el.onclick = () => { SHP.wk = el.dataset.swk; showShop(true); });
-            document.querySelectorAll('[data-scw]').forEach(el => el.onclick = () => { SHP.cw = el.dataset.scw; showShop(true); });
+            showOverlay(`<div class="arm">${armHead('SHOP', shopNav(SHP.tab))}
+ <div class="armb shopb" id="shopBox"><div class="arml"><div class="chips">${chips}</div><div class="wgrid ${SHP.tab === 'fit' ? 'gr' : ''}" id="shopGrid">${cards}</div><a id="btnPrices">Preise anpassen</a></div>${stage}</div></div>`);
+            $('shopGrid').scrollTop = top; if (SHP.tab === 'fit') agPreview(); else wpStage(sel && sel.w, sel); // ohne Auswahl: Bühne leer
+            document.querySelectorAll('[data-ssel]').forEach(el => el.onclick = () => { SHP.sel = el.dataset.ssel; showShop(true); });
+            document.querySelectorAll('[data-fsel]').forEach(el => el.onclick = () => { SHP.fit = el.dataset.fsel; showShop(true); });
+            document.querySelectorAll('[data-swk]').forEach(el => el.onclick = () => { SHP[SHP.tab === 'cm' ? 'cw' : 'wk'] = el.dataset.swk; showShop(true); });
             document.querySelectorAll('[data-ssl]').forEach(el => el.onclick = () => { SHP.sl = el.dataset.ssl; showShop(true); });
+            document.querySelectorAll('[data-sheq]').forEach(el => el.onclick = () => { store.equip[sel.w] = sel.id; if (sel.km && knifeType() !== sel.km) setKnife(sel.km); saveStore(); applySkins(); showShop(true); });
             bindShopNav(); $('btnPrices').onclick = showPriceCode; $('btnBack').onclick = navBack;
             document.querySelectorAll('[data-shop]').forEach(el => el.onclick = () => {
                 const sk = SKINS.find(x => x.id === el.dataset.shop), pr = skPrice(sk);
                 if (store.inv.includes(sk.id)) return toast('Schon im Inventar', sk.n);
                 if ((PRG.st.coins || 0) < pr) { sfx('empty'); return toast('🔒 Zu wenig Coins', 'Dir fehlen ' + (pr - (PRG.st.coins || 0)) + ' Coins'); }
-                if (!confirm('„' + sk.n + '“ für 🪙 ' + pr + ' Coins kaufen?')) return; // Kauf bestätigen (Schutz vor Fehlklicks/Scams)
                 PRG.st.coins -= pr; localStorage.setItem('prog', JSON.stringify(PRG)); store.inv.push(sk.id); saveStore(); sfx('win'); toast('🎁 Gekauft: ' + sk.n, 'Jetzt im Inventar – dort ausrüsten'); showShop(true);
             });
             if ($('btnMkSkin')) $('btnMkSkin').onclick = () => showSkinMaker();
             document.querySelectorAll('[data-fitshop]').forEach(el => el.onclick = () => { const [sl, id] = el.dataset.fitshop.split(':'), it = FIT_ITEMS[sl].find(i => i.id === id), key = sl + ':' + id;
                 if (fitOwn.includes(key)) return toast('Schon im Inventar', it.n);
                 if ((PRG.st.coins || 0) < it.pr) { sfx('empty'); return toast('🔒 Zu wenig Coins', 'Dir fehlen ' + (it.pr - (PRG.st.coins || 0)) + ' Coins'); }
-                if (!confirm('„' + it.n + '“ für 🪙 ' + it.pr + ' Coins kaufen?')) return;
                 PRG.st.coins -= it.pr; localStorage.setItem('prog', JSON.stringify(PRG)); fitOwn.push(key); localStorage.setItem('fitown', JSON.stringify(fitOwn)); FIT[sl][0] = id; localStorage.setItem('fit', JSON.stringify(FIT)); store.agent = 'fit'; localStorage.setItem('agent', 'fit'); dropMenuChar();
                 if (NET.on) netSend({ type: 'ag', pid: NET.pid, ag: myLook(), hat: 0 }); sfx('win'); toast('🎁 Gekauft & angezogen: ' + it.n, 'Farbe im Inventar unter 👤 Agenten wählen'); showShop(true); });
             document.querySelectorAll('[data-rmsk]').forEach(el => el.onclick = e => { e.stopPropagation(); if (!confirm('Skin aus dem Shop nehmen? Wer ihn schon gekauft hat, behält ihn.')) return; accApi('rmskin', { tok: ACC.tok, id: el.dataset.rmsk }).then(r => { if (!r.ok) return toast('Fehler', r.err || ''); toast('🗑 Aus dem Shop genommen', 'Käufer behalten den Skin'); loadSkins(() => showShop(true)); }); });
@@ -4513,7 +4555,6 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
                 if (store.inv.includes(sk.id)) return toast('Schon im Inventar', sk.n);
                 if (!ACC) return toast('🔒 Bitte einloggen', 'Community-Skins brauchen einen Account');
                 if ((PRG.st.coins || 0) < pr) { sfx('empty'); return toast('🔒 Zu wenig Coins', 'Dir fehlen ' + (pr - (PRG.st.coins || 0)) + ' Coins'); }
-                if (!confirm('„' + sk.n + '“ von ' + sk.by + ' für 🪙 ' + pr + ' Coins kaufen?')) return;
                 el.style.pointerEvents = 'none';
                 accApi('buyskin', { tok: ACC.tok, id: sk.id }).then(r => { if (!r.ok) { el.style.pointerEvents = ''; return toast('Fehler', r.err || ''); }
                     PRG.st.coins -= pr; sk.sold++; localStorage.setItem('prog', JSON.stringify(PRG)); store.inv.push(sk.id); saveStore(); sfx('win'); toast('🎁 Gekauft: ' + sk.n, 'von ' + sk.by + ' – jetzt im Inventar'); showShop(true); }).catch(() => { el.style.pointerEvents = ''; toast('Keine Verbindung', 'Bitte später nochmal'); });
@@ -4577,55 +4618,54 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
                     regSkins([r.skin]); knifeNames(); store.inv.push(r.skin.id); saveStore(); sfx('win'); toast('🎨 Skin veröffentlicht!', 'Er ist jetzt im Shop und in Deinem Inventar'); loadSkins(); showShop(true); }).catch(() => { $('skPub').disabled = false; m.style.color = '#c66'; m.textContent = 'Keine Verbindung zum Server'; }); };
         }
         // Inventar: Reiter (Skins / Agenten / Wraps), Skins als Ausrüstungs-Übersicht mit Sammelfortschritt
-        let INV = { tab: 'sk', wk: null };
+        let INV = { tab: 'sk', wk: null, pv: null }; // pv: noch fehlender Skin in der Vorschau
         const AGP = { team: 'T', r: null, raf: 0, rot: 0 }; // 3D-Vorschau des eigenen Agenten (eigener kleiner Renderer, stoppt beim Verlassen)
-        function agPreview() { const box = $('agp3d'); cancelAnimationFrame(AGP.raf); if (AGP.sc) { disposeGroup(AGP.sc); AGP.sc = null; } if (!box) return; // ein Renderer für alle Vorschauen – neue WebGL-Kontexte pro Klick verdrängen sonst den Spiel-Renderer (Hänger)
-            const W2 = box.clientWidth || 240, H2 = box.clientHeight || 300, r = AGP.r || (AGP.r = new THREE.WebGLRenderer({ antialias: true, alpha: true })); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(W2, H2); box.appendChild(r.domElement);
+        function agPreview() { const box = $('agp3d'); cancelAnimationFrame(AGP.raf); AGP.draw = null; if (AGP.sc) { disposeGroup(AGP.sc); AGP.sc = null; } if (!box) return; // ein Renderer für alle Vorschauen – neue WebGL-Kontexte pro Klick verdrängen sonst den Spiel-Renderer (Hänger)
+            const W2 = box.clientWidth || 240, H2 = box.clientHeight || 300, r = wpRen(); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(W2, H2); box.appendChild(r.domElement);
             const sc = AGP.sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, W2 / H2, 0.1, 50); cam.position.set(0, 1.3, 5.2); cam.lookAt(0, 1.0, 0);
             sc.add(new THREE.HemisphereLight(0xdbeaff, 0x9a7b4f, DSV ? 0.55 : 0.7)); const sun = new THREE.DirectionalLight(0xfff2d8, DSV ? 0.72 : 1); sun.position.set(2, 4, 3); sc.add(sun);
-            const m = makeBotMesh(AGP.team, myLook(), true, duckHat()); scene.remove(m.group); m.group.position.set(0, 0, 0); m.group.rotation.set(0, 0, 0); if (m.flash) m.flash.visible = false; sc.add(m.group);
+            const m = makeBotMesh(AGP.team, AGP.look || myLook(), true, duckHat()); scene.remove(m.group); m.group.position.set(0, 0, 0); m.group.rotation.set(0, 0, 0); if (m.flash) m.flash.visible = false; sc.add(m.group);
             const disc = new THREE.Mesh(new THREE.CircleGeometry(0.8, 40), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.01; sc.add(disc);
-            let drag = null; box.onpointerdown = e => { drag = e.clientX; box.setPointerCapture(e.pointerId); }; box.onpointermove = e => { if (drag === null) return; AGP.rot += (e.clientX - drag) * 0.012; drag = e.clientX; }; box.onpointerup = box.onpointercancel = () => { drag = null; };
-            const loop = () => { if (!document.body.contains(box)) return; if (drag === null) AGP.rot += 0.008; m.group.rotation.y = AGP.rot; if (m.group.userData.fig) FIG.anim(m.group.userData.fig, 1 / 60, 0, 0); r.render(sc, cam); AGP.raf = requestAnimationFrame(loop); }; loop(); }
+            wpDrag(box); let ft = performance.now(); AGP.draw = () => { m.group.rotation.y = AGP.rot; r.render(sc, cam); };
+            const loop = () => { if (!document.body.contains(box)) { AGP.draw = null; return; } if (!AGP.drag) AGP.rot += 0.008; const t = performance.now(); if (m.group.userData.fig) FIG.anim(m.group.userData.fig, Math.min(0.1, (t - ft) / 1000), 0, 0); ft = t; AGP.draw(); AGP.raf = requestAnimationFrame(loop); }; loop(); }
         function showInventory() {
-            const ORDER = ['knife', 'awp', 'scout', 'ak47', 'm4a1', 'pump', 'mp5', 'deagle', 'usp', 'glock', ...['he', 'flash', 'smoke', 'molly', 'c4'].filter(k => store.inv.some(id => { const x = SKINS.find(q => q.id === id); return x && x.w === k; }))]; // Granaten/C4 nur, wenn ein Skin dafür da ist
+            const ORDER = ['ak47', 'm4a1', 'mp5', 'pump', 'scout', 'awp', 'deagle', 'usp', 'glock', 'knife', ...['he', 'flash', 'smoke', 'molly', 'c4'].filter(k => store.inv.some(id => { const x = SKINS.find(q => q.id === id); return x && x.w === k; }))]; // Granaten/C4 nur, wenn ein Skin dafür da ist
             const counts = {}; for (const id of store.inv) counts[id] = (counts[id] || 0) + 1;
-            const owned = SKINS.filter(s => counts[s.id]).length, rare = SKINS.filter(s => counts[s.id] && s.r >= 3).length, lbl = s => s.n.split(' | ')[1] || s.n;
-            if (!INV.wk) INV.wk = ORDER.find(k => SKINS.some(s => s.w === k && counts[s.id])) || 'ak47';
-            const tabs = [['sk', '🔫 Skins'], ['ag', '👤 Agenten'], ['wr', '🖼 Wraps']].map(([k, t]) => `<b class="${INV.tab === k ? 'on' : ''}" data-itab="${k}">${t}</b>`).join('');
-            let body = '';
+            const owned = SKINS.filter(s => counts[s.id]).length;
+            if (!INV.wk) INV.wk = ORDER.find(k => skinOf(k)) || 'ak47';
+            const tabs = [['sk', 'Waffen'], ['ag', 'Agent'], ['wr', 'Wraps']].map(([k, t]) => `<b class="${INV.tab === k ? 'on' : ''}" data-itab="${k}">${t}</b>`).join('') + '<b id="btnGbGo">Gamble</b>', top = $('invRack') ? $('invRack').scrollTop : 0;
+            let body = '', show = null; AGP.look = null;
             if (INV.tab === 'sk') {
-                // links: alle Waffen mit ausgerüstetem Skin, rechts: Skins der gewählten Waffe (gesammelt + noch fehlend)
-                const list = ORDER.map(wk => { const eq = skinOf(wk), have = SKINS.filter(s => s.w === wk && counts[s.id]).length, all = SKINS.filter(s => s.w === wk && (!s.u || counts[s.id])).length;
-                    return `<div class="invw ${INV.wk === wk ? 'on' : ''}" data-wk="${wk}"><span class="sksw" style="${eq ? `background-image:url(${skinSwatch(eq)})` : 'background:#2a3038'}"></span><div><b>${W[wk].name}</b><span style="color:${eq ? RARITY[eq.r][0] : '#8fa3b8'}">${eq ? lbl(eq) : 'Standard'}</span></div><em>${have}/${all}</em></div>`; }).join('');
-                const wk = INV.wk, std = !store.equip[wk];
-                const cards = `<div class="inv ${std ? 'eq' : ''}" data-eqnone="${wk}" style="border-color:#556"><span class="sksw" style="background:#2a3038"></span><b style="color:#cfd8e3">Standard</b><span>${std ? '✓ Ausgerüstet' : 'Ohne Skin'}</span></div>` +
-                    SKINS.filter(s => s.w === wk && (!s.u || counts[s.id])).sort((a, b) => b.r - a.r).map(s => { const n = counts[s.id], eq = store.equip[wk] === s.id;
-                        return n ? `<div class="inv ${eq ? 'eq' : ''}" data-eq="${s.id}" style="border-color:${RARITY[s.r][0]}"><span class="sksw" style="background-image:url(${skinSwatch(s)})"></span><b style="color:${RARITY[s.r][0]}">${lbl(s)}${n > 1 ? ` <em>×${n}</em>` : ''}</b><span>${RARITY[s.r][1]} · ${eq ? '✓ Ausgerüstet' : 'Ausrüsten'}</span></div>`
-                            : `<div class="inv locked" style="border-color:${RARITY[s.r][0]}"><span class="sksw" style="background-image:url(${skinSwatch(s)})"></span><b style="color:${RARITY[s.r][0]}">🔒 ${lbl(s)}</b><span>${RARITY[s.r][1]} · ${s.noCase ? 'Entenjagd-Belohnung' : 'aus Cases'}</span></div>`; }).join('');
-                body = `<div class="invgrid"><div class="invlist">${list}</div><div class="invpanel"><h5>${W[wk].name.toUpperCase()}${wk === 'knife' ? ' · MODELL: ' + Object.entries(KNIVES).map(([k, nm]) => `<button data-knife="${k}" style="margin:0 0 0 6px;padding:2px 10px;font-size:12px;${knifeType() === k ? 'background:var(--hl);color:#111' : ''}">${nm}</button>`).join('') : ''}${store.stick[wk] ? ' <span style="color:#ffd84a;letter-spacing:0">· 🖼 Wrap aktiv – ersetzt den Skin</span>' : ''}</h5><div class="invrow">${cards}</div></div></div>`;
+                // links: Waffenwand mit ausgerüstetem Skin · Mitte: Bühne · unten: alle Skins der gewählten Waffe (gesammelt + noch fehlend)
+                const list = ORDER.map(wk => { const eq = skinOf(wk), wr = store.stick[wk], have = SKINS.filter(s => s.w === wk && counts[s.id]).length, all = SKINS.filter(s => s.w === wk && (!s.u || counts[s.id])).length;
+                    return `<div class="inv wrow ${INV.wk === wk ? 'on' : ''}" data-wk="${wk}" style="--rc:${eq && !wr ? RARITY[eq.r][0] : '#8fa3b8'}">${wImg(wr ? 'w:' + wk : eq ? 's:' + eq.id : 'k:' + wk)}<b>${W[wk].name}</b><small>${wr ? 'Wrap' : eq ? escH(wName(eq)) : 'Standard'}</small><em>${have}/${all}</em></div>`; }).join('');
+                const wk = INV.wk, eq = skinOf(wk), wr = !!store.stick[wk], pv = SKINS.find(s => s.id === INV.pv && s.w === wk && !counts[s.id]), sk = pv || eq; show = [wk, sk, wr && !pv];
+                const cards = `<div class="inv wcard ${!eq ? 'eq' : ''} ${!sk ? 'on' : ''}" data-eqnone="${wk}" style="--rc:#8fa3b8">${wImg('k:' + wk)}<b>Standard</b><span>${!eq ? '✓ Ausgerüstet' : 'Ohne Skin'}</span></div>` +
+                    SKINS.filter(s => s.w === wk && (!s.u || counts[s.id])).sort((a, b) => (!!counts[b.id] - !!counts[a.id]) || (b.r - a.r)).map(s => { const n = counts[s.id], on = eq === s;
+                        return wCard(s, n ? `data-eq="${s.id}"` : `data-pv="${s.id}"`, n ? (on ? '✓ Ausgerüstet' : 'Ausrüsten') + (n > 1 ? ` <em>×${n}</em>` : '') : s.noCase ? '🔒 Belohnung' : '🔒 🪙 ' + skPrice(s), (on ? 'eq ' : '') + (sk === s ? 'on ' : '') + (n ? '' : 'miss')); }).join('');
+                const act = pv ? pv.noCase ? '<button disabled>Entenjagd-Belohnung</button>' : `<button class="primary" data-toshop="${pv.id}">Im Shop ansehen</button>` : wr ? '<p>Wrap aktiv – ersetzt den Skin</p>' : '<button disabled>✓ Ausgerüstet</button>';
+                const kn = wk === 'knife' ? `<div class="chips" id="invKnife">${Object.entries(KNIVES).map(([k, nm]) => `<b data-knife="${k}" class="${knifeType() === k ? 'on' : ''}">${nm}</b>`).join('')}</div>` : '';
+                body = `<div class="armb invb invgrid"><div class="wrack" id="invRack">${list}</div><div class="invm">${wStage(W[wk].name, show[2] ? 'Eigener Wrap' : sk ? escH(wName(sk)) : 'Standard', sk && !show[2] ? sk.r : 0, act, kn + wStats(wk))}<div class="wgrid">${cards}</div></div></div>`;
             } else if (INV.tab === 'ag') {
-                body = `<div class="invpanel" style="width:100%;display:flex;gap:16px;align-items:center;justify-content:center;margin-bottom:6px"><div id="agp3d" style="width:240px;height:300px;position:relative;background:radial-gradient(ellipse at 50% 70%,rgba(var(--hl-rgb),.18),transparent 70%)"></div><div style="display:flex;flex-direction:column;gap:6px"><h5 style="margin:0">SO SIEHT DEIN AGENT AUS</h5>${['T', 'CT'].map(t => `<button data-agt="${t}" style="${AGP.team === t ? 'background:var(--hl);color:#111' : ''}">${t === 'T' ? 'Als Attacker' : 'Als Defender'}</button>`).join('')}<span style="font-size:11px;color:#8fa3b8">Ziehen zum Drehen</span></div></div>`;
-                const agCol = (a, k, def) => '#' + new THREE.Color(a[k] !== undefined ? a[k] : def).getHexString();
-                body += `<div class="invpanel" style="width:100%"><h5>SPIELERMODELL · ${CFG.agTheme ? '⚠ Der Host kann ein Agenten-Thema erzwingen' : 'gilt in allen Modi'}</h5><div class="invrow">${[AGENTS[0], { id: 'fit', n: 'Eigener Agent', d: 'Deine Kleidung', body: FIT.top[0] === 'vest' ? 0x3a3f46 : fitC(FIT.top[1]), legs: fitC(FIT.legs[1]), head: fitC(SKIN_TONES[FIT.skin]) }, ...AGENTS.slice(1)].map(a => { const on = store.agent === a.id, lk = false; return `<div class="inv ${on ? 'eq' : ''}${lk ? ' locked' : ''}" data-agent="${a.id}" style="border-color:${on ? 'var(--hl)' : '#556'};min-width:110px"><div class="agprev">${a.hat ? `<i style="width:22px;height:5px;background:${agCol(a, 'hatC', 0)}"></i>` : ''}<i style="width:16px;height:14px;background:${agCol(a, 'head', 0x151c2a)}${a.visor ? ';border-bottom:3px solid ' + agCol(a, 'visor', 0) : ''}${a.duck ? ';box-shadow:7px 3px 0 -3px #f2a227' : ''}"></i><i style="width:26px;height:22px;background:${agCol(a, 'body', 0x2c3b58)}"></i><i style="width:${a.duck ? 14 : 20}px;height:16px;background:${a.duck ? 'repeating-linear-gradient(90deg,#f2a227 0 4px,transparent 4px 10px)' : agCol(a, 'legs', 0x1d2634)}"></i></div><b style="color:${on ? 'var(--hl)' : '#ddd'}">${a.duck ? '🦆 ' : ''}${a.n}</b><span>${on ? '✓ Ausgewählt' : a.d}</span></div>`; }).join('')}</div><h5 style="margin-top:12px">👕 DEIN AGENT · Änderungen ziehen ihn automatisch an · Kleidung gibt es im 🪙 Shop</h5><div class="fitrow"><b>Hautton</b>${SKIN_TONES.map((h, i) => `<i class="fsw${FIT.skin === i ? ' on' : ''}" data-fskin="${i}" style="background:#${h}"></i>`).join('')}</div><div class="fitrow"><b>Frisur</b>${HAIRS.map(([id, n]) => `<button class="fbtn${FIT.hair === id ? ' on' : ''}" data-fhair="${id}">${n}</button>`).join('')}</div><div class="fitrow fsub"><b>Haarfarbe</b>${HAIR_COL.map(h => `<i class="fsw${FIT.hairC === h ? ' on' : ''}" data-fhc="${h}" style="background:#${h}"></i>`).join('')}</div>${FIT_SLOTS.map(([sl, n, ic]) => `<div class="fitrow"><b>${ic} ${n}</b>${FIT_ITEMS[sl].map(it => { const own = fitHas(sl, it.id); return `<button class="fbtn${FIT[sl][0] === it.id ? ' on' : ''}${own ? '' : ' lk'}" data-fit="${sl}:${it.id}">${own ? it.n : '🔒 ' + it.n + ' · 🪙 ' + it.pr}</button>`; }).join('')}</div>${sl === 'head' && FIT.head[0] === 'none' ? '' : `<div class="fitrow fsub"><b></b>${FIT_COL.map(h => `<i class="fsw${FIT[sl][1] === h ? ' on' : ''}" data-fcol="${sl}:${h}" style="background:#${h}"></i>`).join('')}</div>`}`).join('')}</div>`;
+                body = `<div class="armb agb invbox"><div class="wstage" style="--rc:var(--hl)"><div id="agp3d"></div><div class="wact">${['T', 'CT'].map(t => `<button data-agt="${t}" class="${AGP.team === t ? 'primary' : ''}">${t === 'T' ? 'Als Attacker' : 'Als Defender'}</button>`).join('')}</div></div><div class="agset">`;
+                body += `<div><h5>SPIELERMODELL · ${CFG.agTheme ? '⚠ Der Host kann ein Agenten-Thema erzwingen' : 'gilt in allen Modi'}</h5><div class="wgrid">${[AGENTS[0], { id: 'fit', n: 'Eigener Agent', d: 'Deine Kleidung' }, ...AGENTS.slice(1)].map(a => { const on = store.agent === a.id; return `<div class="inv wcard ${on ? 'eq on' : ''}" data-agent="${a.id}" style="--rc:var(--hl)">${wImg('a:' + a.id)}<b>${a.n}</b><span>${on ? '✓ Ausgewählt' : a.d}</span></div>`; }).join('')}</div><h5 style="margin-top:12px">👕 DEIN AGENT · Änderungen ziehen ihn automatisch an · Kleidung gibt es im 🪙 Shop</h5><div class="fitrow"><b>Hautton</b>${SKIN_TONES.map((h, i) => `<i class="fsw${FIT.skin === i ? ' on' : ''}" data-fskin="${i}" style="background:#${h}"></i>`).join('')}</div><div class="fitrow"><b>Frisur</b>${HAIRS.map(([id, n]) => `<button class="fbtn${FIT.hair === id ? ' on' : ''}" data-fhair="${id}">${n}</button>`).join('')}</div><div class="fitrow fsub"><b>Haarfarbe</b>${HAIR_COL.map(h => `<i class="fsw${FIT.hairC === h ? ' on' : ''}" data-fhc="${h}" style="background:#${h}"></i>`).join('')}</div>${FIT_SLOTS.map(([sl, n, ic]) => `<div class="fitrow"><b>${ic} ${n}</b>${FIT_ITEMS[sl].map(it => { const own = fitHas(sl, it.id); return `<button class="fbtn${FIT[sl][0] === it.id ? ' on' : ''}${own ? '' : ' lk'}" data-fit="${sl}:${it.id}">${own ? it.n : '🔒 ' + it.n + ' · 🪙 ' + it.pr}</button>`; }).join('')}</div>${sl === 'head' && FIT.head[0] === 'none' ? '' : `<div class="fitrow fsub"><b></b>${FIT_COL.map(h => `<i class="fsw${FIT[sl][1] === h ? ' on' : ''}" data-fcol="${sl}:${h}" style="background:#${h}"></i>`).join('')}</div>`}`).join('')}</div></div></div>`;
             } else {
                 // Wraps: jede Waffe ein Feld – Bild oder „+ PNG"
                 const WK = ['ak47', 'm4a1', 'awp', 'scout', 'pump', 'mp5', 'deagle', 'usp', 'glock'];
-                body = `<div class="invpanel" style="width:100%"><h5>EIGENE PNGs AUF DEN WAFFEN · ein Wrap ersetzt den Skin</h5><div class="wrapgrid">${WK.map(k => store.stick[k]
-                    ? `<div class="wrapc"><img src="${store.stick[k]}"><b>${W[k].name}</b><div><button data-wch="${k}">Ändern</button><button data-wdel="${k}" class="del">🗑</button></div></div>`
-                    : `<div class="wrapc empty" data-wch="${k}"><i>＋</i><b>${W[k].name}</b><span>PNG hochladen</span></div>`).join('')}</div><input type="file" id="stf" accept="image/*" style="display:none"></div>`;
+                body = `<div class="armb wrb invbox"><h5>EIGENE PNGs AUF DEN WAFFEN · ein Wrap ersetzt den Skin</h5><div class="wgrid">${WK.map(k => { const w = store.stick[k];
+                    return `<div class="inv wcard ${w ? 'eq' : ''}" data-wch="${k}" style="--rc:${w ? 'var(--hl)' : '#8fa3b8'}">${wImg((w ? 'w:' : 'k:') + k)}<b>${W[k].name}</b><span>${w ? 'Ändern' : '＋ PNG hochladen'}</span>${w ? `<i data-wdel="${k}" title="Wrap entfernen">✕</i>` : ''}</div>`; }).join('')}</div><input type="file" id="stf" accept="image/*" style="display:none"></div>`;
             }
-            showOverlay(`<h1 style="font-size:34px">🎒 INVENTAR<small>${owned}/${SKINS.length} SKINS GESAMMELT · ${rare} SELTENE · 📦 ${store.cases} CASES</small></h1>
- <div class="invtabs">${tabs}</div>
- <div class="invbox">${body}</div>
- <div><button id="btnGbGo">🎰 Gamble</button><button id="btnBack">Zurück</button></div>`);
+            showOverlay(`<div class="arm">${armHead(`INVENTAR <small>${owned}/${SKINS.length} Skins</small>`, tabs)}${body}</div>`);
+            if (show) { $('invRack').scrollTop = top; wpStage(...show); } else agPreview();
+            document.querySelectorAll('[data-pv]').forEach(el => el.onclick = () => { INV.pv = el.dataset.pv; showInventory(); });
+            document.querySelectorAll('[data-toshop]').forEach(el => el.onclick = () => { SHP.tab = 'sk'; SHP.wk = INV.wk; SHP.sel = el.dataset.toshop; showShop(); });
             $('btnGbGo').onclick = () => showGamble(); $('btnBack').onclick = navBack;
             document.querySelectorAll('[data-itab]').forEach(el => el.onclick = () => { INV.tab = el.dataset.itab; showInventory(); });
-            document.querySelectorAll('[data-agt]').forEach(el => el.onclick = () => { AGP.team = el.dataset.agt; showInventory(); }); agPreview();
-            document.querySelectorAll('[data-wk]').forEach(el => el.onclick = () => { INV.wk = el.dataset.wk; showInventory(); });
+            document.querySelectorAll('[data-agt]').forEach(el => el.onclick = () => { AGP.team = el.dataset.agt; showInventory(); });
+            document.querySelectorAll('[data-wk]').forEach(el => el.onclick = () => { INV.wk = el.dataset.wk; INV.pv = null; showInventory(); });
             document.querySelectorAll('[data-knife]').forEach(el => el.onclick = () => { setKnife(el.dataset.knife); showInventory(); });
-            document.querySelectorAll('[data-eq]').forEach(el => el.onclick = () => { const id = el.dataset.eq, s = SKINS.find(x => x.id === id); store.equip[s.w] = store.equip[s.w] === id ? undefined : id; if (s.km && store.equip[s.w] === id && knifeType() !== s.km) setKnife(s.km); saveStore(); applySkins(); showInventory(); });
-            document.querySelectorAll('[data-eqnone]').forEach(el => el.onclick = () => { store.equip[el.dataset.eqnone] = undefined; saveStore(); applySkins(); showInventory(); });
+            document.querySelectorAll('[data-eq]').forEach(el => el.onclick = () => { const id = el.dataset.eq, s = SKINS.find(x => x.id === id); INV.pv = null; store.equip[s.w] = id; if (s.km && knifeType() !== s.km) setKnife(s.km); saveStore(); applySkins(); showInventory(); });
+            document.querySelectorAll('[data-eqnone]').forEach(el => el.onclick = () => { INV.pv = null; store.equip[el.dataset.eqnone] = undefined; saveStore(); applySkins(); showInventory(); });
             { const gd = document.querySelector('[data-agent="duck_gold"]'); if (gd && !((PRG.st.ducks || 0) >= 100)) { gd.classList.add('locked'); const sp = gd.querySelector('span:last-child'); if (sp) sp.textContent = '🔒 100 Enten erlegen (' + (PRG.st.ducks || 0) + '/100)'; } }
             const fitSet = fn => { fn(); localStorage.setItem('fit', JSON.stringify(FIT)); store.agent = 'fit'; localStorage.setItem('agent', 'fit'); dropMenuChar(); if (NET.on) netSend({ type: 'ag', pid: NET.pid, ag: myLook(), hat: 0 }); showInventory(); }; // Kleidungs-Editor
             document.querySelectorAll('[data-fskin]').forEach(el => el.onclick = () => fitSet(() => FIT.skin = +el.dataset.fskin));
@@ -4645,15 +4685,15 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
             document.querySelectorAll('[data-wdel]').forEach(el => el.onclick = e => { e.stopPropagation(); setSticker(el.dataset.wdel, null); showInventory(); });
         }
         function openCase() {
-            if (store.cases < 1) return; store.cases--; saveStore(); initAudio(); xpEvent('case');
-            const win = rollSkin(), N = 40, WIN = 34, cw = 128;
+            if (store.cases < 1) return; store.cases--; $('caseCnt').textContent = store.cases; saveStore(); initAudio(); xpEvent('case');
+            const win = rollSkin(), N = 40, WIN = 34;
             let cards = '';
-            for (let i = 0; i < N; i++) { const s = i === WIN ? win : rnd(SKINS.filter(s => !s.u)); cards += `<div class="ccard" style="border-color:${RARITY[s.r][0]}"><span class="sksw" style="background-image:url(${skinSwatch(s)})"></span><i style="background:${RARITY[s.r][0]}"></i>${s.n}</div>`; }
-            const reel = $('reel'); reel.style.transition = 'none'; reel.style.transform = 'translateX(0)'; reel.innerHTML = cards;
-            $('btnOpen').disabled = true; $('btnOpen').style.opacity = .4; $('btnBack').style.display = 'none'; document.querySelectorAll('.shopnav').forEach(e => e.style.pointerEvents = 'none'); /* während das Rad dreht nicht wechseln */ const off = WIN * cw + cw / 2 - $('reelbox').clientWidth / 2 - (Math.random() * 60 - 30);
+            for (let i = 0; i < N; i++) { const s = i === WIN ? win : rnd(SKINS.filter(s => !s.u)); cards += caseCard(s); }
+            const reel = $('reel'); reel.style.transition = 'none'; reel.style.transform = 'translateX(0)'; reel.innerHTML = cards; wpFill(); const cw = reel.children[1].offsetLeft - reel.children[0].offsetLeft;
+            $('btnOpen').disabled = true; $('btnBack').style.display = 'none'; document.querySelectorAll('.shopnav').forEach(e => e.style.pointerEvents = 'none'); /* während das Rad dreht nicht wechseln */ const off = WIN * cw + cw / 2 - $('reelbox').clientWidth / 2 - (Math.random() * 60 - 30);
             requestAnimationFrame(() => requestAnimationFrame(() => { reel.style.transition = 'transform 5s cubic-bezier(.08,.6,.1,1)'; reel.style.transform = `translateX(${-off}px)`; }));
             let ticks = 0; const tick = setInterval(() => { tone(800, 0.02, 0.06, 0, 'square'); if (++ticks > 38) clearInterval(tick); }, 120);
-            setTimeout(() => { clearInterval(tick); store.inv.push(win.id); if (!store.equip[win.w]) store.equip[win.w] = win.id; saveStore(); applySkins(); sfx('win'); setTimeout(showCases, 1600); }, 5200);
+            setTimeout(() => { clearInterval(tick); store.inv.push(win.id); if (!store.equip[win.w]) store.equip[win.w] = win.id; saveStore(); applySkins(); sfx('win'); setTimeout(() => showCases(win), 900); }, 5200);
         }
         // ================= GAMBLE: UPGRADE / TRADEUP / CONTRACT =================
         const GB = { tab: 'up', sel: [], tgt: null, busy: false }, GB_VAL = { 1: 1, 2: 4, 3: 15, 4: 60 }, GB_MAX = { up: 1, tu: 5, ct: 3 };
@@ -4666,7 +4706,7 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
             for (const id of ids) { const s = SKINS.find(x => x.id === id); if (s && store.equip[s.w] === id && !store.inv.includes(id)) delete store.equip[s.w]; }
         }
         function gbGive(s) { store.inv.push(s.id); if (!store.equip[s.w]) store.equip[s.w] = s.id; }
-        function gbCard(s, extra, attr, sel) { return `<div class="inv ${sel ? 'eq' : ''}" ${attr} style="border-color:${RARITY[s.r][0]};min-width:120px${sel ? ';box-shadow:0 0 0 2px var(--hl)' : ''}"><span class="sksw" style="background-image:url(${skinSwatch(s)})"></span><b style="color:${RARITY[s.r][0]}">${s.n}</b><span>${RARITY[s.r][1]}${extra || ''}</span></div>`; }
+        function gbCard(s, extra, attr, sel) { return wCard(s, attr, RARITY[s.r][1] + (extra || ''), sel ? 'eq on' : ''); }
         function showGamble(res) {
             const T = { up: ['⬆️ UPGRADE', 'Setze 1 Skin ein und wähle ein selteneres Ziel – Chance je nach Wert'], tu: ['🔁 TRADEUP', '5 Skins gleicher Seltenheit → 1 Skin der nächsten Stufe (sicher)'], ct: ['📜 CONTRACT', '3 beliebige Skins → Zufallsskin; je wertvoller der Einsatz, desto besser die Chance'] };
             const r0 = GB.sel.length ? gbSk(GB.sel[0]).r : 0;
@@ -4727,12 +4767,12 @@ ${RK.cur ? `<div class="panel" style="min-width:320px;text-align:left">
                     : { t: '⌨️ Steuerung', d: 'Laufen ' + ['fwd', 'left', 'back', 'right'].map(k).join(' ') + ' · Umsehen mit der Maus · Schießen <b class="tk">Linksklick</b> · Zielfernrohr <b class="tk">Rechtsklick</b><br>Springen ' + k('jump') + ' · Ducken ' + k('crouch') + ' · Leise gehen ' + k('walk') + '<br>Nachladen ' + k('reload') + ' · Benutzen/Entschärfen ' + k('use') + ' · Waffe fallen lassen ' + k('drop') + '<br>Letzte Waffe ' + k('lastw') + ' · Waffe inspizieren ' + k('inspect') + ' · Waffen <b class="tk">1–4</b> · Pingen ' + k('ping') + ' · Scoreboard ' + k('board') + '<br>Deine <b>Mitspieler</b> siehst Du als farbige Silhouette durch Wände, mit Namen darunter.<br>Alle Tasten kannst Du in den ⚙️ Einstellungen ändern.' },
                 { off: ONLINE_OFF, t: '💰 Kaufen', d: 'Zu Rundenbeginn öffnet sich im Spiel das <b>Kaufmenü</b> (' + (IS_TOUCH ? 'Button 🛒' : k('buy')) + '). Mit Deinem Geld kaufst Du Waffen, Rüstung, Granaten und das Entschärfer-Kit.<br>' + (IS_TOUCH ? '' : '<b>Rechtsklick</b> verkauft, was Du in dieser Runde gekauft hast.<br>') + 'Geld gibt es für Kills und Rundenausgänge – wer gewinnt, bekommt mehr.' },
                 { off: ONLINE_OFF, t: '⚡ Ultimate & Taktik', d: 'Im Kaufmenü wählst Du Deine <b>Ultimate</b> (eine von fünf) und kaufst eine <b>Taktik</b> – Recon-Pfeil, Cluster oder Kälteschaum, eine pro Runde.<br>Die gekaufte Taktik erscheint als <b>Icon unter den Ult-Rauten</b>: ' + (IS_TOUCH ? 'antippen und mit dem Feuerknopf werfen.' : '<b class="tk">V</b> nimmt sie in die Hand, <b class="tk">Linksklick</b> wirft.') + '<br>Die Ultimate lädt sich über Kills, Bombe legen und entschärfen auf – auslösen mit ' + (IS_TOUCH ? 'Doppeltipp auf die Rauten.' : '<b class="tk">X</b>.') + '<br><b>Spike-Checkpoint</b>: Wer 50 % entschärft hat, macht beim nächsten Versuch ab 50 % weiter.' },
-                { go: () => { INV.tab = 'sk'; INV.wk = null; showInventory(); }, sel: '.invgrid', t: '🎒 Inventar – Skins', d: 'Links siehst Du alle Waffen mit dem aktuell ausgerüsteten Skin, rechts alle Skins der gewählten Waffe.<br>Klick auf einen Skin = <b>ausrüsten</b>. Mit 🔒 markierte Skins fehlen Dir noch.' },
-                { go: () => { INV.tab = 'sk'; INV.wk = 'knife'; showInventory(); }, sel: '.invpanel h5', t: '🔪 Dein Messer', d: 'Beim Messer wählst Du hier das <b>Modell</b>: <b>Butterfly</b> oder <b>Karambit</b>. Alle Messer-Skins passen auf beide.' },
+                { go: () => { INV.tab = 'sk'; INV.wk = null; showInventory(); }, sel: '.invgrid', t: '🎒 Inventar – Skins', d: 'Links siehst Du alle Waffen mit dem ausgerüsteten Skin, unten alle Skins der gewählten Waffe. Die große Waffe kannst Du drehen.<br>Klick auf einen Skin = <b>ausrüsten</b>. Mit 🔒 markierte Skins fehlen Dir noch.' },
+                { go: () => { INV.tab = 'sk'; INV.wk = 'knife'; showInventory(); }, sel: '#invKnife', t: '🔪 Dein Messer', d: 'Beim Messer wählst Du hier das <b>Modell</b>: <b>Butterfly</b> oder <b>Karambit</b>. Alle Messer-Skins passen auf beide.' },
                 { go: () => { INV.tab = 'ag'; showInventory(); }, sel: '.invbox', t: '👤 Dein Agent', d: 'Wähle Dein <b>Spielermodell</b>: Standard, <b>Eigener Agent</b> oder eine Ente.<br>Für den eigenen Agenten stellst Du <b>Hautton, Frisur und Haarfarbe</b> gratis ein und ziehst ihm <b>Kleidung</b> an – Kopf, Oberteil, Hose, Schuhe. Gekaufte Teile färbst Du frei ein.<br>Die <b>Team-Armbinde</b> zeigt immer, zu welchem Team Du gehörst. Mitspieler sehen Deinen Look.' },
                 { go: () => { INV.tab = 'wr'; showInventory(); }, sel: '.invbox', t: '🖼 Wraps', d: 'Lege eigene <b>PNG-Bilder</b> auf Deine Waffen – ein Wrap ersetzt den Skin.' },
                 { go: () => { INV.tab = 'sk'; showCases(); }, sel: '#reelbox', t: '📦 Cases', d: 'Für jedes beendete Match bekommst Du ein <b>Case</b>. Hier öffnest Du es – der Skin landet sofort im Inventar.<br>Bei <b>🎰 Gamble</b> kannst Du Skins eintauschen und auf bessere hoffen.' },
-                { go: () => { SHP.tab = 'sk'; showShop(true); }, sel: '#shopBox', t: '🪙 Shop', d: 'Mit <b>Coins</b> kaufst Du hier Skins direkt: Sieg +100, Niederlage +20, jeder Kill +10.<br>Aufgebaut wie das Inventar: Reiter für <b>offizielle Skins</b>, <b>Community-Skins</b> anderer Spieler und <b>Kleidung</b> – links die Waffe bzw. das Kleidungsteil, rechts das Angebot. Eigene Skins nimmst Du mit 🗑 wieder aus dem Shop.' },
+                { go: () => { SHP.tab = 'sk'; showShop(true); }, sel: '#shopBox', t: '🪙 Shop', d: 'Mit <b>Coins</b> kaufst Du hier Skins direkt: Sieg +100, Niederlage +20, jeder Kill +10.<br>Karte anklicken, rechts groß ansehen, dann <b>Kaufen</b>. Dazu gibt es <b>Community-Skins</b> anderer Spieler und <b>Kleidung</b>.' },
                 { go: () => { if (ACC) { showSkinMaker(); const m = $('skMode'); if (m) { m.value = 'paint'; m.onchange(); } } else { SHP.tab = 'cm'; showShop(true); } }, sel: () => ACC ? '.invbox' : '#btnMkSkin', t: '🎨 Skin-Editor', d: 'Erstelle eigene Skins: Muster und Farben wählen – oder <b>selbst malen</b> mit Pinsel, Radierer, Pipette und Spiegeln.<br>Veröffentlichte Skins erscheinen für alle im Shop. Kauft jemand Deinen Skin, bekommst Du <b>50 % als Coins</b>.' + (ACC ? '' : '<br><i>Zum Erstellen brauchst Du einen Account.</i>') },
                 { go: () => showMenu(), sel: '#ctAcc', t: '⭐ Fortschritt & Account', d: 'Für alles im Spiel gibt es <b>XP</b> – steige im Level auf, verdiene Ränge bis zur Global Elite und schalte <b>Erfolge</b> frei.<br>Mit einem <b>Account</b> ist alles auf jedem Gerät da: Skins, Coins, Fortschritt, Einstellungen.' },
                 { go: () => showMenu(), sel: '[data-nav="editor"]', t: '🛠 Map- & Arena-Editor', d: 'Baue eigene <b>Karten</b> oder <b>Arenen</b>: Wände, Kisten, Stufen, Stege, Spawns und Bombsites – und erkunde sie direkt.' },
