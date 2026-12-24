@@ -479,3 +479,7 @@ html.dsV .minote { font: 800 120px/1 'Barlow Condensed', Barlow, sans-serif !imp
 #overlay #mx .mxcheck button { display: block; width: 100%; margin-bottom: 6px; text-align: left; font-weight: 500; line-height: 1.35; white-space: normal; border-color: #c9a13a } #overlay #mx .mxcheck button.weh { border-color: #e0584a; background: rgba(224, 88, 74, .2) } .mxcheck .ok { color: #8fdca8; font-size: 15px }
 @media (max-width: 1100px) { .mxreiter span { display: none } .mxreiter button.on span { display: inline } #mxTitel { max-width: 110px } #mxSeite { width: 262px } }
 @media (max-height: 560px) { .mxkopf { padding-top: 5px; padding-bottom: 5px } .mxliste { max-height: 56vh; margin: 8px 0 10px } .mxkarte { width: 178px; padding: 10px } .mxkarte canvas { width: 110px; margin: 0 auto 8px } .mxkarte b { font-size: 16px } .mxebenen { top: 6px; right: 6px } .mxsicht { bottom: 6px; right: 58px; flex-direction: row } #mxTip { bottom: 6px; left: 6px; max-width: 42%; font-size: 13px } #mxTitel { display: none } #mxSeite { width: 240px; padding-top: 8px } .mxf { grid-template-columns: 88px 1fr auto } }
+/* Tacho am Steuer */
+#fzHud { display: none; position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); pointer-events: none; color: #f3eadb; text-align: center; text-shadow: 0 1px 4px rgba(0, 0, 0, .7) }
+#fzHud b { font: 700 44px/1 'Barlow Condensed', Arial, sans-serif }
+#fzHud span { margin-left: 6px; font-size: 14px; opacity: .8 }
