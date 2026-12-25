@@ -507,3 +507,9 @@ html.dsV .minote { font: 800 120px/1 'Barlow Condensed', Barlow, sans-serif !imp
 #wpBild { position: absolute; inset: 0; overflow: hidden } #wpBild > div { position: absolute; left: 0; top: 0; width: 0; height: 0 }
 #wpBild i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; box-sizing: border-box; transform: rotate(45deg); background: #ff8a5c; border: 2px solid #13202f; display: flex; align-items: center; justify-content: center }
 #wpBild b { transform: rotate(-45deg); font: 700 13px Arial; color: #13202f; text-shadow: none } #wpBild span { position: absolute; top: 17px; left: -40px; width: 80px; text-align: center; font-size: 13px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px #000 }
+        /* Klötzchen-Look: Herzen und Zähler der Sammelnoppen */
+        #steinHud { position: absolute; left: 22px; top: 196px; display: flex; align-items: center; gap: 14px; font: 900 22px Arial, sans-serif; color: #fff; text-shadow: 0 2px 0 #16202c, 0 0 5px #16202c; pointer-events: none; }
+        #steinHud i { font-style: normal; font-size: 26px; color: #ff3b3b; margin-right: 2px; } #steinHud i.leer { color: #4a525c; }
+        #steinHud span::before { content: ''; display: inline-block; width: 18px; height: 18px; margin-right: 7px; vertical-align: -3px; border-radius: 50%; background: radial-gradient(circle, #ffe28a 0 38%, #b67c00 40% 46%, #ffc62e 48%); box-shadow: 0 2px 0 #16202c; }
+        .mob #steinHud { left: auto; right: calc(50% + 110px); top: auto; bottom: 6px; gap: 8px; font-size: 15px; } .mob #steinHud i { font-size: 17px; margin-right: 0; } .mob #steinHud span::before { width: 13px; height: 13px; margin-right: 4px; }
+        body.fcam #steinHud, body.specmode #steinHud { display: none; }
