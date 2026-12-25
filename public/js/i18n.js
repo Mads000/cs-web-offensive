@@ -3599,6 +3599,7 @@
 "Hand antippen: * fahren":"Tap hand: Drive *",
 "Endstation":"End of the Line",
 "Zugabe 3":"Encore 3",
+"Zugabe 4":"Encore 4",
 "Linie U1 bei Nacht":"Line U1 by Night",
 "Unter der Stadt: Befreie vier Geiseln aus einem gekaperten U-Bahn-Zug.":"Below the city: free four hostages from a hijacked subway train.",
 "Im Hauptbahnhof steht auf Gleis 1 ein gekaperter Zug der U1. Zehn Täter halten vier Geiseln fest, im Zug und im Betriebsraum am Ende des Bahnsteigs. Auf Gleis 2 fahren weiter Züge durch.":"A hijacked U1 train is standing on track 1 at Central Station. Ten suspects are holding four hostages, on the train and in the control room at the end of the platform. Trains keep passing on track 2.",
