@@ -26,7 +26,7 @@ public class Taeter extends PathfinderMob {
 	private static final EntityDataAccessor<Integer> LAGE = SynchedEntityData.defineId(Taeter.class, EntityDataSerializers.INT);
 	boolean wache;                       // bewacht eine Geisel und verlässt den Raum nicht
 	private Vec3 spur;                   // zuletzt gesehen oder gehört
-	private int gesehen, pause, salve, warten = 40;
+	private int gesehen, pause, salve, warten = 40, gerufen;
 
 	public Taeter(EntityType<? extends Taeter> t, Level w) { super(t, w); setPersistenceRequired(); }
 	static AttributeSupplier.Builder werte() { return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.FOLLOW_RANGE, 64); }
@@ -45,6 +45,7 @@ public class Taeter extends PathfinderMob {
 		float mut = lage() == RUHIG ? 0.6f : 0.25f;                          // überrascht gibt er eher auf
 		if (getHealth() < getMaxHealth() * 0.6f) mut += 0.35f;
 		if (Mission.mutlos()) mut += 0.2f;
+		mut += 0.12f * gerufen++;                                             // dranbleiben hilft
 		if (random.nextFloat() >= mut) { alarm(p.position()); return false; }
 		entityData.set(LAGE, ERGEBEN); setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY); getNavigation().stop(); return true;
 	}

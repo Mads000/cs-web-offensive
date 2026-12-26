@@ -8,7 +8,7 @@ import de.clutch.Taeter;
 import de.clutch.Waffe;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.player.ClientPreAttackCallback;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -85,9 +85,9 @@ public class ClutchClient implements ClientModInitializer {
 		}
 		if (stand.phase() != 1) return;
 		Component[] z = { Component.translatable("clutch.anzeige.geiseln", stand.sicher(), 3, stand.frei() - stand.sicher()), Component.translatable("clutch.anzeige.taeter", stand.taeter()) };
-		g.fill(6, 6, 158, stand.frist() >= 0 ? 58 : 46, 0x90101418); g.fill(6, 6, 8, stand.frist() >= 0 ? 58 : 46, 0xFFD9623A);
+		g.fill(6, 6, 178, stand.frist() >= 0 ? 58 : 46, 0x90101418); g.fill(6, 6, 8, stand.frist() >= 0 ? 58 : 46, 0xFFD9623A);
 		g.drawString(f, String.format("BODYCAM %02d:%02d", stand.zeit() / 60, stand.zeit() % 60), 14, 11, 0xFFFFFFFF);
-		if (stand.zeit() % 2 == 0) g.fill(146, 11, 152, 17, 0xFFFF3030);
+		if (stand.zeit() % 2 == 0) g.fill(166, 11, 172, 17, 0xFFFF3030);
 		for (int i = 0; i < z.length; i++) g.drawString(f, z[i], 14, 23 + i * 11, 0xFFD8DEE4);
 		if (stand.frist() >= 0) g.drawString(f, Component.translatable("clutch.anzeige.frist", stand.frist()), 14, 46, 0xFFFF6040);
 	}
