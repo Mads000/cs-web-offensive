@@ -1,0 +1,44 @@
+{
+ "gewehr": {
+  "subtitle": "subtitles.clutch.gewehr",
+  "sounds": [
+   "clutch:gewehr"
+  ]
+ },
+ "leise": {
+  "subtitle": "subtitles.clutch.leise",
+  "sounds": [
+   "clutch:leise"
+  ]
+ },
+ "schrot": {
+  "subtitle": "subtitles.clutch.schrot",
+  "sounds": [
+   "clutch:schrot"
+  ]
+ },
+ "pistole": {
+  "subtitle": "subtitles.clutch.pistole",
+  "sounds": [
+   "clutch:pistole"
+  ]
+ },
+ "leer": {
+  "subtitle": "subtitles.clutch.leer",
+  "sounds": [
+   "clutch:leer"
+  ]
+ },
+ "laden": {
+  "subtitle": "subtitles.clutch.laden",
+  "sounds": [
+   "clutch:laden"
+  ]
+ },
+ "alarm": {
+  "subtitle": "subtitles.clutch.alarm",
+  "sounds": [
+   "clutch:alarm"
+  ]
+ }
+}
