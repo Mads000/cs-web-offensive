@@ -283,6 +283,12 @@ for k, m in MI.items():
     T[f'clutch.m.{k}'] = m['n']; T[f'clutch.m.{k}.folge'] = m['folge']; T[f'clutch.m.{k}.ort'] = m['ort']; T[f'clutch.m.{k}.lage'] = m['lage']
     for i in range(3):
         if f'e{i}' in m: a, b, c, d = m[f'e{i}']; T[f'clutch.m.{k}.e{i}'] = (a, b); T[f'clutch.m.{k}.e{i}.info'] = (c, d)
+T.update({f'clutch.koop{k}': v for k, v in {                                 # gemeinsam spielen
+ '': ('Mit Freunden spielen', 'Play with friends'), '.adresse': ('Adresse', 'Address'), '.beitreten': ('Beitreten', 'Join'), '.suchen': ('Im Netz suchen', 'Search network'), '.oeffnen': ('Stadt öffnen', 'Open the city'), '.kopieren': ('Adresse kopieren', 'Copy address'),
+ '.hilfe.bei': ('Ein Freund öffnet seine Stadt: Escape, „Mit Freunden spielen“, „Stadt öffnen“. Gib hier die Adresse ein, die er dort sieht. Alle brauchen dieselbe Clutch-Version.', 'A friend opens their city: Escape, "Play with friends", "Open the city". Enter the address shown there. Everyone needs the same Clutch version.'),
+ '.hilfe.auf': ('Öffne deine Stadt für bis zu drei Freunde im selben WLAN. Ihr macht jeden Einsatz zusammen, und jeder bekommt den vollen Lohn. Wer zu Boden geht, dem hilft man auf: einfach drei Sekunden dicht bei ihm bleiben.', 'Open your city for up to three friends on the same network. You play every operation together and everyone gets the full reward. If someone goes down, help them up: just stay close for three seconds.'),
+ '.hilfe.offen': ('Deine Stadt ist offen. Deine Freunde klicken im Clutch-Hauptmenü auf „Mit Freunden spielen“ und geben diese Adresse ein. Nur wer im selben Netz ist, kommt hinein.', 'Your city is open. Your friends click "Play with friends" in the Clutch main menu and enter this address. Only people on the same network can join.'),
+ '.dazu': ('%s ist jetzt im Einsatz dabei.', '%s has joined the operation.'), '.liegt': ('%s ist am Boden! Bleib drei Sekunden dicht dabei, um aufzuhelfen.', '%s is down! Stay close for three seconds to help them up.'), '.hilft': ('Aufhelfen: %s %%', 'Helping up: %s%%'), '.warten': ('Du bist am Boden. Hilfe kommt, sonst geht es in %s s am Start weiter.', 'You are down. Wait for help, or restart at the entry in %s s.')}.items()})
 for k, m in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'geschichte.json'))).items():      # Handlung: Vorgeschichte, Funk, Spur
     for a, v in m.items():
         T[f'clutch.m.{k}' + ('' if a == 'n' else '.' + a)] = tuple(v[:2])

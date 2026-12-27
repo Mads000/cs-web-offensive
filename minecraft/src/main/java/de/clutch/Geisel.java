@@ -17,16 +17,16 @@ public class Geisel extends Figur {
 
 	@Override protected InteractionResult mobInteract(Player p, InteractionHand h) {
 		if (lage() != GEFESSELT || h != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-		if (!level().isClientSide) { entityData.set(LAGE, FOLGT); Mission.befreit(); }
+		if (!level().isClientSide) { entityData.set(LAGE, FOLGT); wem = (ServerPlayer) p; Mission.befreit(); }
 		return InteractionResult.sidedSuccess(level().isClientSide);
 	}
 
-	private int haengt;
+	private int haengt; private ServerPlayer wem;
 	private net.minecraft.world.phys.Vec3 zuletzt = net.minecraft.world.phys.Vec3.ZERO;
 	@Override protected void customServerAiStep() {
 		super.customServerAiStep();
 		if (!Mission.gehoert(this)) { discard(); return; }
-		ServerPlayer p = Mission.spieler();
+		ServerPlayer p = wem != null && Mission.im(wem) && !Mission.liegt(wem) ? wem : Mission.spieler(this);
 		if (lage() != FOLGT || p == null) return;
 		if (position().distanceToSqr(Mission.wagen()) < 49) { entityData.set(LAGE, SICHER); getNavigation().stop(); Mission.gerettet(); return; }
 		if (tickCount % 8 == 0) { if (distanceToSqr(p) > 9) getNavigation().moveTo(p, distanceToSqr(p) > 64 ? 1.25 : 1); else getNavigation().stop(); }

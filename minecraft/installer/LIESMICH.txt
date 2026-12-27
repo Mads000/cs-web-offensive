@@ -14,6 +14,20 @@ TESTMODUS
 Im Hauptmenü auf "Testmodus" klicken, dann Taste J: unverwundbar, Geld, fliegen, Orte,
 Gegner, Missionen starten und skippen. Dein normaler Spielstand bleibt dabei unberührt.
 
+WAS ES GIBT
+Taste K: Missionen, Fahndung, Überfall, Gebiete und eigene Missionen. Dort wählst du auch SWAT oder Bande.
+Taste M: Karte mit Wohnung, Casino, Nachtclub und U-Bahn. Taste H: Garage. Taste E: alles benutzen.
+
+EIGENE MISSIONEN
+Taste K, Reiter "Eigene", neue Mission. Im Editor: R setzen, V löschen, K Menü, E Blöcke.
+Jede Mission ist eine Datei in .minecraft\clutch\clutch\missionen. Die kannst du Freunden schicken.
+
+MIT FREUNDEN SPIELEN
+Alle brauchen dieselbe Clutch-Version und dasselbe WLAN.
+Einer drückt Escape, "Mit Freunden spielen", "Stadt öffnen". Die anderen klicken im Hauptmenü
+auf "Mit Freunden spielen" und geben die Adresse ein, die er sieht.
+Fragt die Windows-Firewall nach Java: für private Netzwerke zulassen.
+
 MAC UND LINUX
 Die kostenlose Modrinth App installieren (modrinth.com/app) und die Datei
 "Clutch für Mac und Linux.mrpack" damit öffnen.

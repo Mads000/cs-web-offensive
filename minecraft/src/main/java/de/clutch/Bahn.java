@@ -50,14 +50,14 @@ public class Bahn extends Entity {
 	/** Der Zug fährt nur, solange jemand unten ist. Bleibt er am Rand der geladenen Welt stehen, kommt bald der nächste. */
 	static void takt(ServerLevel w) {
 		boolean jemand = w.players().stream().anyMatch(p -> unten(p) && !p.isSpectator()); if (an != null && an.isRemoved()) an = null;
-		if (an != null) { steht = an.tickCount == zuletzt ? steht + 1 : 0; zuletzt = an.tickCount; if (steht > 100) { an.discard(); an = null; steht = 0; } }
+		if (an != null) { steht = an.tickCount == zuletzt ? steht + 1 : 0; zuletzt = an.tickCount; if (steht > 10) { an.discard(); an = null; steht = 0; } }
 		if (!jemand) { if (an != null) { an.discard(); an = null; } return; }
 		if (an == null) { ServerPlayer p = w.players().stream().filter(Bahn::unten).findFirst().get(); int s = Math.max(0, station(p.getX(), p.getY(), p.getZ())); Bahn b = Clutch.BAHN.create(w); b.holen(s); w.addFreshEntity(b); an = b; }
 	}
 	/** Kommt gleich in diese Station. */
 	private void holen(int s) {
 		Stadt.Halt h = linie().stationen().get(s); boolean ost = h.mitte() - linie().von() > 150; int r = ost ? 1 : -1; if (s == linie().stationen().size() - 1) r = 1; if (s == 0) r = -1;
-		ziel = s; v = 0.7; warten = 0; entityData.set(RICHTUNG, r); entityData.set(HALT, -1); double x = Mth.clamp(h.mitte() - r * Math.min(95, ((ServerLevel) level()).getServer().getPlayerList().getSimulationDistance() * 16 - 24), linie().von() + WAGEN * LANG / 2 + 1, linie().bis() - WAGEN * LANG / 2 - 1); setPos(x, steig(), linie().mitte());
+		ziel = s; v = 0.7; warten = 0; entityData.set(RICHTUNG, r); entityData.set(HALT, -1); double x = Mth.clamp(h.mitte() - r * Math.min(95, Math.min(((ServerLevel) level()).getServer().getPlayerList().getViewDistance(), ((ServerLevel) level()).getServer().getPlayerList().getSimulationDistance()) * 16 - 28), linie().von() + WAGEN * LANG / 2 + 1, linie().bis() - WAGEN * LANG / 2 - 1); setPos(x, steig(), linie().mitte());
 	}
 	static void tun(ServerPlayer p, int was) {
 		if (an == null || Mission.im(p) && !Mission.an.nebenbei()) { if (was != AUSSTEIGEN) return; } int s = station(p.getX(), p.getY(), p.getZ());

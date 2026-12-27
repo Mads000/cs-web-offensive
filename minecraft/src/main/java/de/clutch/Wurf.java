@@ -43,6 +43,7 @@ public class Wurf extends Entity {
 	static void leeren() { WOLKEN.clear(); }
 
 	static void werfen(ServerPlayer p) {
+		if (Mission.liegt(p)) return;
 		ItemStack st = p.getMainHandItem(); if (!(st.getItem() instanceof Granate g) || p.isSpectator() || !p.isAlive() || p.getCooldowns().isOnCooldown(g)) return;
 		Wurf w = Clutch.WURF.create(p.serverLevel()); w.entityData.set(ART, g.art); w.werfer = p; Vec3 r = p.getLookAngle();
 		w.setPos(p.getEyePosition().add(r.scale(0.35)).add(0, -0.15, 0)); w.setDeltaMovement(r.scale(p.isCrouching() ? 0.55 : 1.05).add(0, 0.16, 0).add(p.getDeltaMovement().multiply(1, 0, 1)));

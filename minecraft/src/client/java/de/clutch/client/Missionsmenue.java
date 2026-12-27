@@ -13,7 +13,7 @@ class Missionsmenue extends Screen {
 	private static int wahl, eingang; private int x, y, b, h, zeile, xr, br;
 	Missionsmenue() { super(Stil.t("menue.missionen")); }
 	/** Reihenfolge der Geschichte, danach die Zugaben; ab 100 stehen die Folgen aus Werk.folgen(). */
-	private static final int[] REIHE = { 0, 1, 2, 3, 4, 5, 6, 100, 101, 7, 102, 103, 8, 104 };
+	private static final int[] REIHE = { 0, 1, 2, 3, 4, 5, 6, 100, 103, 7, 101, 102, 8, 104 };
 	private static Stadt.Plan plan() { return wahl < 100 ? Stadt.A.missionen().get(wahl) : null; }
 	static String kennung(int nr) { return nr < 100 ? Stadt.A.missionen().get(nr).id() : Werk.folgen().get(nr - 100).id.substring(2); }
 	private static int bestwert(int nr) { var p = ClutchClient.profil; return nr >= 100 ? p.mehr()[Netz.FOLGEN + nr - 100] : nr < p.best().length ? p.best()[nr] : 0; }

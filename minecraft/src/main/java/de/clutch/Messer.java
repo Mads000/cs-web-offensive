@@ -25,7 +25,7 @@ public class Messer extends Item {
 		Vec3 zu = p.position().subtract(t.position()).multiply(1, 0, 1).normalize(); return Vec3.directionFromRotation(0, t.getYHeadRot()).dot(zu) < -0.15;
 	}
 	static void stechen(ServerPlayer p) {
-		if (p.isSpectator() || !p.isAlive() || !Mission.im(p) || p.getCooldowns().isOnCooldown(Clutch.MESSER)) return;
+		if (p.isSpectator() || !p.isAlive() || !Mission.im(p) || Mission.liegt(p) || p.getCooldowns().isOnCooldown(Clutch.MESSER)) return;
 		p.getCooldowns().addCooldown(Clutch.MESSER, PAUSE); p.level().playSound(null, p.getX(), p.getEyeY(), p.getZ(), Clutch.TON_MESSER, SoundSource.PLAYERS, 0.5f, 1); Schuetze.abbrechen(p);
 		Taeter ziel = null; double nah = 7.5; Vec3 blick = p.getViewVector(1);
 		for (Taeter t : p.level().getEntitiesOfClass(Taeter.class, p.getBoundingBox().inflate(3), LivingEntity::isAlive)) { double d = t.distanceToSqr(p); if (d < nah && t.position().add(0, 1.1, 0).subtract(p.getEyePosition()).normalize().dot(blick) > 0.55 && p.hasLineOfSight(t)) { nah = d; ziel = t; } }

@@ -43,7 +43,7 @@ public class Taeter extends Figur {
 	/** Wird nach der Festnahme zum Einsatzwagen gebracht. */
 	void mitkommen() { entityData.set(LAGE, KOMMT_MIT); setNoAi(false); }
 	private void abfuehren() {
-		ServerPlayer p = Mission.spieler(); if (p == null || tickCount % 8 != 0) return; double d = distanceToSqr(p);
+		ServerPlayer p = Mission.spieler(this); if (p == null || tickCount % 8 != 0) return; double d = distanceToSqr(p);
 		if (d > 7) getNavigation().moveTo(p, d > 64 ? 1.3 : 1); else getNavigation().stop(); if (d > 26 * 26 && p.onGround()) teleportTo(p.getX(), p.getY(), p.getZ());
 	}
 	/** Hat etwas gehört oder gesehen und geht hin. */
@@ -70,7 +70,7 @@ public class Taeter extends Figur {
 	}
 
 	private boolean sieht(ServerPlayer p) {
-		if (Testmodus.an(Testmodus.UNSICHTBAR) || p == null || !p.isAlive() || p.isSpectator()) return false;
+		if (Testmodus.an(Testmodus.UNSICHTBAR) || !p.isAlive() || Mission.liegt(p) || p.isSpectator()) return false;
 		double d = distanceTo(p), weit = lage() == ALARM ? 40 : p.isCrouching() ? 12 : 26;
 		if (d > weit || !hasLineOfSight(p) || Wurf.verdeckt(getEyePosition(), p.getEyePosition())) return false;
 		Vec3 zu = p.getEyePosition().subtract(getEyePosition()).normalize();
@@ -83,9 +83,9 @@ public class Taeter extends Figur {
 		if (lage() == KOMMT_MIT) { abfuehren(); return; }
 		if (!frei() || Testmodus.an(Testmodus.STARR)) { getNavigation().stop(); return; }
 		if (blind > 0) { if (--blind == 0) entityData.set(BLIND, false); gesehen = 0; if (blind % 14 == 0) { setYRot(getYRot() + random.nextInt(121) - 60); setYHeadRot(getYRot()); } return; }
-		ServerPlayer p = Mission.spieler(); if (pause > 0) pause--;
+		ServerPlayer p = null; for (ServerPlayer q : Mission.alleSpieler()) if ((p == null || distanceToSqr(q) < distanceToSqr(p)) && sieht(q)) p = q; if (pause > 0) pause--;
 		if (flieht != null) { if (position().distanceToSqr(flieht) < 9) { Mission.entkommen(this); return; } if (tickCount % 10 == 0) laufe(flieht, 1.2); return; }
-		if (sieht(p)) {
+		if (p != null) {
 			getLookControl().setLookAt(p, 40, 40); spur = p.position(); gesehen++;
 			int reaktion = lage() == ALARM ? 14 : 22;
 			if (distanceTo(p) > 22 && !wache) laufe(spur, 1.1); else getNavigation().stop();
@@ -125,7 +125,7 @@ public class Taeter extends Figur {
 
 	@Override public boolean hurt(DamageSource q, float m) {
 		if (boss && !level().isClientSide && getHealth() - m < 6) { if (frei()) { aufgeben(); setHealth(6); Mission.bossGibtAuf(); } return false; }
-		if (gesucht && !level().isClientSide && frei() && getHealth() - m < 6 && random.nextInt(5) > 1) { flieht = null; aufgeben(); setHealth(6); Mission.sagen(Mission.spieler(), "clutch.ergibt", net.minecraft.ChatFormatting.AQUA); return false; }
+		if (gesucht && !level().isClientSide && frei() && getHealth() - m < 6 && random.nextInt(5) > 1) { flieht = null; aufgeben(); setHealth(6); Mission.alleSpieler().forEach(p -> Mission.sagen(p, "clutch.ergibt", net.minecraft.ChatFormatting.AQUA)); return false; }
 		boolean r = super.hurt(q, m); if (leise) return r;
 		if (r && !level().isClientSide && q.getEntity() != null) alarm(q.getEntity().position());
 		return r;

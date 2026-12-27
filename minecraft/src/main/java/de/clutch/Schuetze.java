@@ -61,6 +61,7 @@ public final class Schuetze {
 	}
 
 	static void schuss(ServerPlayer p, Netz.Schuss n) {
+		if (Mission.liegt(p)) return;
 		ItemStack st = p.getMainHandItem(); int jetzt = p.server.getTickCount(); Lage l = lage(p);
 		if (!(st.getItem() instanceof Waffe wa) || p.isSpectator() || !p.isAlive() || l.laedt != null || jetzt < l.naechster || !Float.isFinite(n.yaw()) || !Float.isFinite(n.pitch())) return;
 		Waffe.Werte w = wa.w; l.naechster = jetzt + w.takt();

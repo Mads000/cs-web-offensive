@@ -119,7 +119,7 @@ public class Clutch implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.register(Testmodus::pruefen);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Mission.vergessen(); Schuetze.leeren(); Wurf.leeren(); Leben.leeren(); Testmodus.leeren(); });
 		ServerPlayConnectionEvents.JOIN.register((h, aus, s) -> {
-			if (Stadt.ist(s.overworld())) { Leben.willkommen(h.player); Sicherung.melden(h.player); Testmodus.melden(h.player); } else h.player.sendSystemMessage(Component.translatable("clutch.willkommen"));
+			if (Stadt.ist(s.overworld())) { Leben.willkommen(h.player); Sicherung.melden(h.player); Testmodus.melden(h.player); if (Mission.fern()) Mission.dazu(h.player); } else h.player.sendSystemMessage(Component.translatable("clutch.willkommen"));
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { Casino.verlassen(h.player); Editor.verlassen(h.player); Mission.verlassen(h.player); Rede.vergessen(h.player); });
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, quelle, menge) -> !(e instanceof ServerPlayer && Testmodus.an(Testmodus.UNVERWUNDBAR)));
