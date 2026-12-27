@@ -16,7 +16,10 @@ Gegner, Missionen starten und skippen. Dein normaler Spielstand bleibt dabei unb
 
 WAS ES GIBT
 Taste K: Missionen, Fahndung, Überfall, Gebiete und eigene Missionen. Dort wählst du auch SWAT oder Bande.
-Taste M: Karte mit Wohnung, Casino, Nachtclub und U-Bahn. Taste H: Garage. Taste E: alles benutzen.
+Taste M: Karte mit SWAT-Station, Wohnung, Casino, Nachtclub und Bahn. Taste H: Garage. Taste E: alles benutzen.
+Jeder Einsatz ist eine Folge von CLUTCH TV: Kamerateam und Drohne laufen mit, Zuschauer schreiben im Chat.
+Die Leitstelle ruft an: Taste B rückt aus, Taste N lehnt ab. Oder sprich in der Station mit der Einsatzleitung.
+Chat und Werbung lassen sich in den Einstellungen abschalten.
 
 EIGENE MISSIONEN
 Taste K, Reiter "Eigene", neue Mission. Im Editor: R setzen, V löschen, K Menü, E Blöcke.

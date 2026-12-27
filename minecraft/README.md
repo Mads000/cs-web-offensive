@@ -11,7 +11,7 @@ Die Stadt liegt in einer eigenen Welt (`clutch-stadt`), andere Welten bleiben un
 Läuft es zu langsam: Einstellungen, Lichteffekte auf „Mittel“ oder „Aus“.
 
 ## Tasten
-Linksklick schießen, Rechtsklick zielen, R nachladen, G „Hände hoch!“, E benutzen (Missionstisch, Skins, Waffen, Geiseln, Beweise), 1 und 2 Waffe, 3 Butterfly, 4 bis 6 Granaten, V zustechen, L Lampe und Laser, M Stadtkarte, K Planung (Missionen, Fahndung, Überfall, Gebiete, Eigene), H Garage (im Auto Hupe), J Testmenü (nur im Testmodus). Im Auto: WASD, Leertaste Handbremse, E aussteigen.
+Linksklick schießen, Rechtsklick zielen, R nachladen, G „Hände hoch!“, E benutzen (Missionstisch, Skins, Waffen, Geiseln, Beweise), 1 und 2 Waffe, 3 Butterfly, 4 bis 6 Granaten, V zustechen, L Lampe und Laser, B Anruf annehmen, N ablehnen, M Stadtkarte, K Planung (Missionen, Fahndung, Überfall, Gebiete, Eigene), H Garage (im Auto Hupe), J Testmenü (nur im Testmodus). Im Auto: WASD, Leertaste Handbremse, E aussteigen.
 Editor (K, Reiter „Eigene“): R setzen, V löschen, K Menü, E Blöcke. Jede Mission liegt als Datei in `clutch/missionen` im Spielordner und lässt sich an Freunde weitergeben.
 Koop: Escape, „Mit Freunden spielen“, „Stadt öffnen“. Freunde im selben Netz geben im Hauptmenü unter „Mit Freunden spielen“ die angezeigte Adresse ein.
 Befehle: `/clutch`, `/clutch zentrale`, `/clutch abbruch`.
@@ -21,6 +21,7 @@ Befehle: `/clutch`, `/clutch zentrale`, `/clutch abbruch`.
 
 - `werkzeug/welt.py` baut aus `stadt.json.gz` (Daten der Riesenmap aus `public/js/game.js`) die ganze Stadt, das Lampenlicht, die Einsatzpläne und die Karte. Danach `Stadt.FASSUNG` erhöhen, damit vorhandene Welten neu gebaut werden. `bau.py` enthält Häuser, Bäume und Schriftzüge, `moebel.py` die Einrichtung.
 - `werkzeug/texturen.py` malt die Oberflächen, `werkzeug/bloecke.py` baut die Möbelblöcke. Beide vor `welt.py` ausführen.
+- `werkzeug/film.py` baut SWAT-Station, Haltestellen der Hochbahn, Bildschirme, Plakate und Drehorte (von `welt.py` aufgerufen), `werkzeug/sendung.py` enthält Texte und Bilder von CLUTCH TV.
 - `werkzeug/paket.py <Zielordner>` packt nach `gradle build` die fertige ZIP mit Installer.
 - `werkzeug/auftraege.py` enthält Gespräche und Nebenaufträge, danach `dateien.py` ausführen.
 - `werkzeug/dateien.py` erzeugt Waffenmodelle, Lackierungen, Figuren, Töne und Texte.

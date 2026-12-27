@@ -31,6 +31,7 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 			p.popPose();
 		}
 	}
+	@Override protected boolean shouldShowName(T e) { return !Sendung.faehrt() && super.shouldShowName(e); }
 	/** Takt der Clubmusik, 120 Schläge je Minute; alle auf der Bühne tanzen danach. */
 	static float schlag(Figur e, float t) { return (e.level().getGameTime() % 1280 + t) / 10; }
 	@Override protected void setupRotations(T e, PoseStack p, float alter, float yaw, float t, float gr) {
