@@ -1,0 +1,6 @@
+{
+ "parent": "clutch:item/striker",
+ "textures": {
+  "w": "clutch:item/waffen_5"
+ }
+}

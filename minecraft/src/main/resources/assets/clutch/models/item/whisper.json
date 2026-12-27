@@ -1,4 +1,36 @@
 {
+ "overrides": [
+  {
+   "predicate": {
+    "clutch:lack": 0.1
+   },
+   "model": "clutch:item/whisper_1"
+  },
+  {
+   "predicate": {
+    "clutch:lack": 0.2
+   },
+   "model": "clutch:item/whisper_2"
+  },
+  {
+   "predicate": {
+    "clutch:lack": 0.3
+   },
+   "model": "clutch:item/whisper_3"
+  },
+  {
+   "predicate": {
+    "clutch:lack": 0.4
+   },
+   "model": "clutch:item/whisper_4"
+  },
+  {
+   "predicate": {
+    "clutch:lack": 0.5
+   },
+   "model": "clutch:item/whisper_5"
+  }
+ ],
  "gui_light": "front",
  "textures": {
   "w": "clutch:item/waffen",

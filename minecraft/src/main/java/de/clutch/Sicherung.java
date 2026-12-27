@@ -1,52 +1,47 @@
 package de.clutch;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Merkt sich in der Welt, was der Spieler vor dem Einsatz hatte (Gegenstände, Ort, Leben), auch über einen Absturz hinweg. */
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Gespeicherter Stand in der Welt: je Spieler Skin, Waffen, Lackierungen und Bestwerte, dazu die Tageszeit. */
 public class Sicherung extends SavedData {
-	int fassung;
-	private CompoundTag spieler = new CompoundTag();
+	static final class Profil { int waffe, zweit, skin; final int[] lack = new int[Clutch.AUSWAHL.size() + Clutch.ZWEIT.size()], best = new int[Stadt.A.missionen().size()]; }
+	int uhr;
+	private final Map<UUID, Profil> profile = new HashMap<>();
 
-	static Sicherung von(MinecraftServer s) {
-		return s.overworld().getDataStorage().computeIfAbsent(new Factory<>(Sicherung::new, Sicherung::laden, DataFixTypes.LEVEL), "clutch");
+	static Sicherung von(MinecraftServer s) { return s.overworld().getDataStorage().computeIfAbsent(new Factory<>(Sicherung::new, Sicherung::laden, DataFixTypes.LEVEL), "clutch_stand"); }
+	static Profil profil(ServerPlayer p) { return von(p.server).profile.computeIfAbsent(p.getUUID(), u -> new Profil()); }
+
+	private static Sicherung laden(CompoundTag t, HolderLookup.Provider r) {
+		Sicherung s = new Sicherung(); s.uhr = t.getInt("uhr"); CompoundTag alle = t.getCompound("spieler");
+		for (String u : alle.getAllKeys()) if (alle.contains(u, Tag.TAG_COMPOUND)) {
+			CompoundTag c = alle.getCompound(u); Profil p = new Profil(); p.waffe = grenze(c.getInt("waffe"), Clutch.AUSWAHL.size()); p.zweit = grenze(c.getInt("zweit"), Clutch.ZWEIT.size()); p.skin = grenze(c.getInt("skin"), Clutch.SKINS);
+			fuellen(c.getIntArray("lack"), p.lack); fuellen(c.getIntArray("best"), p.best); for (int i = 0; i < p.lack.length; i++) p.lack[i] = grenze(p.lack[i], Clutch.LACKE); s.profile.put(UUID.fromString(u), p);
+		}
+		return s;
 	}
-	private static Sicherung laden(CompoundTag t, HolderLookup.Provider r) { Sicherung s = new Sicherung(); s.fassung = t.getInt("fassung"); s.spieler = t.getCompound("spieler"); return s; }
-	@Override public CompoundTag save(CompoundTag t, HolderLookup.Provider r) { t.putInt("fassung", fassung); t.put("spieler", spieler.copy()); return t; }
-
-	static void merken(ServerPlayer p) {
-		Sicherung s = von(p.server); CompoundTag t = new CompoundTag();
-		t.put("inventar", p.getInventory().save(new ListTag())); t.putInt("platz", p.getInventory().selected);
-		t.putString("welt", p.level().dimension().location().toString());
-		t.putDouble("x", p.getX()); t.putDouble("y", p.getY()); t.putDouble("z", p.getZ()); t.putFloat("yaw", p.getYRot()); t.putFloat("pitch", p.getXRot());
-		t.putInt("modus", p.gameMode.getGameModeForPlayer().getId()); t.putFloat("leben", p.getHealth());
-		t.putInt("essen", p.getFoodData().getFoodLevel()); t.putFloat("satt", p.getFoodData().getSaturationLevel());
-		s.spieler.put(p.getStringUUID(), t); s.setDirty();
+	static int grenze(int v, int n) { return Math.clamp(v, 0, n - 1); }
+	private static void fuellen(int[] a, int[] b) { System.arraycopy(a, 0, b, 0, Math.min(a.length, b.length)); }
+	@Override public CompoundTag save(CompoundTag t, HolderLookup.Provider r) {
+		t.putInt("uhr", uhr); CompoundTag alle = new CompoundTag();
+		profile.forEach((u, p) -> { CompoundTag c = new CompoundTag(); c.putInt("waffe", p.waffe); c.putInt("zweit", p.zweit); c.putInt("skin", p.skin); c.putIntArray("lack", p.lack.clone()); c.putIntArray("best", p.best.clone()); alle.put(u.toString(), c); });
+		t.put("spieler", alle); return t;
 	}
-
-	/** Gibt alles zurück. Tut nichts, wenn nichts gemerkt ist. */
-	static void zurueck(ServerPlayer p) {
-		Sicherung s = von(p.server); String u = p.getStringUUID();
-		if (!s.spieler.contains(u, Tag.TAG_COMPOUND)) return;
-		CompoundTag t = s.spieler.getCompound(u);
-		p.closeContainer(); p.getInventory().clearContent(); p.getInventory().load(t.getList("inventar", Tag.TAG_COMPOUND)); p.getInventory().selected = t.getInt("platz");
-		ServerLevel w = p.server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(t.getString("welt"))));
-		if (w == null) { w = p.server.overworld(); var o = w.getSharedSpawnPos(); p.teleportTo(w, o.getX() + 0.5, o.getY(), o.getZ() + 0.5, 0, 0); }
-		else p.teleportTo(w, t.getDouble("x"), t.getDouble("y"), t.getDouble("z"), t.getFloat("yaw"), t.getFloat("pitch"));
-		p.setGameMode(GameType.byId(t.getInt("modus"))); p.setHealth(Math.max(1, t.getFloat("leben"))); p.clearFire(); p.resetFallDistance();
-		p.getFoodData().setFoodLevel(t.getInt("essen")); p.getFoodData().setSaturation(t.getFloat("satt"));
-		p.inventoryMenu.broadcastFullState(); p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(p.getInventory().selected));
-		s.spieler.remove(u); s.setDirty();
+	/** Nach einer Änderung: speichern und dem Spieler (und den anderen den Skin) mitteilen. */
+	static void melden(ServerPlayer p) {
+		Sicherung s = von(p.server); s.setDirty(); Profil f = profil(p);
+		ServerPlayNetworking.send(p, new Netz.Profil(f.waffe, f.zweit, f.skin, s.uhr, Arrays.copyOf(f.lack, f.lack.length), Arrays.copyOf(f.best, f.best.length)));
+		for (ServerPlayer a : p.server.getPlayerList().getPlayers()) { ServerPlayNetworking.send(a, new Netz.Haut(p.getUUID(), f.skin)); if (a != p) ServerPlayNetworking.send(p, new Netz.Haut(a.getUUID(), profil(a).skin)); }
 	}
 }

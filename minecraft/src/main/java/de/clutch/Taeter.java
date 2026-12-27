@@ -1,8 +1,5 @@
 package de.clutch;
 
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -11,28 +8,23 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Bewaffneter Täter: steht Wache oder läuft Streife, schießt nach kurzer Reaktion, kann sich ergeben. */
-public class Taeter extends PathfinderMob {
+public class Taeter extends Figur {
 	public static final int RUHIG = 0, ALARM = 1, ERGEBEN = 2, GEFESSELT = 3;
-	private static final EntityDataAccessor<Integer> LAGE = SynchedEntityData.defineId(Taeter.class, EntityDataSerializers.INT);
 	boolean wache;                       // bewacht eine Geisel und verlässt den Raum nicht
+	boolean boss;                        // gibt angeschlagen auf, statt umzufallen
 	private Vec3 spur;                   // zuletzt gesehen oder gehört
 	private int gesehen, pause, salve, warten = 40, gerufen;
 
-	public Taeter(EntityType<? extends Taeter> t, Level w) { super(t, w); setPersistenceRequired(); }
-	static AttributeSupplier.Builder werte() { return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.FOLLOW_RANGE, 64); }
-
-	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(LAGE, RUHIG); }
-	public int lage() { return entityData.get(LAGE); }
+	public Taeter(EntityType<? extends Taeter> t, Level w) { super(t, w); }
+	@Override public boolean ergeben() { return lage() == ERGEBEN; }
+	@Override public boolean gefesselt() { return lage() == GEFESSELT; }
+	@Override public String hinweis() { return lage() == ERGEBEN ? "clutch.taste.festnehmen" : null; }
 	boolean frei() { return isAlive() && lage() < ERGEBEN; }
 	void bewaffnen(Waffe w) { setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(w)); setDropChance(EquipmentSlot.MAINHAND, 0); }
 
@@ -46,9 +38,11 @@ public class Taeter extends PathfinderMob {
 		if (getHealth() < getMaxHealth() * 0.6f) mut += 0.35f;
 		if (Mission.mutlos()) mut += 0.2f;
 		mut += 0.12f * gerufen++;                                             // dranbleiben hilft
+		if (boss && getHealth() > getMaxHealth() * 0.4f && Mission.uebrig() > 1) mut = 0;
 		if (random.nextFloat() >= mut) { alarm(p.position()); return false; }
-		entityData.set(LAGE, ERGEBEN); setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY); getNavigation().stop(); return true;
+		aufgeben(); return true;
 	}
+	private void aufgeben() { entityData.set(LAGE, ERGEBEN); setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY); getNavigation().stop(); }
 
 	@Override protected InteractionResult mobInteract(Player p, InteractionHand h) {
 		if (lage() != ERGEBEN || h != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
@@ -107,10 +101,9 @@ public class Taeter extends PathfinderMob {
 	}
 
 	@Override public boolean hurt(DamageSource q, float m) {
+		if (boss && !level().isClientSide && getHealth() - m < 6) { if (frei()) { aufgeben(); setHealth(6); Mission.bossGibtAuf(); } return false; }
 		boolean r = super.hurt(q, m);
 		if (r && !level().isClientSide && q.getEntity() != null) alarm(q.getEntity().position());
 		return r;
 	}
-	@Override public boolean removeWhenFarAway(double d) { return false; }
-	@Override protected boolean shouldDropLoot() { return false; }
 }

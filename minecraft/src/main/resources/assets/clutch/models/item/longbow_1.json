@@ -1,0 +1,6 @@
+{
+ "parent": "clutch:item/longbow",
+ "textures": {
+  "w": "clutch:item/waffen_1"
+ }
+}

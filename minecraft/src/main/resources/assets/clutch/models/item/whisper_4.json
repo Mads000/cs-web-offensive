@@ -1,0 +1,6 @@
+{
+ "parent": "clutch:item/whisper",
+ "textures": {
+  "w": "clutch:item/waffen_4"
+ }
+}

@@ -2,93 +2,122 @@ package de.clutch.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import de.clutch.Clutch;
-import de.clutch.Geisel;
+import de.clutch.Ding;
+import de.clutch.Figur;
 import de.clutch.Netz;
-import de.clutch.Taeter;
+import de.clutch.Puppe;
+import de.clutch.Stadt;
 import de.clutch.Waffe;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.EntityHitResult;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 public class ClutchClient implements ClientModInitializer {
-	private static final Netz.Stand KEINER = new Netz.Stand(0, 0, 0, 0, 0, -1);
-	static Netz.Stand stand = KEINER;
-	private static KeyMapping laden, rufen, menue;
-	private static int takt, treffer, trefferArt;
+	private static final Netz.Profil LEER = new Netz.Profil(0, 0, 0, 0, new int[Clutch.AUSWAHL.size() + Clutch.ZWEIT.size()], new int[Stadt.A.missionen().size()]);
+	static Netz.Stand stand = Netz.Stand.KEINER; static Netz.Profil profil = LEER; private static final Map<UUID, Integer> haeute = new HashMap<>();
+	static KeyMapping laden, rufen, menue, karte;
+	static int takt, treffer, trefferArt;
+	/** Selbst gesetzter Punkt auf der Stadtkarte. */
+	static double[] wegpunkt;
+	/** Was die Benutzen-Taste gerade tut (Textschlüssel) oder null. */
+	static String hinweis;
+	/** Skin, den die Umkleide gerade am Spieler zeigt, sonst -1. */
+	static int vorschau = -1;
 
 	private static KeyMapping taste(String n, int t) { return KeyBindingHelper.registerKeyBinding(new KeyMapping("key.clutch." + n, InputConstants.Type.KEYSYM, t, "key.categories.clutch")); }
 	static void senden(int art, int a, int b) { ClientPlayNetworking.send(new Netz.Aktion(art, a, b)); }
+	public static boolean stadt() { return Stadt.ist(Minecraft.getInstance().level); }
 
 	public static boolean zielt() {
 		Minecraft mc = Minecraft.getInstance();
 		return mc.player != null && mc.screen == null && mc.options.keyUse.isDown() && mc.player.getMainHandItem().getItem() instanceof Waffe;
 	}
+	/** Wie nah das Bild beim Zielen heranrückt. */
+	public static float zoom() { return Minecraft.getInstance().player.getMainHandItem().is(Clutch.LONGBOW) ? 0.3f : 0.62f; }
+
+	/** Skin des eigenen Minecraft-Kontos, von der ZielenMixin gemerkt. */
+	public static ResourceLocation eigener;
+	/** Textur zum Skin; 0 ist der eigene Minecraft-Skin. */
+	static ResourceLocation haut(int skin, AbstractClientPlayer p) { return skin > 0 ? Clutch.id("textures/entity/skin/" + skin + ".png") : eigener != null ? eigener : net.minecraft.client.resources.DefaultPlayerSkin.get(p.getUUID()).texture(); }
+	/** Gewählter Skin eines Spielers oder 0. */
+	public static int skin(AbstractClientPlayer p) { return vorschau >= 0 && p == Minecraft.getInstance().player ? vorschau : stadt() ? haeute.getOrDefault(p.getUUID(), 0) : 0; }
 
 	@Override
 	public void onInitializeClient() {
-		laden = taste("laden", GLFW.GLFW_KEY_R); rufen = taste("rufen", GLFW.GLFW_KEY_G); menue = taste("menue", GLFW.GLFW_KEY_K);
-		EntityRendererRegistry.register(Clutch.TAETER, k -> new FigurRenderer<Taeter>(k, "taeter", Taeter::lage, Taeter.ERGEBEN, Taeter.GEFESSELT));
-		EntityRendererRegistry.register(Clutch.GEISEL, k -> new FigurRenderer<Geisel>(k, "geisel", Geisel::lage, -1, Geisel.GEFESSELT));
+		laden = taste("laden", GLFW.GLFW_KEY_R); rufen = taste("rufen", GLFW.GLFW_KEY_G); menue = taste("menue", GLFW.GLFW_KEY_K); karte = taste("karte", GLFW.GLFW_KEY_M); Einstellungen.laden();
+		EntityRendererRegistry.register(Clutch.TAETER, k -> new FigurRenderer<>(k, "taeter")); EntityRendererRegistry.register(Clutch.GEISEL, k -> new FigurRenderer<>(k, "skin"));
+		EntityRendererRegistry.register(Clutch.PASSANT, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.PUPPE, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.DING, DingRenderer::new);
+		for (var l : java.util.List.of(Clutch.AUSWAHL, Clutch.ZWEIT)) for (Waffe w : l) ItemProperties.register(w, Clutch.id("lack"), (s, welt, wer, n) -> s.getOrDefault(Clutch.LACK, 0) / 10f);
 
+		ClientTickEvents.START_CLIENT_TICK.register(mc -> { if (mc.player != null && stadt() && !mc.player.isCreative() && mc.screen == null) tasten(mc); });
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (takt > 0) takt--;
 			if (treffer > 0) treffer--;
 			if (mc.player == null) return;
 			while (laden.consumeClick()) senden(Netz.LADEN, 0, 0);
 			while (rufen.consumeClick()) senden(Netz.RUFEN, 0, 0);
-			while (menue.consumeClick()) mc.setScreen(new Einsatzmenue());
+			while (menue.consumeClick()) menue(mc);
+			while (karte.consumeClick()) if (stadt()) mc.setScreen(new Stadtkarte());
+			if (wegpunkt != null && Math.hypot(wegpunkt[0] - mc.player.getX(), wegpunkt[1] - mc.player.getZ()) < 5) wegpunkt = null;
 		});
 		ClientPreAttackCallback.EVENT.register(ClutchClient::abzug);
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Stand.TYP, (n, k) -> stand = n);
-		ClientPlayNetworking.registerGlobalReceiver(Netz.Zeichen.TYP, (n, k) -> { if (n.art() == Netz.MENUE) k.client().setScreen(new Einsatzmenue()); else { treffer = 5; trefferArt = n.art(); } });
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> stand = KEINER);
-		HudRenderCallback.EVENT.register((g, z) -> anzeige(g));
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Ende.TYP, (n, k) -> k.client().setScreen(new Ergebnis(n)));
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Profil.TYP, (n, k) -> profil = n);
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Haut.TYP, (n, k) -> haeute.put(n.wer(), n.skin()));
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Zeichen.TYP, (n, k) -> { if (n.art() == Netz.MENUE) menue(k.client()); else { treffer = 5; trefferArt = n.art(); } });
+		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { stand = Netz.Stand.KEINER; profil = LEER; haeute.clear(); wegpunkt = null; hinweis = null; });
+		HudRenderCallback.EVENT.register((g, z) -> Anzeige.malen(g));
+		WorldRenderEvents.LAST.register(Licht::welt);
+	}
+	private static void menue(Minecraft mc) { if (stadt()) mc.setScreen(new Missionsmenue()); else mc.player.displayClientMessage(Stil.t("willkommen"), true); }
+
+	/** E benutzt in der Stadt, was vor einem liegt; Wegwerfen und Handwechsel sind dort aus. */
+	private static void tasten(Minecraft mc) {
+		LocalPlayer p = mc.player; var z = Stadt.A.zentrale(); hinweis = null; Runnable los = null;
+		if (mc.hitResult instanceof EntityHitResult t) {
+			Entity e = t.getEntity(); String h = e instanceof Figur f ? f.hinweis() : e instanceof Ding d ? d.hinweis() : null;
+			if (h != null) { hinweis = h.substring(7); los = e instanceof Puppe u ? () -> mc.setScreen(new Ausruestung(0, null).zeigen(u.haut())) : () -> { mc.gameMode.interact(p, e, InteractionHand.MAIN_HAND); p.swing(InteractionHand.MAIN_HAND); }; }
+		}
+		if (los == null && stand.phase() == 0) {
+			double[] m = z.mission(); int[] k = z.kammer(); double[] s = z.skins().get(4);
+			if (p.distanceToSqr(m[0], m[1] + Stadt.Y0, m[2]) < 49) { hinweis = "taste.missionen"; los = () -> mc.setScreen(new Missionsmenue()); }
+			else if (p.distanceToSqr(k[0], k[1] + Stadt.Y0, k[2]) < 120) { hinweis = "taste.waffen"; los = () -> mc.setScreen(new Ausruestung(1, null)); }
+			else if (p.getX() < z.skins().get(9)[0] + 5 && p.getX() > z.skins().get(0)[0] - 4 && p.getZ() > z.skins().get(0)[2] - 3 && p.getZ() < z.skins().get(1)[2] + 3 && p.getY() < Stadt.Y0 + 12) { hinweis = "taste.umkleide"; los = () -> mc.setScreen(new Ausruestung(0, null)); }
+		}
+		boolean e = false; while (mc.options.keyInventory.consumeClick()) e = true; while (mc.options.keyDrop.consumeClick()) { } while (mc.options.keySwapOffhand.consumeClick()) { }
+		if (e && los != null) los.run();
+		if (p.getInventory().selected > 2) p.getInventory().selected = p.getInventory().selected == 8 ? 2 : 0;       // Mausrad bleibt auf den drei Plätzen
 	}
 
 	/** Linke Maustaste mit Waffe: schießen statt schlagen. */
 	private static boolean abzug(Minecraft mc, LocalPlayer p, int klicks) {
 		ItemStack st = p.getMainHandItem();
-		if (!(st.getItem() instanceof Waffe w)) return false;
+		if (!(st.getItem() instanceof Waffe w)) return stadt() && !p.isCreative();
 		if (takt > 0 || p.getCooldowns().isOnCooldown(w) || !(w.w.dauerfeuer() || klicks > 0)) return true;
 		takt = w.w.takt(); ClientPlayNetworking.send(new Netz.Schuss(p.getYRot(), p.getXRot(), zielt()));
 		if (Waffe.magazin(st) > 0) { float r = w.w.rueckstoss() * (zielt() ? 0.7f : 1); p.setXRot(Math.max(-90, p.getXRot() - r)); p.setYRot(p.getYRot() + (p.getRandom().nextFloat() - 0.5f) * r); }
 		return true;
-	}
-
-	private static void anzeige(GuiGraphics g) {
-		Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player;
-		if (p == null || mc.options.hideGui) return;
-		Font f = mc.font; int b = g.guiWidth(), h = g.guiHeight(); ItemStack st = p.getMainHandItem();
-		if (st.getItem() instanceof Waffe w) {
-			String n = Waffe.magazin(st) + " / " + Waffe.reserve(st);
-			boolean laedt = p.getCooldowns().isOnCooldown(w);
-			g.drawString(f, st.getHoverName(), b - 10 - f.width(st.getHoverName()), h - 34, 0xFFFFFFFF);
-			Component c = laedt ? Component.translatable("clutch.laedt") : Component.literal(n);
-			g.drawString(f, c, b - 10 - f.width(c), h - 22, Waffe.magazin(st) == 0 || laedt ? 0xFFFF6040 : 0xFFFFC94A);
-		}
-		if (treffer > 0) {
-			int x = b / 2, y = h / 2, c = trefferArt == Netz.AUS ? 0xFFFF4040 : trefferArt == Netz.KOPF ? 0xFFFFC94A : 0xFFFFFFFF;
-			for (int i = 3; i < 7; i++) { g.fill(x - i - 1, y - i - 1, x - i, y - i, c); g.fill(x + i - 1, y - i - 1, x + i, y - i, c); g.fill(x - i - 1, y + i - 1, x - i, y + i, c); g.fill(x + i - 1, y + i - 1, x + i, y + i, c); }
-		}
-		if (stand.phase() != 1) return;
-		Component[] z = { Component.translatable("clutch.anzeige.geiseln", stand.sicher(), 3, stand.frei() - stand.sicher()), Component.translatable("clutch.anzeige.taeter", stand.taeter()) };
-		g.fill(6, 6, 178, stand.frist() >= 0 ? 58 : 46, 0x90101418); g.fill(6, 6, 8, stand.frist() >= 0 ? 58 : 46, 0xFFD9623A);
-		g.drawString(f, String.format("BODYCAM %02d:%02d", stand.zeit() / 60, stand.zeit() % 60), 14, 11, 0xFFFFFFFF);
-		if (stand.zeit() % 2 == 0) g.fill(166, 11, 172, 17, 0xFFFF3030);
-		for (int i = 0; i < z.length; i++) g.drawString(f, z[i], 14, 23 + i * 11, 0xFFD8DEE4);
-		if (stand.frist() >= 0) g.drawString(f, Component.translatable("clutch.anzeige.frist", stand.frist()), 14, 46, 0xFFFF6040);
 	}
 }

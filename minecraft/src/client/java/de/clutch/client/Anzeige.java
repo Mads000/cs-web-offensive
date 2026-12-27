@@ -1,0 +1,92 @@
+package de.clutch.client;
+
+import de.clutch.Clutch;
+import de.clutch.Netz;
+import de.clutch.Stadt;
+import de.clutch.Waffe;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Alles, was während des Spiels im Bild steht: Leben, Waffe, Auftrag, Minimap, Kompass, Tasten. */
+final class Anzeige {
+	private record Taste(Component k, Component was) { }
+
+	static void malen(GuiGraphics g) {
+		Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player;
+		if (p == null || mc.options.hideGui) return;
+		Font f = mc.font; int b = g.guiWidth(), h = g.guiHeight(); boolean stadt = ClutchClient.stadt() && !p.isSpectator(); ItemStack st = p.getMainHandItem(); Stil.alphaAn();
+		if (stadt) { leben(g, f, p, h); tasten(g, f, mc, p, b, h); minimap(g, f, p, b); kompass(g, f, p, b); }
+		if (st.getItem() instanceof Waffe w) waffe(g, f, p, st, w, b, h); else if (stadt) g.drawString(f, Stil.t("haende"), b - 10 - f.width(Stil.t("haende")), h - 38, Stil.MATT);
+		if (ClutchClient.treffer > 0) {
+			int x = b / 2, y = h / 2, c = ClutchClient.trefferArt == Netz.AUS ? 0xFFFF4040 : ClutchClient.trefferArt == Netz.KOPF ? Stil.GELB : 0xFFFFFFFF;
+			for (int i = 3; i < 7; i++) { g.fill(x - i - 1, y - i - 1, x - i, y - i, c); g.fill(x + i - 1, y - i - 1, x + i, y - i, c); g.fill(x - i - 1, y + i - 1, x - i, y + i, c); g.fill(x + i - 1, y + i - 1, x + i, y + i, c); }
+		}
+		if (ClutchClient.stand.phase() == 1) auftrag(g, f, ClutchClient.stand, b, h);
+	}
+	private static void waffe(GuiGraphics g, Font f, LocalPlayer p, ItemStack st, Waffe w, int b, int h) {
+		boolean laedt = p.getCooldowns().isOnCooldown(w); int m = Waffe.magazin(st), x = b - 124, y = h - 52; Stil.kasten(g, x, y, 116, 32, 0xA0101418); g.fill(x, y, x + 2, y + 32, Stil.AKZENT);
+		g.drawString(f, st.getHoverName(), x + 8, y + 5, Stil.TEXT); Component c = laedt ? Stil.t("laedt") : Component.literal("" + m);
+		if (laedt) { g.drawString(f, c, x + 8, y + 18, 0xFFFF6040); g.fill(x + 60, y + 21, x + 108, y + 23, Stil.RAND); g.fill(x + 60, y + 21, x + 60 + Math.round(48 * (1 - p.getCooldowns().getCooldownPercent(w, 0))), y + 23, Stil.GELB); }
+		else { Stil.gross(g, f, c, x + 8, y + 15, 1.6f, m * 4 <= w.w.magazin() ? 0xFFFF6040 : Stil.GELB); g.drawString(f, "/ " + Waffe.reserve(st), x + 14 + Math.round(f.width(c) * 1.6f), y + 19, Stil.MATT); }
+	}
+	private static void leben(GuiGraphics g, Font f, LocalPlayer p, int h) {
+		float v = p.getHealth() / p.getMaxHealth(); int x = 8, y = h - 46; Stil.kasten(g, x, y, 116, 26, 0xA0101418); g.fill(x, y, x + 2, y + 26, v > 0.35f ? Stil.GRUEN : 0xFFE04040); int n = Math.max(1, Mth.ceil(p.getHealth() * 5));
+		Stil.gross(g, f, Component.literal("" + n), x + 8, y + 6, 1.6f, v > 0.35f ? Stil.TEXT : 0xFFFF6040); for (int i = 0; i < 10; i++) g.fill(x + 44 + i * 7, y + 10, x + 49 + i * 7, y + 16, i < v * 10 ? v > 0.35f ? Stil.GRUEN : 0xFFE04040 : Stil.RAND);
+	}
+	private static void minimap(GuiGraphics g, Font f, LocalPlayer p, int b) {
+		int k = 74, x = b - k - 8, y = 8, w = 120; g.fill(x - 2, y - 2, x + k + 2, y + k + 2, 0xC0101418); g.enableScissor(x, y, x + k, y + k); float s = (float) k / w; double u = p.getX() - w / 2.0, v = p.getZ() - w / 2.0;
+		g.pose().pushPose(); g.pose().translate(x - u * s, y - v * s, 0); g.pose().scale(s, s, 1); g.blit(Stil.STADT, 0, 0, 0, 0, Stadt.SX, Stadt.SZ, Stadt.SX, Stadt.SZ); g.pose().popPose();
+		for (Ziel z : ziele()) punkt(g, x + Mth.clamp((float) (z.x - u) * s, 3, k - 3), y + Mth.clamp((float) (z.z - v) * s, 3, k - 3), z.farbe);
+		Stadtkarte.pfeil(g, x + k / 2f, y + k / 2f, p.getYRot(), 1); g.disableScissor(); g.fill(x - 2, y + k + 2, x + k + 2, y + k + 4, Stil.AKZENT);
+	}
+	static void punkt(GuiGraphics g, float x, float y, int farbe) { int a = Math.round(x), c = Math.round(y); g.fill(a - 3, c - 3, a + 3, c + 3, 0xFF101418); g.fill(a - 2, c - 2, a + 2, c + 2, farbe); }
+
+	private record Ziel(double x, double z, Component name, int farbe) { }
+	private static List<Ziel> ziele() {
+		List<Ziel> l = new ArrayList<>(); var t = Stadt.A.zentrale().mission(); Netz.Stand s = ClutchClient.stand;
+		if (s.phase() == 1) l.add(new Ziel(s.x() + 0.5, s.z() + 0.5, Stil.t("wagen"), Stil.GRUEN)); else l.add(new Ziel(t[0], t[2], Stil.t("zentrale"), Stil.AKZENT));
+		if (ClutchClient.wegpunkt != null) l.add(new Ziel(ClutchClient.wegpunkt[0], ClutchClient.wegpunkt[1], Stil.t("wegpunkt"), Stil.GELB)); return l;
+	}
+	private static void kompass(GuiGraphics g, Font f, LocalPlayer p, int b) {
+		int m = b / 2, w = Math.min(90, b / 5), y = 6; g.fill(m - w, y + 9, m + w, y + 10, 0x80FFFFFF); String[] r = { "S", "SW", "W", "NW", "N", "NO", "O", "SO" };
+		for (int i = 0; i < 24; i++) { float d = Mth.wrapDegrees(i * 15 - p.getYRot()); if (Math.abs(d) > 78) continue; int x = m + Math.round(d / 80 * w); if (i % 3 == 0) g.drawCenteredString(f, r[i / 3], x, y - 1, i % 6 == 0 ? Stil.TEXT : Stil.MATT); else g.fill(x, y + 6, x + 1, y + 9, 0x80FFFFFF); }
+		for (Ziel z : ziele()) {
+			double dx = z.x - p.getX(), dz = z.z - p.getZ(), weit = Math.hypot(dx, dz); if (weit < 6) continue; float d = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - p.getYRot()); int x = m + Math.round(Mth.clamp(d / 80, -1, 1) * w);
+			punkt(g, x, y + 10, z.farbe); if (Math.abs(d) < 14) g.drawCenteredString(f, Component.empty().append(z.name).append(" " + Math.round(weit) + " m"), m, y + 17 + (z.farbe == Stil.GELB ? 10 : 0), z.farbe);
+		}
+	}
+	private static void auftrag(GuiGraphics g, Font f, Netz.Stand s, int b, int h) {
+		var p = Stadt.A.missionen().get(s.mission()); boolean fertig = p.art().equals("beweise") && s.fertig() >= s.gesamt(); int hh = s.frist() >= 0 ? 74 : 62;
+		Component ziel = fertig ? Stil.t("ziel.zurueck") : Stil.t("ziel." + p.art(), s.fertig(), s.gesamt()); int br = Math.max(150, Math.max(f.width(ziel), f.width(Stil.t("m." + p.id()))) + 24);
+		Stil.kasten(g, 8, 8, br, hh, 0xA0101418); g.fill(8, 8, 10, 8 + hh, Stil.AKZENT); g.drawString(f, String.format("BODYCAM %02d:%02d", s.zeit() / 60, s.zeit() % 60), 16, 13, Stil.MATT); if (s.zeit() % 2 == 0) g.fill(br - 4, 14, br + 2, 20, 0xFFFF3030);
+		g.drawString(f, Stil.t("m." + p.id()), 16, 25, Stil.GELB); g.drawString(f, ziel, 16, 38, Stil.TEXT); Component u = Stil.t("anzeige.taeter", s.taeter()); if (s.folgen() > 0) u = Stil.t("ziel.folgen", s.folgen()); g.drawString(f, u, 16, 50, Stil.MATT);
+		if (s.frist() >= 0) g.drawString(f, Stil.t("anzeige.frist", s.frist()), 16, 63, s.frist() < 30 && s.zeit() % 2 == 0 ? 0xFFFFFFFF : 0xFFFF6040);
+		if (s.arbeit() > 0) { int x = b / 2 - 60, y = h / 2 + 24; g.drawCenteredString(f, Stil.t("entschaerfen"), b / 2, y, Stil.GELB); g.fill(x, y + 12, x + 120, y + 17, Stil.GRUND); g.fill(x + 1, y + 13, x + 1 + 118 * s.arbeit() / 100, y + 16, Stil.GELB); }
+	}
+	private static Component name(KeyMapping k) { return k == Minecraft.getInstance().options.keyAttack ? Stil.t("maus.links") : k == Minecraft.getInstance().options.keyUse ? Stil.t("maus.rechts") : k.getTranslatedKeyMessage(); }
+	/** Unten im Bild: was gerade mit welcher Taste geht. */
+	private static void tasten(GuiGraphics g, Font f, Minecraft mc, LocalPlayer p, int b, int h) {
+		Options o = mc.options;
+		if (ClutchClient.hinweis != null) { Component c = Stil.t(ClutchClient.hinweis); int l = f.width(c) + 26, x = b / 2 - l / 2, y = h - 62; Stil.kasten(g, x - 6, y - 4, l + 14, 21, 0xC0101418); g.fill(x - 6, y - 4, x - 4, y + 17, Stil.AKZENT); Stil.taste(g, f, name(o.keyInventory), c, x, y); }
+		if (!Einstellungen.hilfe) return;
+		List<Taste> l = new ArrayList<>(); boolean waffe = p.getMainHandItem().getItem() instanceof Waffe, einsatz = ClutchClient.stand.phase() == 1;
+		l.add(new Taste(Component.literal(taste(o.keyUp) + taste(o.keyLeft) + taste(o.keyDown) + taste(o.keyRight)), Stil.t("taste.laufen"))); l.add(new Taste(name(o.keySprint), Stil.t("taste.rennen")));
+		if (waffe) { l.add(new Taste(name(o.keyAttack), Stil.t("taste.schiessen"))); l.add(new Taste(name(o.keyUse), Stil.t("taste.zielen"))); l.add(new Taste(name(ClutchClient.laden), Stil.t("taste.laden"))); }
+		if (einsatz) { l.add(new Taste(name(ClutchClient.rufen), Stil.t("taste.rufen"))); l.add(new Taste(name(o.keyShift), Stil.t("taste.schleichen"))); }
+		l.add(new Taste(Component.literal("1-3"), Stil.t("taste.waffe"))); l.add(new Taste(name(ClutchClient.karte), Stil.t("taste.karte"))); if (!einsatz) l.add(new Taste(name(ClutchClient.menue), Stil.t("taste.missionen")));
+		int breit = -12; for (Taste t : l) breit += Math.max(13, f.width(t.k) + 6) + 4 + f.width(t.was) + 12;
+		float s = Math.min(1, (b - 12f) / breit); g.fill(0, h - 17, b, h, 0x90101418); g.pose().pushPose(); g.pose().translate((b - breit * s) / 2, h - 8.5f - 6.5f * s, 0); g.pose().scale(s, s, 1); int x = 0; for (Taste t : l) x += Stil.taste(g, f, t.k, t.was, x, 0) + 12; g.pose().popPose();
+	}
+	private static String taste(KeyMapping k) { return k.getTranslatedKeyMessage().getString(); }
+	private Anzeige() { }
+}

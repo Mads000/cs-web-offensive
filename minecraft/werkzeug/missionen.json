@@ -1,0 +1,364 @@
+{
+ "geisel": {
+  "n": [
+   "Geiselnahme",
+   "Hostage Rescue"
+  ],
+  "folge": [
+   "Folge 1",
+   "Episode 1"
+  ],
+  "ort": [
+   "Altstadt bei Nacht",
+   "Old Town at night"
+  ],
+  "lage": [
+   "Acht Täter halten in der Altstadt drei Geiseln fest. Niemand weiß, in welchen Häusern. Lösen sie Alarm aus, wird die Zeit knapp.",
+   "Eight suspects are holding three hostages in the old town. Nobody knows in which houses. Once they raise the alarm, time runs short."
+  ],
+  "e0": [
+   "Nordtor",
+   "North gate",
+   "Vom Einsatzwagen direkt ins Rathaus.",
+   "From the police van straight into the town hall."
+  ],
+  "e1": [
+   "Hinterhof",
+   "Backyard",
+   "Durch den Innenhof im Westen.",
+   "Through the courtyard in the west."
+  ],
+  "e2": [
+   "Dach",
+   "Roof",
+   "Vom Rathausdach über die Treppe nach unten.",
+   "From the town hall roof down the stairs."
+  ]
+ },
+ "labor": {
+  "n": [
+   "Drogenlabor",
+   "Drug Lab"
+  ],
+  "folge": [
+   "Folge 2",
+   "Episode 2"
+  ],
+  "ort": [
+   "Wäscherei bei Nacht",
+   "Laundry at night"
+  ],
+  "lage": [
+   "Hinter der Wäscherei betreibt eine Bande ein Labor. Sichere vier Beweise und bring sie zum Einsatzwagen. Nach einem Alarm verbrennen sie alles.",
+   "A gang runs a lab behind the laundry. Secure four pieces of evidence and take them to the van. After an alarm they burn everything."
+  ],
+  "e0": [
+   "Ladentür",
+   "Shop door",
+   "Durch die Wäscherei ins Labor.",
+   "Through the laundry into the lab."
+  ],
+  "e1": [
+   "Garage",
+   "Garage",
+   "Vom Hinterhof durch das Tor.",
+   "From the backyard through the gate."
+  ],
+  "e2": [
+   "Dach",
+   "Roof",
+   "Blick in die Laborhalle, dann über die Treppe ins Büro.",
+   "A view into the lab hall, then down the stairs to the office."
+  ]
+ },
+ "bombe": {
+  "n": [
+   "Bombe",
+   "Bomb"
+  ],
+  "folge": [
+   "Folge 3",
+   "Episode 3"
+  ],
+  "ort": [
+   "Hauptbahnhof",
+   "Central Station"
+  ],
+  "lage": [
+   "Vier verdächtige Koffer stehen im Bahnhof, in einem tickt eine Bombe. Du hast fünf Minuten, nach einem Alarm höchstens zwei. Wer festgenommen wird, verrät einen falschen Koffer.",
+   "Four suspicious cases stand in the station, one holds a ticking bomb. You have five minutes, two at most after an alarm. Anyone you arrest rules out a fake case."
+  ],
+  "e0": [
+   "Haupteingang",
+   "Main entrance",
+   "Vom Vorplatz direkt in die Empfangshalle.",
+   "From the forecourt straight into the main hall."
+  ],
+  "e1": [
+   "Gleis 2",
+   "Track 2",
+   "Hinter dem abgestellten Zug zu den Bahnsteigen.",
+   "Behind the parked train to the platforms."
+  ],
+  "e2": [
+   "Dach",
+   "Roof",
+   "Über die Treppe in die Direktion.",
+   "Down the stairs into the director's office."
+  ]
+ },
+ "bank": {
+  "n": [
+   "Banküberfall",
+   "Bank Robbery"
+  ],
+  "folge": [
+   "Folge 4",
+   "Episode 4"
+  ],
+  "ort": [
+   "Stadtbank",
+   "City bank"
+  ],
+  "lage": [
+   "Bankräuber sitzen in der Stadtbank fest und haben vier Geiseln genommen. Befreie sie und bring sie zum Einsatzwagen.",
+   "Robbers are trapped in the city bank with four hostages. Free them and bring them to the van."
+  ],
+  "e0": [
+   "Haupteingang",
+   "Main entrance",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e1": [
+   "Lieferanteneingang",
+   "Delivery entrance",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e2": [
+   "Dach",
+   "Roof",
+   "Vom Dach nach unten.",
+   "From the roof down."
+  ]
+ },
+ "bad": {
+  "n": [
+   "Hallenbad",
+   "Swimming Pool"
+  ],
+  "folge": [
+   "Folge 5",
+   "Episode 5"
+  ],
+  "ort": [
+   "Verlassenes Hallenbad",
+   "Abandoned swimming pool"
+  ],
+  "lage": [
+   "Im leeren Hallenbad trifft sich eine bewaffnete Bande: zehn Täter zwischen Becken, Umkleiden und Technikkeller. Nimm alle fest oder schalte sie aus.",
+   "An armed gang meets in the empty swimming pool: ten suspects between pool, changing rooms and boiler room. Arrest them all or take them out."
+  ],
+  "e0": [
+   "Haupteingang",
+   "Main entrance",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e1": [
+   "Technikkeller",
+   "Plant room",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e2": [
+   "Dach",
+   "Roof",
+   "Vom Dach nach unten.",
+   "From the roof down."
+  ]
+ },
+ "lager": {
+  "n": [
+   "Lagerhalle",
+   "Warehouse"
+  ],
+  "folge": [
+   "Folge 6",
+   "Episode 6"
+  ],
+  "ort": [
+   "Verlassene Lagerhalle",
+   "Abandoned warehouse"
+  ],
+  "lage": [
+   "Eine Bande hat sich in der verlassenen Lagerhalle verschanzt. Räum die Halle. Ganz hinten im Versand wartet ihr Boss.",
+   "A gang has dug in at the abandoned warehouse. Clear the hall. Their boss waits at the far end in shipping."
+  ],
+  "e0": [
+   "Ladehof",
+   "Loading yard",
+   "Vom Einsatzwagen an den Lastwagen vorbei zu Tor 1.",
+   "From the van past the trucks to gate 1."
+  ]
+ },
+ "klinik": {
+  "n": [
+   "Vermisst",
+   "Missing"
+  ],
+  "folge": [
+   "Folge 7",
+   "Episode 7"
+  ],
+  "ort": [
+   "Alte Klinik bei Nacht",
+   "Old clinic at night"
+  ],
+  "lage": [
+   "Von einem dreiköpfigen Kamerateam fehlt jede Spur. Sein letztes Signal kam aus der alten Klinik, wo elf Täter Wache halten. Bring alle drei heraus.",
+   "A three-person camera crew is missing. Its last signal came from the old clinic, where eleven suspects stand guard. Get all three out."
+  ],
+  "e0": [
+   "Haupteingang",
+   "Main entrance",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e1": [
+   "Klinikpark",
+   "Clinic grounds",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e2": [
+   "Dach",
+   "Roof",
+   "Vom Dach nach unten.",
+   "From the roof down."
+  ]
+ },
+ "villa": {
+  "n": [
+   "Der Boss",
+   "The Boss"
+  ],
+  "folge": [
+   "Folge 10",
+   "Episode 10"
+  ],
+  "ort": [
+   "Villa bei Nacht",
+   "Villa at night"
+  ],
+  "lage": [
+   "Der Boss der Bande feiert in seiner Villa, neun Leibwächter passen auf. Fass ihn lebend. Nach einem Alarm bleiben dir zwei Minuten, dann flieht er.",
+   "The gang boss is partying in his villa with nine bodyguards. Take him alive. After an alarm you have two minutes before he escapes."
+  ],
+  "e0": [
+   "Haustür",
+   "Front door",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e1": [
+   "Garagentor",
+   "Garage door",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e2": [
+   "Terrasse",
+   "Terrace",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ]
+ },
+ "wohn": {
+  "n": [
+   "Haus für Haus",
+   "House by house"
+  ],
+  "folge": [
+   "Zugabe 3",
+   "Encore 3"
+  ],
+  "ort": [
+   "Wohnviertel",
+   "Residential district"
+  ],
+  "lage": [
+   "Eine Bande druckt in einer ruhigen Wohnstraße Falschgeld. Vier Beweise sind auf sechs Häuser verteilt. Sichere sie und komm zum Einsatzwagen.",
+   "A gang prints fake money in a quiet residential street. Four pieces of evidence are spread over six houses. Secure them and return to the van."
+  ],
+  "e0": [
+   "Straße",
+   "Street",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e1": [
+   "Nordgarten",
+   "North garden",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ],
+  "e2": [
+   "Südgarten",
+   "South garden",
+   "Zu Fuß im Erdgeschoss.",
+   "On foot on the ground floor."
+  ]
+ },
+ "_orte": [
+  [
+   "Altstadt",
+   "Old Town"
+  ],
+  [
+   "Eulengrund",
+   "Eulengrund"
+  ],
+  [
+   "Alte Klinik",
+   "Old Clinic"
+  ],
+  [
+   "Hallenbad",
+   "Swimming Pool"
+  ],
+  [
+   "Villa",
+   "Villa"
+  ],
+  [
+   "Stadtpark",
+   "City park"
+  ],
+  [
+   "Lagerhalle",
+   "Warehouse"
+  ],
+  [
+   "Wäscherei",
+   "Laundry"
+  ],
+  [
+   "CLUTCH TV",
+   "CLUTCH TV"
+  ],
+  [
+   "Hauptbahnhof",
+   "Central Station"
+  ],
+  [
+   "Stadtbank",
+   "City bank"
+  ],
+  [
+   "Wohnviertel",
+   "Residential district"
+  ]
+ ]
+}
