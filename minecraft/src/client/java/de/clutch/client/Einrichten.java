@@ -48,14 +48,19 @@ final class Einrichten {
 				kasten(p, b, k, q, frei ? 0.3f : 1, frei ? 1 : 0.25f, 0.3f);
 			} }
 		}
+		int[] h = Stadt.A.station().kammer(); if (mc.player.distanceToSqr(h[0], h[1] + Stadt.Y0, h[2]) < 40 * 40) { java.util.List<int[]> l = new java.util.ArrayList<>(); for (int n = 0; n < 9; n++) l.add(new int[] { h[0] - 2 + n % 3 * 3, h[1] + 3 - n / 3, h[2] - 3, 0 }); waffen(mc, p, b, k, l); }
 		for (int i = 0; i < Stadt.A.wohnungen().size(); i++) {
 			var w = Stadt.A.wohnungen().get(i); if (!Wohnung.eigen(ClutchClient.profil.mehr(), i) || mc.player.distanceToSqr(w.tisch()[0], w.tisch()[1] + Stadt.Y0, w.tisch()[2]) > 40 * 40) continue;
-			for (int n = 0; n < w.wand().size() && n < Clutch.AUSWAHL.size() + Clutch.ZWEIT.size(); n++) {
-				int[] o = w.wand().get(n); int a = Clutch.AUSWAHL.size(); Waffe wa = n < a ? Clutch.AUSWAHL.get(n) : Clutch.ZWEIT.get(n - a); ItemStack s = new ItemStack(wa); s.set(Clutch.LACK, ClutchClient.profil.lack()[n]); s.set(Clutch.AUFSATZ, ClutchClient.profil.aufsatz()[n] & ~64);
-				p.pushPose(); p.translate(o[0] + 0.5 - k.x, o[1] + Stadt.Y0 + 0.5 - k.y, o[2] + 0.5 - k.z); p.mulPose(Axis.YP.rotationDegrees(-o[3])); p.translate(0, 0, -0.38); p.mulPose(Axis.YP.rotationDegrees(90)); float gr = n < a ? 0.68f : 0.8f; p.scale(gr, gr, gr); p.translate(-0.5, -0.5, -0.5); Hand.ganz(s, p, b, licht(mc, o)); p.popPose();
-			}
+			waffen(mc, p, b, k, w.wand());
 			int[] m = ClutchClient.profil.mehr(); boolean[] hat = { m[Netz.GEFASST] >= 10, java.util.Arrays.stream(ClutchClient.profil.best()).allMatch(x -> x > 0), Integer.bitCount(m[Netz.VIERTEL]) == Stadt.A.viertel().size() };
 			for (int n = 0; n < 3 && n < w.pokale().size(); n++) if (hat[n]) { int[] o = w.pokale().get(n); p.pushPose(); p.translate(o[0] - k.x, o[1] + Stadt.Y0 - k.y, o[2] - k.z); mc.getBlockRenderer().renderSingleBlock(Wohnung.zustand("pokal", Direction.SOUTH), p, b, licht(mc, o), OverlayTexture.NO_OVERLAY); p.popPose(); }
+		}
+	}
+	/** Eigene Waffen an einer Wand. */
+	private static void waffen(Minecraft mc, PoseStack p, net.minecraft.client.renderer.MultiBufferSource b, Vec3 k, java.util.List<int[]> wand) {
+		for (int n = 0; n < wand.size() && n < Clutch.AUSWAHL.size() + Clutch.ZWEIT.size(); n++) {
+			int[] o = wand.get(n); int a = Clutch.AUSWAHL.size(); Waffe wa = n < a ? Clutch.AUSWAHL.get(n) : Clutch.ZWEIT.get(n - a); ItemStack s = new ItemStack(wa); s.set(Clutch.LACK, ClutchClient.profil.lack()[n]); s.set(Clutch.AUFSATZ, ClutchClient.profil.aufsatz()[n] & ~64);
+			p.pushPose(); p.translate(o[0] + 0.5 - k.x, o[1] + Stadt.Y0 + 0.5 - k.y, o[2] + 0.5 - k.z); p.mulPose(Axis.YP.rotationDegrees(-o[3])); p.translate(0, 0, -0.38); p.mulPose(Axis.YP.rotationDegrees(90)); float gr = n < a ? 0.68f : 0.8f; p.scale(gr, gr, gr); p.translate(-0.5, -0.5, -0.5); Hand.ganz(s, p, b, licht(mc, o)); p.popPose();
 		}
 	}
 	private static int licht(Minecraft mc, int[] o) { return LevelRenderer.getLightColor(mc.level, new BlockPos(o[0], o[1] + Stadt.Y0, o[2])); }

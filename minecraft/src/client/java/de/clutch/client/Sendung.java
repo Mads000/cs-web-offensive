@@ -95,7 +95,7 @@ public final class Sendung {
 	static void schirme(WorldRenderContext c) {
 		Minecraft mc = Minecraft.getInstance(); if (live == null || mc.player == null || c.consumers() == null || !ClutchClient.stadt()) return; Vec3 k = c.camera().getPosition(); PoseStack p = c.matrixStack(); nahe = mc.screen instanceof Werbung;
 		for (Stadt.Schirm s : Stadt.A.schirme()) {
-			double x = s.x() - k.x, y = s.y() + Stadt.Y0 - k.y, z = s.z() - k.z; double weit = x * x + y * y + z * z; if (weit > 130 * 130) continue; float d = switch (s.f()) { case "south" -> 0; case "east" -> 90; case "north" -> 180; default -> 270; }; double nx = Math.sin(Math.toRadians(d)), nz = Math.cos(Math.toRadians(d)); if (-x * nx - z * nz < 0.05) continue;
+			double x = s.x() - k.x, y = s.y() + Stadt.Y0 - k.y, z = s.z() - k.z; double weit = x * x + y * y + z * z; if (weit > 130 * 130) continue; if (s.art() < KANAELE && weit < 50 * 50) nahe = true; float d = switch (s.f()) { case "south" -> 0; case "east" -> 90; case "north" -> 180; default -> 270; }; double nx = Math.sin(Math.toRadians(d)), nz = Math.cos(Math.toRadians(d)); if (-x * nx - z * nz < 0.05) continue;
 			if (!c.frustum().isVisible(new net.minecraft.world.phys.AABB(s.x() - s.b() / 2, s.y() + Stadt.Y0 - s.h() / 2, s.z() - s.b() / 2, s.x() + s.b() / 2, s.y() + Stadt.Y0 + s.h() / 2, s.z() + s.b() / 2))) continue;
 			ResourceLocation r; if (s.art() < KANAELE) { nahe = true; r = kanal[s.art()].id; } else if (s.art() >= 10 && s.art() < 10 + plakat.length) r = plakat[s.art() - 10].id; else r = Stil.missionsbild(Stadt.A.missionen().get((s.art() - 40) % Stadt.A.missionen().size()).id()); boolean echt = s.art() >= 40;
 			p.pushPose(); p.translate(x, y, z); p.mulPose(Axis.YP.rotationDegrees(d)); float b = s.b() / 2, h = s.h() / 2; int l = s.art() < KANAELE || mc.level.getSkyDarken() > 3 ? 0xF000F0 : net.minecraft.client.renderer.LightTexture.pack(8, 15); VertexConsumer v = c.consumers().getBuffer(RenderType.text(r)); var q = p.last(); float o = echt ? 0 : 1, u = 1 - o, a0 = 0, a1 = 1; if (echt) { float vh = s.b() / s.h() / (16f / 9); a0 = 0.5f - vh / 2; a1 = 0.5f + vh / 2; }
@@ -107,15 +107,15 @@ public final class Sendung {
 	private static void text(PoseStack p, WorldRenderContext c, Font f, Component t, float x, float y, float z, float g, int farbe, int grund) { p.pushPose(); p.translate(x, y, z); p.scale(g, -g, g); f.drawInBatch(t, -f.width(t) / 2f, -4, farbe, false, p.last().pose(), c.consumers(), Font.DisplayMode.POLYGON_OFFSET, grund, 0xF000F0); p.popPose(); }
 
 	// ── Ablauf einer Folge ──
-	static int zuschauer, spitze, praemie; private static int gezeigt, plus, plusZeit, fahrt, dauer, nummer, folgeZeit; private static boolean laeuft, schnitt; static String folge; private static String ziel; private static final java.util.Map<String, Integer> TAKE = new java.util.HashMap<>(); private static CameraType vorher = CameraType.FIRST_PERSON;
+	static int zuschauer, spitze, praemie; private static int gezeigt, plus, plusZeit, fahrt, dauer, nummer; private static boolean laeuft, schnitt, geschafft; static String folge; private static String ziel; private static final java.util.Map<String, Integer> TAKE = new java.util.HashMap<>(); private static CameraType vorher = CameraType.FIRST_PERSON;
 	private record Zeile(String wer, Component was, long ab, int farbe) { }
 	private static final Deque<Zeile> chat = new ArrayDeque<>(); private static final Random Z = new Random(); private static final int[] FARBEN = { 0xFF7FD6FF, 0xFFFF9A7A, 0xFF9AE88A, 0xFFFFD45A, 0xFFE8A0FF, 0xFFA0B8FF };
 
 	static void empfangen(Netz.Film n) {
 		Minecraft mc = Minecraft.getInstance(); int alt = zuschauer; zuschauer = n.zuschauer(); spitze = Math.max(spitze, zuschauer);
 		switch (n.art()) {
-			case Regie.START, Regie.NEBENBEI -> { folge = n.a(); ziel = n.b(); laeuft = true; spitze = gezeigt = zuschauer; praemie = 0; szenen = 0; chat.clear(); nummer = TAKE.merge(folge, 1, Integer::sum); folgeZeit = 0; schreiben(Regie.START); if (n.art() == Regie.START) fahren(FAHRT, false); }
-			case Regie.SCHNITT, Regie.NEBENBEI + 1 -> { praemie = Integer.parseInt(n.b()); laeuft = false; if (n.art() == Regie.SCHNITT) { fahren(SCHNITT, true); mc.player.playSound(Clutch.TON_KLAPPE, 0.8f, 0.9f); } }
+			case Regie.START, Regie.NEBENBEI -> { folge = n.a(); ziel = n.b(); laeuft = true; spitze = gezeigt = zuschauer; praemie = 0; szenen = 0; chat.clear(); nummer = TAKE.merge(folge, 1, Integer::sum); schreiben(Regie.START); if (n.art() == Regie.START) fahren(FAHRT, false); }
+			case Regie.SCHNITT, Regie.NEBENBEI + 1 -> { praemie = Integer.parseInt(n.b()); geschafft = n.a().equals("1"); laeuft = false; if (n.art() == Regie.SCHNITT) { fahren(SCHNITT, true); mc.player.playSound(Clutch.TON_KLAPPE, 0.8f, 0.9f); } }
 			case Regie.STAND -> { if (Z.nextInt(3) == 0) schreiben(0); }
 			default -> { plus = zuschauer - alt; plusZeit = 50; schreiben(n.art()); if (Z.nextBoolean()) schreiben(n.art()); if (n.art() != Regie.GETROFFEN && n.art() != Regie.LANGWEILIG && n.art() != Regie.SCHRITT) festhalten(n.art()); }
 		}
@@ -126,8 +126,8 @@ public final class Sendung {
 	private static void schreiben(int art) { if (!Einstellungen.sendung) return; String t = "clutch.chat." + art + "." + Z.nextInt(art == 0 ? 14 : 5); chat.addLast(new Zeile(Stil.t("chat.name." + Z.nextInt(24)).getString(), Component.translatable(t), Util.getMillis() + Z.nextInt(900), FARBEN[Z.nextInt(FARBEN.length)])); while (chat.size() > 5) chat.removeFirst(); }
 
 	// ── Kamerafahrt ──
-	private static double weit; private static float winkel;
-	private static void fahren(int takte, boolean ende) { Minecraft mc = Minecraft.getInstance(); if (mc.player == null) return; if (mc.screen != null) mc.setScreen(null); fahrt = dauer = takte; schnitt = ende; weit = 6; winkel = mc.player.getYRot(); vorher = mc.player.isPassenger() ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
+	private static double weit; private static int laden; private static float winkel;
+	private static void fahren(int takte, boolean ende) { Minecraft mc = Minecraft.getInstance(); if (mc.player == null) return; if (mc.screen != null) mc.setScreen(null); fahrt = dauer = takte; schnitt = ende; weit = 6; laden = 0; winkel = mc.player.getYRot(); vorher = mc.player.isPassenger() ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
 	private static void ende() { if (fahrt == 0) return; fahrt = 0; Minecraft.getInstance().options.setCameraType(vorher); if (schnitt) chat.clear(); }
 	public static boolean faehrt() { return fahrt > 0; }
 	/** Kamera der Regie: Ort und Blick {x, y, z, Drehung, Neigung}. */
@@ -136,9 +136,9 @@ public final class Sendung {
 		return new double[] { k.x, k.y, k.z, Math.toDegrees(Math.atan2(-b.x, b.z)), -Math.toDegrees(Math.atan2(b.y, b.horizontalDistance())) };
 	}
 	static void takt(Minecraft mc) {
-		gezeigt += Math.round((zuschauer - gezeigt) * 0.12f); if (plusZeit > 0) plusZeit--; if (laeuft) folgeZeit++; LocalPlayer p = mc.player;
+		gezeigt += Math.round((zuschauer - gezeigt) * 0.12f); if (plusZeit > 0) plusZeit--; LocalPlayer p = mc.player;
 		if (fahrt > 0) {
-			var o = mc.options; int n = dauer - fahrt; if (!schnitt && n == 22) p.playSound(Clutch.TON_KLAPPE, 1, 1); if (n == (schnitt ? 30 : 58)) { szenen = schnitt ? szenen : 0; festhalten(schnitt ? Regie.SCHNITT : Regie.START); }
+			var o = mc.options; int n = dauer - fahrt; if (!schnitt && n == 10 && laden++ < 50 && (mc.levelRenderer.countRenderedSections() == 0 || !mc.levelRenderer.hasRenderedAllSections())) return; if (!schnitt && n == 22) p.playSound(Clutch.TON_KLAPPE, 1, 1); if (n == (schnitt ? 30 : 58)) { szenen = schnitt ? szenen : 0; festhalten(schnitt ? Regie.SCHNITT : Regie.START); }
 			if (--fahrt == 0) { fahrt = 1; ende(); } else if (n > 14 && mc.screen == null && (o.keyAttack.isDown() || o.keyJump.isDown() || o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown()) && !schnitt) ende();
 		}
 		if (anruf != null) { if (--anrufZeit <= 0) anruf = null; else if (anrufZeit % 50 == 0) p.playSound(Clutch.TON_ANRUF, 0.7f, 1); }
@@ -162,7 +162,6 @@ public final class Sendung {
 		if (anruf != null && fahrt == 0) anruf(g, f, b); if (fahrt > 0) { kino(g, f, b, h, t); return true; } if (!laeuft || ClutchClient.stand.phase() != 1) return false;
 		int m = 0xB0FFFFFF; for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) { int x = i == 0 ? 3 : b - 4, y = j == 0 ? 3 : h - 21; g.fill(i == 0 ? x : x - 12, y, i == 0 ? x + 13 : x + 1, y + 1, m); g.fill(x, j == 0 ? y : y - 9, x + 1, j == 0 ? y + 10 : y + 1, m); }     // Sucher der Bodycam
 		int br = 34 + f.width(zahl(gezeigt)) + 18, x = b - 90 - br; marke(g, f, x, 8, gezeigt, true); if (plusZeit > 0 && plus != 0) { String s = (plus > 0 ? "+" : "") + zahl(plus); g.drawString(f, s, x + br - f.width(s) - 2, 26 - (50 - plusZeit) / 10, plus > 0 ? Stil.GRUEN : 0xFFFF6040); }
-		if (folgeZeit < 110 && folge != null) unten(g, f, b, h, Math.min(1, Math.min(folgeZeit / 8f, (110 - folgeZeit) / 12f)));
 		if (Einstellungen.sendung) { long jetzt = Util.getMillis(); int y = h - 84; for (var i = chat.descendingIterator(); i.hasNext(); ) { Zeile z = i.next(); long alt = jetzt - z.ab; if (alt < 0 || alt > 9000) continue; int a = (int) (255 * Mth.clamp((9000 - alt) / 1500f, 0.02f, 1)); Component c = Component.literal(z.wer + ": ").withColor(z.farbe & 0xFFFFFF).append(z.was.copy().withColor(0xF1F3F5)); var l = f.split(c, 150); y -= l.size() * 10 + 2; if (y < 130) break; int w = 0; for (var q : l) w = Math.max(w, f.width(q)); g.fill(b - 14 - w, y - 1, b - 8, y + l.size() * 10 - 1, a / 2 << 24 | 0x101418); for (int k = 0; k < l.size(); k++) g.drawString(f, l.get(k), b - 11 - w, y + 1 + k * 10, a << 24 | 0xFFFFFF, false); } }
 		return false;
 	}
@@ -172,7 +171,7 @@ public final class Sendung {
 	}
 	private static void kino(GuiGraphics g, Font f, int b, int h, float t) {
 		float n = dauer - fahrt + t; int bl = Math.round(h * 0.11f * Mth.clamp(Math.min(n / 6, (fahrt - t) / 6), 0, 1)); g.fill(0, 0, b, bl, 0xFF000000); g.fill(0, h - bl, b, h, 0xFF000000); marke(g, f, b - 100, bl + 8, zuschauer, true); g.drawString(f, "CLUTCH TV", 12, bl + 12, 0xE0FFFFFF);
-		if (schnitt) { float a = Mth.clamp(n / 5, 0, 1), s = 5 - 2 * a; Component c = Stil.t("tv.schnitt"); Stil.gross(g, f, c, b / 2f - f.width(c) * s / 2, h * 0.36f - s * 4, s, (int) (a * 255) << 24 | 0xF1F3F5); if (n > 14) { Component z = Stil.t("tv.spitze", zahl(spitze)); g.drawCenteredString(f, z, b / 2, Math.round(h * 0.36f) + 22, Stil.GELB); } return; }
+		if (schnitt) { float a = Mth.clamp(n / 5, 0, 1), s = 5 - 2 * a; Component c = Stil.t("tv.schnitt"); Stil.gross(g, f, c, b / 2f - f.width(c) * s / 2, h * 0.36f - s * 4, s, (int) (a * 255) << 24 | 0xF1F3F5); if (n > 14) { Component e = Stil.t(geschafft ? "gewonnen" : "verloren"); Stil.gross(g, f, e, b / 2f - f.width(e), h * 0.36f + 20, 2, geschafft ? Stil.GRUEN : 0xFFFF6040); g.drawCenteredString(f, Stil.t("tv.spitze", zahl(spitze)), b / 2, Math.round(h * 0.36f) + 44, Stil.GELB); } return; }
 		float raus = Mth.clamp((n - 36) / 10, 0, 1); if (raus < 1) klappe(g, f, b / 2f, h * 0.5f + raus * raus * h, n); else unten(g, f, b, h + 40, Mth.clamp((n - 46) / 6, 0, 1));
 	}
 	/** Filmklappe: Der obere Balken fällt bei Takt 22 zu. */

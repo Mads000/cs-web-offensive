@@ -25,8 +25,8 @@ def station(stra):
     q(x0 + 1, B0, z0 + 1, w - 1, B0, z1 - 1, mix('light_gray_concrete', 'smooth_stone', 'light_gray_concrete')); q(w + 1, B0, z0 + 1, x1 - 1, B0, zq - 1, mix('gray_concrete', 'gray_concrete', 'polished_deepslate')); q(w + 1, B0, zq + 1, x1 - 1, B0, z1 - 1, lambda: 'polished_diorite'); q(x0 + 1, B0, 656, w - 1, B0, zq - 1, 'gray_wool')
     q(w, EG, z0 + 1, w, EG + H, z1 - 1, 'white_concrete'); q(x0 + 1, EG, zq, x1 - 1, EG + H, zq, 'white_concrete'); q(x0 + 1, EG, 655, w - 1, EG + H, 655, 'white_concrete'); q(699, EG, z0 + 1, 699, EG + H, 654, 'white_concrete')
     for a_ in ((w, EG, z0 + 1, w, EG, z1 - 1), (x0 + 1, EG, zq, x1 - 1, EG, zq), (x0 + 1, EG, 655, w - 1, EG, 655)): q(*a_, 'blue_concrete')
-    for x in range(x0 + 3, x1 - 1, 5):
-        for z in range(z0 + 3, z1 - 1, 5): V[EG + H + 1, z, x] and s(x, EG + H + 1, z, 'sea_lantern')
+    for x in range(x0 + 1, x1):
+        for z in range(z0 + 1, z1): V[EG + H, z, x] or s(x, EG + H, z, 'sea_lantern' if x % 4 == 0 and z % 4 < 2 else 'smooth_quartz' if x > w and z > zq else 'light_gray_concrete')
     q(w, EG, 679, w, EG + 2, 682, None); q(707, EG, zq, 708, EG + 2, zq, None); q(w, EG, 660, w, EG + 2, 662, None); q(w, EG, 646, w, EG + 2, 648, None); q(699, EG, 647, 699, EG + 2, 649, None); q(703, EG, 655, 704, EG + 2, 655, None); q(716, EG, zq, 717, EG + 2, zq, None)
     # Fahrzeughalle: drei Tore nach Osten, Stellplätze, Werkbank
     for z in (643, 652, 661):

@@ -39,10 +39,11 @@ public class Kollege extends Figur {
 			return;
 		}
 		if (tickCount % 3 == 0) zielt = 0; if (lage() == HAELT) return;
-		if (p.getVehicle() instanceof Fahrzeug f) { if (!isPassenger() && distanceToSqr(p) < 30 * 30 && f.getPassengers().size() < f.typ().sitze()) startRiding(f); return; } if (isPassenger()) { stopRiding(); teleportTo(p.getX(), p.getY(), p.getZ()); return; }
-		double d = distanceToSqr(p); if (d > 30 * 30 && p.onGround()) { teleportTo(p.getX(), p.getY(), p.getZ()); return; }
+		if (p.getVehicle() instanceof Fahrzeug f) { if (!isPassenger() && distanceToSqr(p) < 30 * 30 && f.getPassengers().size() < f.typ().sitze()) startRiding(f); return; } if (isPassenger()) { stopRiding(); nachkommen(p); return; }
+		double d = distanceToSqr(p); if (d > 30 * 30 && p.onGround()) { nachkommen(p); return; }
 		if (tickCount % 10 == 0) { if (d > 14 + getId() % 3 * 8) getNavigation().moveTo(p, d > 81 ? 1.25 : 1); else getNavigation().stop(); }
 	}
+	private void nachkommen(ServerPlayer p) { Vec3 o = Regie.hinten(p, nr % 2 == 0 ? 1.1 : -1.1); teleportTo(o.x, o.y, o.z); }
 	@Override public boolean hurt(DamageSource q, float m) { return false; }
 	@Override public boolean isPushable() { return true; }
 }

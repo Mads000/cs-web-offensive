@@ -119,7 +119,7 @@ final class Anzeige {
 	/** Nebenauftrag oder eigene Mission: Titel und der nächste Schritt. */
 	private static void werk(GuiGraphics g, Font f, Netz.Stand s, int b, int h) {
 		var l = ClutchClient.lage; if (l == null) return; Component titel = Stil.roh(l.titel()), ziel = Stil.roh(l.ziel()); var z = f.split(ziel, 170); int br = 190, hh = 34 + z.size() * 10 + (s.gesamt() > 1 ? 11 : 0) + (s.frist() >= 0 ? 12 : 0), y = 38;
-		Stil.kasten(g, 8, 8, br, hh, 0xA0101418); g.fill(8, 8, 10, 8 + hh, l.neben() ? Stil.GELB : Stil.AKZENT); g.drawString(f, l.neben() ? Stil.t("werk.neben") : Component.literal(String.format("BODYCAM %02d:%02d", s.zeit() / 60, s.zeit() % 60)), 16, 13, Stil.MATT); g.drawString(f, titel, 16, 25, Stil.GELB);
+		Stil.kasten(g, 8, 8, br, hh, 0xA0101418); g.fill(8, 8, 10, 8 + hh, l.neben() ? Stil.GELB : Stil.AKZENT); g.drawString(f, l.neben() ? Stil.t(l.ziel().startsWith("clutch.leit") || l.ziel().startsWith("clutch.streife") ? "leit.name" : "werk.neben") : Component.literal(String.format("BODYCAM %02d:%02d", s.zeit() / 60, s.zeit() % 60)), 16, 13, Stil.MATT); g.drawString(f, titel, 16, 25, Stil.GELB);
 		for (var q : z) { g.drawString(f, q, 16, y, Stil.TEXT); y += 10; } if (s.gesamt() > 1) { g.drawString(f, s.fertig() + " / " + s.gesamt(), 16, y + 1, Stil.MATT); y += 11; }
 		if (s.frist() >= 0) g.drawString(f, Stil.t("anzeige.frist", s.frist()), 16, y + 1, s.frist() < 15 && s.zeit() % 2 == 0 ? 0xFFFFFFFF : 0xFFFF6040); arbeit(g, f, s, b, h);
 	}

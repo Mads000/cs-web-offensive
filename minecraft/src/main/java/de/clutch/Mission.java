@@ -54,7 +54,9 @@ public class Mission {
 		ServerPlayer p = wer;
 		for (int i = 0; i < n; i++) {
 			Kollege k = Clutch.KOLLEGE.create(welt); k.haut(bande ? i : 4 + i % 3); k.nr = i; k.setCustomName(Component.translatable("clutch.team." + (bande ? "b" : "s") + i % 4)); k.setCustomNameVisible(true); k.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(bande ? Clutch.REAPER : i == 0 ? Clutch.RAPTOR : i == 1 ? Clutch.PHANTOM : Clutch.BREACHER));
-			double r = Math.toRadians(p.getYRot()), s = i % 2 == 0 ? 1.1 : -1.1, h = 1.8 + i / 2 * 1.2; Vec3 o = p.position().add(Math.sin(r) * h + Math.cos(r) * s, 0, -Math.cos(r) * h + Math.sin(r) * s); k.moveTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0); if (welt.noCollision(k, k.getBoundingBox().move(o.subtract(p.position())))) k.setPos(o); team.add(k); welt.addFreshEntity(k);
+			k.moveTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0); double h = Math.toRadians(p.getYRot()) - Math.PI / 2;                                  // hinten links, hinten rechts, sonst wo Platz ist
+			for (int v = 0; v < 24; v++) { double r = h + (i % 2 == 0 ? 1 : -1) * (0.5 + v % 12 * 0.45), l = 2 + i / 2 * 1.2 + v / 12 * 0.8; Vec3 o = new Vec3(Math.cos(r) * l, 0, Math.sin(r) * l); if (!welt.noCollision(k, k.getBoundingBox().move(o)) || welt.clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(), p.getEyePosition().add(o), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() != net.minecraft.world.phys.HitResult.Type.MISS) continue; k.setPos(p.position().add(o)); break; }
+			team.add(k); welt.addFreshEntity(k);
 		}
 	}
 	/** Mara und Falko reden bei den Folgen der Geschichte mit; im Finale begrüßt dich Falko selbst. */
@@ -191,7 +193,7 @@ public class Mission {
 	}
 	void verloren(String grund) { if (ende < 0) fertig(false, grund, "-", false); }
 	private void fertig(boolean ja, String grund, String note, boolean rekord) {
-		titel(Component.translatable(ja ? "clutch.gewonnen" : "clutch.verloren"), Component.translatable(grund), ja ? ChatFormatting.GREEN : ChatFormatting.RED); stand(2); ende = 70; Regie.schluss(ja);
+		if (nebenbei()) titel(Component.translatable(ja ? "clutch.gewonnen" : "clutch.verloren"), Component.translatable(grund), ja ? ChatFormatting.GREEN : ChatFormatting.RED); stand(2); ende = 70; Regie.schluss(ja);
 		letztes = new Netz.Ende(nr, "", ja, grund, Math.max(0, punkte), note, fest, aus, zeit / 20, alarm < 0, rekord);
 	}
 	Netz.Ende letztes;

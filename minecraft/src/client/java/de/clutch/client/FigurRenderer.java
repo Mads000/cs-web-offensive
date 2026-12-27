@@ -19,8 +19,9 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 	private final ResourceLocation[] haeute = new ResourceLocation[33];
 
 	FigurRenderer(EntityRendererProvider.Context k, String art) { super(k, new Koerper<>(k), 0.5f); for (int i = 0; i < 33; i++) haeute[i] = Clutch.id("textures/entity/" + art + "/" + i + ".png"); }
-	@Override public ResourceLocation getTextureLocation(T e) { return e instanceof Puppe && e.haut() == 0 ? ClutchClient.haut(0, Minecraft.getInstance().player) : haeute[e.haut() & 31]; }
+	@Override public ResourceLocation getTextureLocation(T e) { return e instanceof Puppe && e.haut() == 0 ? ClutchClient.haut(0, Minecraft.getInstance().player) : haeute[Math.floorMod(e.haut(), haeute.length)]; }
 	@Override public void render(T e, float yaw, float t, PoseStack p, MultiBufferSource b, int licht) {
+		if ((e instanceof de.clutch.Filmteam || e instanceof de.clutch.Kollege) && Sendung.faehrt() && entityRenderDispatcher.distanceToSqr(e) < 5) return;         // steht der Regie im Bild
 		model.crouching = e.ergeben() || e.gefesselt() && e.lage() != de.clutch.Taeter.KOMMT_MIT; int hh = e.haltung(); if (hh == Figur.SITZT || hh == Figur.TIPPT) p.translate(0, -0.55, 0); else if (hh == Figur.SCHWIMMT) p.translate(0, net.minecraft.util.Mth.sin((e.tickCount + t) * 0.09f + e.getId()) * 0.06, 0); else if (hh == Figur.SHOW) { float s = schlag(e, t); int f = (int) (s / 16) % 4; p.translate(0, f == 3 ? Math.abs(net.minecraft.util.Mth.sin(s * (float) Math.PI)) * 0.35 : Math.abs(net.minecraft.util.Mth.sin(s * (float) Math.PI)) * 0.07, (f == 0 || f == 2 ? net.minecraft.util.Mth.sin(s * (float) Math.PI / 4) * 0.5 : 0)); } else if (hh == Figur.TANZT) p.translate(0, Math.abs(net.minecraft.util.Mth.sin((e.tickCount + t) * 0.32f)) * 0.12, 0); model.rightArmPose = e.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.CROSSBOW_HOLD;
 		super.render(e, yaw, t, p, b, licht);
 		if (hh == Figur.MUSIK) gitarre(e, t, p, b, licht); if (hh == Figur.KAMERA || hh == Figur.TON || hh == Figur.REGIE) technik(e, t, p, b, licht, hh);

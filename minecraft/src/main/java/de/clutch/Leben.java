@@ -85,7 +85,7 @@ final class Leben {
 	/** In die Eingangshalle der Zentrale, geheilt und mit der gewählten Ausrüstung. */
 	static void heim(ServerPlayer p) {
 		boolean swat = Modi.seite(p) == 0; Vec3 o = Stadt.punkt(swat ? Stadt.A.station().start() : Stadt.A.zentrale().start()); if (p.isPassenger()) p.stopRiding();
-		p.teleportTo(p.server.overworld(), o.x, o.y, o.z, swat ? 270 : 180, 4); p.resetFallDistance(); p.clearFire(); p.setHealth(p.getMaxHealth()); p.getFoodData().setFoodLevel(20);
+		p.teleportTo(p.server.overworld(), o.x, o.y, o.z, swat ? 90 : 180, 4); p.resetFallDistance(); p.clearFire(); p.setHealth(p.getMaxHealth()); p.getFoodData().setFoodLevel(20);
 		if (!p.isCreative()) p.setGameMode(GameType.ADVENTURE); ausruesten(p, 2);
 	}
 	static void uhr(ServerLevel w, int nr) { w.setDayTime(UHR[Math.clamp(nr, 0, 2)]); }
