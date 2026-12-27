@@ -16,7 +16,7 @@ import java.util.Random;
 
 /** Spielarten neben den Missionen: Fahndung, Überfall und Gebiete. Jede baut einen frischen Auftrag aus denselben Bausteinen wie eigene Missionen. */
 public final class Modi {
-	public static final int FAHNDUNG = 0, UEBERFALL = 1, GEBIET = 2, BAU = 3, VERTEIDIGEN = 4, FOLGE = 5, STREIFE = 6, STREIFEN = 4;
+	public static final int FAHNDUNG = 0, UEBERFALL = 1, GEBIET = 2, BAU = 3, VERTEIDIGEN = 4, FOLGE = 5, STREIFE = 6, STREIFEN = 7;
 	/** Gesuchte Personen: Gefahr 1 bis 5 und Belohnung; Namen und Taten stehen in den Texten. */
 	public static final int[][] GESUCHTE = { { 1, 180 }, { 1, 220 }, { 2, 300 }, { 2, 340 }, { 3, 450 }, { 3, 520 }, { 4, 700 }, { 5, 1000 } };
 	/** Belohnung oder Beute je Überfall: Bank, Juwelier, Villa. */
@@ -80,16 +80,23 @@ public final class Modi {
 	// ── Streife ──
 	/** Kleine Einsätze, zu denen die Leitstelle ruft: Einbruch, Geiselnahme im Haus, verdächtige Koffer, Raser. */
 	static void streife(ServerPlayer p, int nr, double x, double y) {
-		Random z = new Random(); Werk w = neu("streife." + nr, p); w.seite = 0; w.team = 3; w.lohn = new int[] { 160, 240, 200, 180 }[nr]; Stadt.Versteck v = Stadt.A.verstecke().stream().min(Comparator.comparingDouble(h -> Math.hypot((h.kasten()[0] + h.kasten()[2]) / 2.0 - x, (h.kasten()[1] + h.kasten()[3]) / 2.0 - y))).get(); double cx = (v.kasten()[0] + v.kasten()[2]) / 2.0, cz = (v.kasten()[1] + v.kasten()[3]) / 2.0;
+		Random z = new Random(); Werk w = neu("streife." + nr, p); w.seite = 0; w.team = 3; w.lohn = new int[] { 160, 240, 200, 180, 320, 300, 280 }[nr]; Stadt.Versteck v = Stadt.A.verstecke().stream().min(Comparator.comparingDouble(h -> Math.hypot((h.kasten()[0] + h.kasten()[2]) / 2.0 - x, (h.kasten()[1] + h.kasten()[3]) / 2.0 - y))).get(); double cx = (v.kasten()[0] + v.kasten()[2]) / 2.0, cz = (v.kasten()[1] + v.kasten()[3]) / 2.0;
 		w.schritte.add("clutch.streife." + nr + ".ziel"); teil(w, 1, Werk.FUNK, new int[] { (int) x, EG, (int) y }).sagt("clutch.funk.zentrale", "clutch.streife." + nr + ".funk"); List<int[]> l = verteilt(v.plaetze(), z, 7);
 		switch (nr) {
 			case 0 -> { tueren(w, 1, v); for (int i = 0; i < Math.min(5, l.size()); i++) gegner(w, 1, l.get(i), z, i > 1); if (l.size() > 5) teil(w, 1, Werk.BEWEIS, l.get(5)); }
 			case 1 -> { int[] g = gehweg(z, cx, cz, 14, 60); w.wagen = new double[] { g[0] + 0.5, g[1] + Stadt.Y0, g[2] + 0.5 }; tueren(w, 1, v); for (int i = 0; i < Math.min(2, l.size()); i++) teil(w, 1, Werk.GEISEL, l.get(i)).haut = 4 + z.nextInt(12); for (int i = 2; i < l.size(); i++) gegner(w, 1, l.get(i), z, true); }
 			case 2 -> { w.frist = 210; for (int i = 0; i < 4; i++) { int[] o = gehweg(z, x, y, 4 + i * 5, 34); if (o != null) teil(w, 1, i == 0 ? Werk.KOFFER : Werk.ATTRAPPE, o); } for (int i = 0; i < 4; i++) { int[] o = draussen(z, x, y, 10, 32); if (o != null) gegner(w, 1, o, z, true); } }
-			default -> { int[] s = strasse(p.getX(), p.getZ(), 40); Werk.Teil f = teil(w, 1, Werk.FLUCHT, s[0], BODEN, s[1]); f.waffe = 3; f.haut = 1 + z.nextInt(5); if (!p.isPassenger()) { int[] a = strasse(p.getX(), p.getZ(), 0); Werk.Teil e = teil(w, 1, Werk.FAHRZEUG, a[0], BODEN, a[1]); e.yaw = a[2]; e.waffe = Fahrzeug.POLIZEI; e.haut = 2; } }
+			case 4 -> { teil(w, 1, Werk.HELI, new int[] { (int) x, EG, (int) y }); for (int i = 0; i < 5; i++) { int[] o = draussen(z, x, y, 6, 34); if (o != null) { gegner(w, 1, o, z, i < 3); faesser(w, 1, o, z); } } }
+			case 5 -> { for (int i = 0; i < 3; i++) { int[] s = strasse(p.getX(), p.getZ(), 34 + i * 16); Werk.Teil f = teil(w, 1, Werk.FLUCHT, s[0], BODEN, s[1]); f.waffe = new int[] { 6, 3, 1 }[i]; f.haut = 1 + z.nextInt(5); } wagen(w, p, Fahrzeug.EINSATZ); }
+			case 6 -> { w.schritte.add("clutch.streife.6.ziel2"); w.schritte.add("clutch.streife.6.ziel3"); Werk.Teil h = teil(w, 1, Werk.HALTEN, gehweg(z, x, y, 0, 40)); h.zeit = 20; h.sagt("clutch.funk.zentrale", "clutch.streife.6.funk2"); for (int i = 0; i < 6; i++) { int[] o = draussen(z, x, y, 8, 30); if (o != null) { gegner(w, 1, o, z, i < 4); faesser(w, 1, o, z); } } teil(w, 2, Werk.VERSTAERKUNG, h.x, h.y, h.z); teil(w, 2, Werk.VERSTAERKUNG, h.x + 60, h.y, h.z + 30); teil(w, 2, Werk.HALTEN, h.x, h.y, h.z).zeit = 25; teil(w, 3, Werk.HELI, h.x, h.y, h.z); }
+			default -> { int[] s = strasse(p.getX(), p.getZ(), 40); Werk.Teil f = teil(w, 1, Werk.FLUCHT, s[0], BODEN, s[1]); f.waffe = 3; f.haut = 1 + z.nextInt(5); wagen(w, p, Fahrzeug.POLIZEI); }
 		}
 		Auftrag a = Auftrag.starten(p, w); if (a != null) a.danach = q -> ruf(p, 6);
 	}
+
+	private static void wagen(Werk w, ServerPlayer p, int art) { if (p.isPassenger()) return; int[] a = strasse(p.getX(), p.getZ(), 0); Werk.Teil e = teil(w, 1, Werk.FAHRZEUG, a[0], BODEN, a[1]); e.yaw = a[2]; e.waffe = art; e.haut = 2; }
+	/** Ein bis drei rote Fässer neben einem Gegner. */
+	private static void faesser(Werk w, int ab, int[] o, Random z) { int n = z.nextInt(4); for (int i = 0; i < n; i++) teil(w, ab, Werk.FASS, new int[] { o[0] + 1 + i % 2, o[1], o[2] + 1 + i / 2 }); }
 
 	// ── Überfall ──
 	private static void ueberfall(ServerPlayer p, int nr) {

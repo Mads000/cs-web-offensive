@@ -53,7 +53,7 @@ final class Leitstelle {
 		if (w < 24 && !bande) {                                                   // die nächste Folge der Geschichte
 			List<Stadt.Plan> l = Stadt.A.missionen(); for (int i = 0; i < l.size(); i++) if (f.best[i] == 0 && !l.get(i).id().equals("villa") && !l.get(i).id().equals("wohn")) { Stadt.Plan k = l.get(i); return new Ruf(MISSION, i, "clutch.m." + k.id(), "clutch.leit.folge", k.sammeln()[0], k.sammeln()[2]); }
 		}
-		if (w < 62 && !bande) { int nr = z.nextInt(Modi.STREIFEN); int[] o = nr == 3 ? Modi.gehweg(z, p.getX(), p.getZ(), 90, 240) : ort(z, p); if (o == null) return null; return new Ruf(Modi.STREIFE, nr, "clutch.streife." + nr, "clutch.streife." + nr + ".ruf", o[0], o[2]); }
+		if (w < 62 && !bande) { int nr = z.nextInt(Modi.STREIFEN); int[] o = nr == 3 || nr == 5 ? Modi.gehweg(z, p.getX(), p.getZ(), 90, 240) : ort(z, p); if (o == null) return null; return new Ruf(Modi.STREIFE, nr, "clutch.streife." + nr, "clutch.streife." + nr + ".ruf", o[0], o[2]); }
 		if (w < 82) { int nr = z.nextInt(Modi.LOHN.length); int[] o; if (nr == 1) { int[] v = Stadt.A.juwelier().vor(); o = v; } else o = Stadt.A.missionen().stream().filter(m -> m.id().equals(nr == 0 ? "bank" : "villa")).findFirst().get().sammeln(); return new Ruf(Modi.UEBERFALL, nr, (bande ? "clutch.coup." : "clutch.ueberfall.") + nr, bande ? "clutch.leit.coup" : "clutch.leit.raub", o[0], o[2]); }
 		int nr = z.nextInt(Modi.GESUCHTE.length); int[] o = ort(z, p); return o == null ? null : new Ruf(Modi.FAHNDUNG, nr, (bande ? "clutch.befreiung." : "clutch.fahndung.") + nr, bande ? "clutch.leit.befreiung" : "clutch.leit.fahndung", o[0], o[2]);
 	}

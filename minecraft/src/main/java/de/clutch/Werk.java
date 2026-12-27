@@ -18,9 +18,9 @@ import java.util.stream.Stream;
 
 /** Bauplan eines Auftrags: eigene Missionen (je eine Datei in clutch/missionen) und die Nebenaufträge der Stadt haben denselben Aufbau. */
 public final class Werk {
-	public static final String TAETER = "taeter", BOSS = "boss", GEISEL = "geisel", PERSON = "person", BEWEIS = "beweis", KOFFER = "koffer", ATTRAPPE = "attrappe", ZIEL = "ziel", SCHEIBE = "scheibe", FUNK = "funk", FAHRZEUG = "fahrzeug", FLUCHT = "flucht", TUER = "tuer", HALTEN = "halten", BEUTE = "beute", GESUCHTER = "gesuchter";
+	public static final String TAETER = "taeter", BOSS = "boss", GEISEL = "geisel", PERSON = "person", BEWEIS = "beweis", KOFFER = "koffer", ATTRAPPE = "attrappe", ZIEL = "ziel", SCHEIBE = "scheibe", FUNK = "funk", FAHRZEUG = "fahrzeug", FLUCHT = "flucht", TUER = "tuer", HALTEN = "halten", BEUTE = "beute", GESUCHTER = "gesuchter", HELI = "heli", VERSTAERKUNG = "verstaerkung", FASS = "fass";
 	/** Alles, was man im Editor setzen kann, in der Reihenfolge der Auswahl. */
-	public static final List<String> ARTEN = List.of(TAETER, BOSS, GEISEL, PERSON, BEWEIS, KOFFER, ATTRAPPE, ZIEL, SCHEIBE, FUNK, FAHRZEUG, FLUCHT, TUER, HALTEN, BEUTE, GESUCHTER);
+	public static final List<String> ARTEN = List.of(TAETER, BOSS, GEISEL, PERSON, BEWEIS, KOFFER, ATTRAPPE, ZIEL, SCHEIBE, FUNK, FAHRZEUG, FLUCHT, TUER, HALTEN, BEUTE, GESUCHTER, HELI, VERSTAERKUNG, FASS);
 	public static final int HOECHSTENS = 200, STEINE = 40000, SCHRITTE = 9;
 
 	/** Ein Stück des Auftrags. ab = Schritt, in dem es erscheint; bei Personen ist text das, was sie sagen. */

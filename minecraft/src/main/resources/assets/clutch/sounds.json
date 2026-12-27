@@ -160,5 +160,17 @@
   "sounds": [
    "clutch:schnitt"
   ]
+ },
+ "rotor": {
+  "subtitle": "subtitles.clutch.rotor",
+  "sounds": [
+   "clutch:rotor"
+  ]
+ },
+ "knall": {
+  "subtitle": "subtitles.clutch.knall",
+  "sounds": [
+   "clutch:knall"
+  ]
  }
 }

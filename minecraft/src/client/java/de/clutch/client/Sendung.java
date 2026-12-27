@@ -122,6 +122,7 @@ public final class Sendung {
 	}
 	/** Endet ein Einsatz ohne Schnitt, ist auch die Sendung vorbei. */
 	static void vorbei() { laeuft = false; fahrt = Math.min(fahrt, schnitt ? fahrt : 0); }
+	public static float beben() { return ClutchClient.beben; }
 	static void leeren() { laeuft = false; szenen = 0; folge = null; chat.clear(); ende(); }
 	private static void schreiben(int art) { if (!Einstellungen.sendung) return; String t = "clutch.chat." + art + "." + Z.nextInt(art == 0 ? 14 : 5); chat.addLast(new Zeile(Stil.t("chat.name." + Z.nextInt(24)).getString(), Component.translatable(t), Util.getMillis() + Z.nextInt(900), FARBEN[Z.nextInt(FARBEN.length)])); while (chat.size() > 5) chat.removeFirst(); }
 

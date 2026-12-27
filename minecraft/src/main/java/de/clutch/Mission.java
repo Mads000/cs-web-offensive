@@ -49,11 +49,38 @@ public class Mission {
 		m.besetzen(o);
 		m.stand(1); m.funk("funk"); m.team(2, Modi.seite(p) == 1); Regie.start(m, "clutch.m." + m.k.id(), "clutch.auftrag." + m.k.art());
 	}
+	private Kollege kollege(int i, boolean bande) {
+		Kollege k = Clutch.KOLLEGE.create(welt); k.haut(bande ? i % 3 : 4 + i % 3); k.nr = i; k.setCustomName(Component.translatable("clutch.team." + (bande ? "b" : "s") + i % 4)); k.setCustomNameVisible(true); k.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(bande ? Clutch.REAPER : i == 0 ? Clutch.RAPTOR : i == 1 ? Clutch.PHANTOM : Clutch.BREACHER)); return k;
+	}
+
+	// ── Aus der Luft und auf Rädern ──
+	private boolean luft; private int nachschub = -1; private final List<Fahrzeug> bringer = new ArrayList<>();
+	/** Einmal je Einsatz: Ein Hubschrauber setzt zwei Leute am Seil ab und gibt danach eine gute Minute Feuerschutz. */
+	static void luft(ServerPlayer p) {
+		if (!im(p) || an.ende >= 0 || Bahn.unten(p)) return; if (an.luft) { sagen(p, "clutch.luft.weg", ChatFormatting.GRAY); return; }
+		int[] o = Modi.draussen(new Random(), p.getX(), p.getZ(), 0, 12); if (o == null) o = Modi.draussen(new Random(), p.getX(), p.getZ(), 6, 45); if (o == null) { sagen(p, "clutch.luft.platz", ChatFormatting.RED); return; } an.luft = true; Mission m = an; boolean bande = Modi.seite(p) == 1; List<Kollege> l = new ArrayList<>(); for (int i = 0; i < 2; i++) l.add(m.kollege(m.team.size() + i, bande)); m.team.addAll(l);
+		Hubschrauber.bringen(m, bande ? Hubschrauber.BANDE : Hubschrauber.SWAT, Vec3.atBottomCenterOf(Stadt.platz(o)), l, 20 * 75, () -> m.jeder(q -> Auftrag.funk(q, "clutch.funk.pilot", "clutch.luft.da"))); m.jeder(q -> Auftrag.funk(q, "clutch.funk.pilot", "clutch.luft.kommt"));
+	}
+	/** Ein Transporter rast heran und lädt Gegner aus. */
+	void verstaerken(Vec3 zu, int n) {
+		Fahrzeug[] f = new Fahrzeug[1]; f[0] = Verkehr.bringen(welt, zu, () -> { Random z = new Random(); for (int i = 0; i < n && an == this && ende < 0; i++) {
+			Taeter t = Clutch.TAETER.create(welt); t.haut((Modi.seite(wer) == 1 ? 4 : 0) + z.nextInt(3)); t.bewaffnen(W[1 + z.nextInt(3)]); float y = f[0].getYRot() * net.minecraft.util.Mth.DEG_TO_RAD; double s = i % 2 == 0 ? 2 : -2, v = -1 + i; t.moveTo(f[0].getX() + Math.cos(y) * s - Math.sin(y) * v, f[0].getY(), f[0].getZ() + Math.sin(y) * s + Math.cos(y) * v, f[0].getYRot(), 0); if (!welt.noCollision(t)) t.setPos(f[0].position().add(0, 0.1, 0));
+			taeter.add(t); if (nr >= 0 && k.art().equals("razzia")) gesamt++; welt.addFreshEntity(t); t.alarm(nah(t) == null ? wer.position() : nah(t).position()); } welt.playSound(null, f[0].blockPosition(), Clutch.TON_BLECH, SoundSource.HOSTILE, 2, 1.1f); });
+		bringer.add(f[0]); jeder(p -> Auftrag.funk(p, "clutch.funk.zentrale", "clutch.verstaerkung." + p.getRandom().nextInt(2)));
+	}
+	/** Ein Hubschrauber der Gegner greift ein. */
+	Hubschrauber luftangriff() { jeder(p -> Auftrag.funk(p, "clutch.funk.zentrale", "clutch.luft.feind")); return Hubschrauber.angreifen(this); }
+	/** In den Folgen legt der Gegner nach dem Alarm nach: erst ein Wagen, in den großen auch ein Hubschrauber. */
+	private void nachlegen() {
+		if (alarm < 0 || nr < 2 || k.id().equals("wohn") || nachschub == 2) return; if (nachschub < 0) nachschub = 0;
+		if (nachschub == 0 && zeit > alarm + 20 * 14) { nachschub = 1; verstaerken(new Vec3(k.sammeln()[0], Stadt.Y0 + 5, k.sammeln()[2]), 3); }
+		else if (nachschub == 1 && zeit > alarm + 20 * 40) { nachschub = 2; if (List.of("lager", "villa", "bank").contains(k.id())) luftangriff(); }
+	}
 	/** Kollegen stellen sich hinter den Anführer. */
 	void team(int n, boolean bande) {
 		ServerPlayer p = wer;
 		for (int i = 0; i < n; i++) {
-			Kollege k = Clutch.KOLLEGE.create(welt); k.haut(bande ? i : 4 + i % 3); k.nr = i; k.setCustomName(Component.translatable("clutch.team." + (bande ? "b" : "s") + i % 4)); k.setCustomNameVisible(true); k.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(bande ? Clutch.REAPER : i == 0 ? Clutch.RAPTOR : i == 1 ? Clutch.PHANTOM : Clutch.BREACHER));
+			Kollege k = kollege(i, bande);
 			k.moveTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0); double h = Math.toRadians(p.getYRot()) - Math.PI / 2;                                  // hinten links, hinten rechts, sonst wo Platz ist
 			for (int v = 0; v < 24; v++) { double r = h + (i % 2 == 0 ? 1 : -1) * (0.5 + v % 12 * 0.45), l = 2 + i / 2 * 1.2 + v / 12 * 0.8; Vec3 o = new Vec3(Math.cos(r) * l, 0, Math.sin(r) * l); if (!welt.noCollision(k, k.getBoundingBox().move(o)) || welt.clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(), p.getEyePosition().add(o), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() != net.minecraft.world.phys.HitResult.Type.MISS) continue; k.setPos(p.position().add(o)); break; }
 			team.add(k); welt.addFreshEntity(k);
@@ -153,7 +180,7 @@ public class Mission {
 		boolean durch = switch (k.art()) {
 			case "geiseln" -> sicher >= gesamt; case "razzia" -> uebrig() == 0; case "beweise" -> frei >= gesamt && truppe.stream().anyMatch(p -> p.position().distanceToSqr(wagen()) < 64); default -> sicher >= 1;
 		};
-		if (durch) { gewonnen(); return; }
+		if (durch) { gewonnen(); return; } nachlegen();
 		if (zeit % 5 == 0) stand(1);
 	}
 	/** Testmodus: das nächste Ziel gilt als erledigt. */
@@ -198,7 +225,7 @@ public class Mission {
 	}
 	Netz.Ende letztes;
 	void schliessen(boolean heim) {
-		Regie.leeren(); team.forEach(Entity::discard); taeter.forEach(Entity::discard); geiseln.forEach(Entity::discard); dinge.forEach(Entity::discard); halten(false); an = null; Leben.uhr(welt, Sicherung.von(welt.getServer()).uhr);
+		Regie.leeren(); bringer.forEach(Verkehr::weg); team.forEach(Entity::discard); taeter.forEach(Entity::discard); geiseln.forEach(Entity::discard); dinge.forEach(Entity::discard); halten(false); an = null; Leben.uhr(welt, Sicherung.von(welt.getServer()).uhr);
 		zuletzt(heim);
 	}
 	void zuletzt(boolean heim) {

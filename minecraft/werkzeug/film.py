@@ -60,18 +60,17 @@ def station(stra):
     [s(693, EG, z, F('bank_holz', 'east')) for z in range(645, 652)]; [s(x, EG, 654, F('kleiderstange', 'north')) for x in range(690, 698)]
     for x in range(701, 710): s(x, EG, z0 + 1, 'polished_blackstone'); [s(x, EG + j, z0 + 1, 'stripped_dark_oak_wood') for j in (1, 2, 3)]; s(x, EG + 4, z0 + 1, 'sea_lantern' if x % 3 == 0 else 'polished_blackstone')
     kammer = [[x, EG + 2, z0 + 2] for x in range(701, 710)]; q(703, EG, 647, 706, EG, 648, F('tisch_holz', 'south')); s(703, EG + 1, 647, F('kiste_metall', 'south')); s(705, EG + 1, 648, F('papiere', 'south')); s(706, EG + 1, 647, F('tischlampe', 'south')); [s(x, EG, 654, F('regal_lager', 'north')) for x in (706, 707, 708, 709)]; [s(710, EG, z, F('werkbank', 'west')) for z in (650, 651, 652)]
-    # Dach: Hubschrauberplatz mit Hubschrauber, Antennen
+    # Dach: Hubschrauberplatz, Antennen
     y = EG + H + 1; cx, cz = 723, 656
     for x in range(cx - 9, cx + 10):
         for z in range(cz - 9, cz + 10):
             r = math.hypot(x - cx, z - cz)
             if r < 9.6: s(x, y, z, 'white_concrete' if 8 < r else 'white_concrete' if abs(x - cx) in (3, 4) and abs(z - cz) < 5 or abs(z - cz) < 1 and abs(x - cx) < 4 else 'gray_concrete')
-    y += 1; K = 'blue_concrete'; q(cx - 1, y + 1, cz - 3, cx + 1, y + 3, cz + 3, K); q(cx - 1, y + 2, cz + 3, cx + 1, y + 3, cz + 4, 'light_blue_stained_glass'); s(cx, y + 1, cz + 4, K); [q(cx + i, y + 2, cz - 1, cx + i, y + 2, cz + 1, 'light_blue_stained_glass') for i in (-1, 1)]; q(cx, y + 2, cz - 9, cx, y + 2, cz - 4, K); q(cx, y + 3, cz - 9, cx, y + 4, cz - 9, 'white_concrete'); s(cx + 1, y + 4, cz - 9, 'iron_bars'); s(cx, y + 4, cz, 'polished_blackstone')
-    for i in range(1, 8): [s(cx + a_ * i, y + 5, cz + b_ * i, 'smooth_stone_slab[type=bottom]') for a_, b_ in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-    s(cx, y + 5, cz, 'polished_blackstone'); [q(cx + i, y, cz - 2, cx + i, y, cz + 3, 'polished_blackstone_slab[type=bottom]') for i in (-2, 2)]; antenne(x0 + 6, y, z1 - 6, 12); klimageraet(x0 + 12, y, z1 - 9); klimageraet(x0 + 6, y, z0 + 5)
+    y += 1; [s(731, yy, 642, 'ladder[facing=south]') for yy in range(EG, y)]; q(731, EG, 643, 731, EG + 2, 643, 'air')      # Leiter aufs Dach, der Hubschrauber selbst fliegt
+    antenne(x0 + 6, y, z1 - 6, 12); klimageraet(x0 + 12, y, z1 - 9); klimageraet(x0 + 6, y, z0 + 5)
     S = Seite('east', x0, z0, x1, z1); schriftzug(S, 681.5 - z0, EG + H + 3, 'SWAT', 'pearlescent_froglight', 'blue_concrete', d=-1); leute += [[731.5, EG, 678.5, 270, 5], [731.5, EG, 685.5, 270, 5], [717.5, EG, 681.5, 270, 0], [716, EG, 650.5, 300, 4], [717.4, EG, 651.6, 130, 4], [704.5, EG, 645.5, 0, 0], [695.5, EG, 648.5, 90, 4]]
     for z in (640, 672, 693): laterne(x1 + 5, z, 1, 0) if not stra[z, x1 + 5] else None
-    return dict(start=[708.5, EG, 664.5], tisch=[706, EG, 660], kammer=[704, EG, 646], spinde=[692, EG, 648], wagen=[[723, 646.5, 270], [723, 655, 270], [723, 664, 270]], leute=leute, tuer=[x1 + 3, EG, 681])
+    return dict(start=[708.5, EG, 664.5], tisch=[706, EG, 660], kammer=[704, EG, 646], spinde=[692, EG, 648], wagen=[[723, 646.5, 270], [723, 655, 270], [723, 664, 270]], leute=leute, tuer=[x1 + 3, EG, 681], landeplatz=[723.5, EG + H + 2, 656.5, 90])
 
 # ── Haltestellen der Hochbahn ──
 def hochbahn(P, stra, halte):

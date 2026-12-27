@@ -75,8 +75,9 @@ public final class Schuetze {
 		DamageSource quelle = welt.damageSources().source(Clutch.SCHUSS, p); int zeichen = 0;
 		for (int i = 0; i < w.kugeln(); i++) {
 			Treffer t = strahl(welt, p, von, streuen(blick, streu, z), e -> e != p && e != p.getVehicle());
-			Fahrzeug auto = Fahrzeug.getroffen(welt, p, von, t.ort); if (auto != null) { spur(welt, von.add(blick.scale(1.2)).add(0, -0.15, 0), t.ort, new Treffer(t.ort, null, null)); auto.hurt(quelle, w.schaden()); welt.playSound(null, auto.blockPosition(), Clutch.TON_AUFPRALL, SoundSource.PLAYERS, 0.8f, 1.2f); if (auto.flucht) zeichen = Math.max(zeichen, Netz.TREFFER); continue; }
+			Fahrzeug auto = Fahrzeug.getroffen(welt, p, von, t.ort); if (auto != null) { spur(welt, von.add(blick.scale(1.2)).add(0, -0.15, 0), t.ort, new Treffer(t.ort, null, null)); auto.hurt(quelle, w.schaden()); welt.playSound(null, auto.blockPosition(), Clutch.TON_AUFPRALL, SoundSource.PLAYERS, 0.8f, 1.2f); if (auto.flucht || auto instanceof Hubschrauber h && h.feind) zeichen = Math.max(zeichen, Netz.TREFFER); continue; }
 			spur(welt, von.add(blick.scale(1.2)).add(0, -0.15, 0), t.ort, t);
+			if (t.block != null) Knall.getroffen(welt, t.block.getBlockPos(), p);
 			if (t.wer == null) continue;
 			boolean kopf = t.ort.y > t.wer.getEyeY() - 0.22 && t.wer.getBbHeight() > 1;
 			if (t.wer.hurt(quelle, w.schaden() * (Waffe.gedaempft(st) ? 0.92f : 1) * (kopf ? 2.2f : 1) * (Testmodus.an(Testmodus.STARK) ? 50 : 1))) zeichen = !t.wer.isAlive() ? Netz.AUS : Math.max(zeichen, kopf ? Netz.KOPF : Netz.TREFFER); if (kopf && !t.wer.isAlive() && t.wer instanceof Taeter) Regie.ereignis(Regie.KOPF);

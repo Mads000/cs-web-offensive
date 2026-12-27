@@ -25,7 +25,7 @@ import java.util.zip.Inflater;
 /** Die fertige Stadt: Blöcke je Chunk und alle Plätze, erzeugt von werkzeug/welt.py. */
 public final class Stadt {
 	/** Erhöhen, wenn sich die Stadt ändert: dann wird die gespeicherte Welt beim Start neu aufgebaut. */
-	public static final int FASSUNG = 6;
+	public static final int FASSUNG = 7;
 
 	public record Eingang(String name, String info, int[] ort, float yaw) { }
 	public record Plan(String id, String art, boolean nacht, List<Eingang> eingaenge, int[] sammeln, List<String> raeume, List<String> ruhig, int taeter, int geduld, int sollzeit, Map<String, List<int[]>> plaetze, int[] mitte) { }
@@ -52,7 +52,7 @@ public final class Stadt {
 	public record Steig(String name, double s, double x, double z) { }
 	public record Hochstrecke(double y, List<double[]> p, List<Steig> halte) { }
 	/** SWAT-Station: Ankunft, Lagetisch, Waffenkammer, Spinde, Fahrzeuge (x, z, Blickrichtung) und Leute (x, y, z, Blickrichtung, Art). */
-	public record Station(double[] start, int[] tisch, int[] kammer, int[] spinde, List<double[]> wagen, List<double[]> leute, int[] tuer) { }
+	public record Station(double[] start, int[] tisch, int[] kammer, int[] spinde, List<double[]> wagen, List<double[]> leute, int[] tuer, double[] landeplatz) { }
 	/** Bildschirm oder Plakat von CLUTCH TV: Mitte, Seite, Breite, Höhe und Programm. */
 	public record Schirm(double x, double y, double z, String f, float b, float h, int art) { }
 	/** Drehort in der Stadt mit seinen Leuten (x, y, z, Blickrichtung, Art) und Fans vor dem Sender. */

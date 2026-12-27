@@ -101,6 +101,9 @@ public final class Licht {
 			var s = e.getMainHandItem(); if (n == 4 || !(s.getItem() instanceof de.clutch.Waffe) || !de.clutch.Waffe.lampe(s)) continue; boolean selbst = e == ich && Minecraft.getInstance().options.getCameraType().isFirstPerson();
 			Vec3 r = e.getViewVector(t), o = e.getEyePosition(t).add(selbst ? new Vec3(0, -0.12, 0) : r.scale(0.9).add(0, -0.3, 0)).subtract(c); GL20.glUniform3f(ort("lampe[" + n + "]"), (float) o.x, (float) o.y, (float) o.z); GL20.glUniform3f(ort("strahlt[" + n + "]"), (float) r.x, (float) r.y, (float) r.z); n++;
 		}
+		for (var h : k.world().getEntitiesOfClass(de.clutch.Hubschrauber.class, ich.getBoundingBox().inflate(110), de.clutch.Hubschrauber::leuchtet)) {
+			if (n == 4) break; Vec3 o = h.getPosition(t).add(0, 0.3, 0), r = h.lichtAlt.lerp(h.licht, t).subtract(o).normalize(); o = o.subtract(c); GL20.glUniform3f(ort("lampe[" + n + "]"), (float) o.x, (float) o.y, (float) o.z); GL20.glUniform3f(ort("strahlt[" + n + "]"), (float) r.x, (float) r.y, (float) r.z); n++;
+		}
 		GL20.glUniform1i(ort("lampen"), n);
 	}
 	/** Nach der Hand: Leuchten und Farbstimmung über das ganze Bild. */

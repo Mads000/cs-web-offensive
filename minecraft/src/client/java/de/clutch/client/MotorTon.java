@@ -25,6 +25,13 @@ class MotorTon extends AbstractTickableSoundInstance {
 		@Override public boolean canStartSilent() { return true; }
 		@Override public void tick() { Minecraft mc = Minecraft.getInstance(); double d = mc.player == null || !ClutchClient.stadt() ? 99 : weit(mc); if (d > 60) { an = null; stop(); return; } volume = Mth.lerp(0.1f, volume, (float) Math.max(0.01, 0.55 * Math.pow(1 - d / 60, 1.6))); }
 	}
+	/** Rotor: weit zu hören, im Stand leise auslaufend. */
+	private static class Rotor extends AbstractTickableSoundInstance {
+		private final de.clutch.Hubschrauber h;
+		Rotor(de.clutch.Hubschrauber h) { super(Clutch.TON_ROTOR, SoundSource.PLAYERS, SoundInstance.createUnseededRandom()); this.h = h; looping = true; delay = 0; volume = 0.01f; attenuation = Attenuation.NONE; x = h.getX(); y = h.getY(); z = h.getZ(); relative = false; }
+		@Override public boolean canStartSilent() { return true; }
+		@Override public void tick() { Minecraft mc = Minecraft.getInstance(); if (h.isRemoved() || h.drehzahl < 0.03f || mc.player == null) { h.ton = false; stop(); return; } x = h.getX(); y = h.getY(); z = h.getZ(); double d = Math.sqrt(h.distanceToSqr(mc.player)); volume = (float) (h.drehzahl * 0.6 * Math.pow(Math.max(0, 1 - d / 130), 1.7)) + 0.001f; pitch = 0.45f + h.drehzahl * 0.5f + Math.abs(h.tempo) * 0.1f; }
+	}
 	/** Startet für jedes besetzte Fahrzeug in der Nähe den Ton. */
-	static void takt(Minecraft mc) { if (Club.an == null && Club.weit(mc) < 55) mc.getSoundManager().play(Club.an = new Club()); if (mc.player.tickCount % 10 == 0) for (Fahrzeug f : mc.level.getEntitiesOfClass(Fahrzeug.class, mc.player.getBoundingBox().inflate(28), f -> !f.ton && !f.getPassengers().isEmpty())) { f.ton = true; mc.getSoundManager().play(new MotorTon(f)); } }
+	static void takt(Minecraft mc) { if (Club.an == null && Club.weit(mc) < 55) mc.getSoundManager().play(Club.an = new Club()); if (mc.player.tickCount % 10 == 0) for (Fahrzeug f : mc.level.getEntitiesOfClass(Fahrzeug.class, mc.player.getBoundingBox().inflate(28), f -> !f.ton && !(f instanceof de.clutch.Hubschrauber) && !f.getPassengers().isEmpty())) { f.ton = true; mc.getSoundManager().play(new MotorTon(f)); } if (mc.player.tickCount % 10 == 0) for (de.clutch.Hubschrauber h : mc.level.getEntitiesOfClass(de.clutch.Hubschrauber.class, mc.player.getBoundingBox().inflate(130), h -> !h.ton && h.drehzahl > 0.05f)) { h.ton = true; mc.getSoundManager().play(new Rotor(h)); } }
 }

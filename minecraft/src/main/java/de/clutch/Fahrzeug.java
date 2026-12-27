@@ -28,18 +28,20 @@ import java.util.Optional;
 public class Fahrzeug extends Entity {
 	/** spitze in Blöcken je Takt, preis in Euro (0 = von Anfang an da, -1 = nicht zu kaufen). */
 	public record Typ(String name, float spitze, float zug, float wende, int sitze, int preis) { }
-	public static final int JEEP = 0, LIMO = 1, MOTORRAD = 2, SPORT = 3, TAXI = 4, POLIZEI = 5, TRANSPORTER = 6, EINSATZ = 7;
-	public static final List<Typ> TYPEN = List.of(new Typ("jeep", 0.95f, 0.03f, 4.4f, 4, 0), new Typ("limo", 1.05f, 0.03f, 4.2f, 4, 300), new Typ("motorrad", 1.25f, 0.045f, 5.4f, 2, 150), new Typ("sport", 1.5f, 0.05f, 4.8f, 2, 900), new Typ("taxi", 0.95f, 0.028f, 4.2f, 4, 200), new Typ("polizei", 1.2f, 0.04f, 4.6f, 4, 600), new Typ("transporter", 0.8f, 0.022f, 3.8f, 2, 120), new Typ("einsatz", 1.05f, 0.03f, 3.9f, 6, 1400));
+	public static final int JEEP = 0, LIMO = 1, MOTORRAD = 2, SPORT = 3, TAXI = 4, POLIZEI = 5, TRANSPORTER = 6, EINSATZ = 7, HELI = 8;
+	public static final List<Typ> TYPEN = List.of(new Typ("jeep", 0.95f, 0.03f, 4.4f, 4, 0), new Typ("limo", 1.05f, 0.03f, 4.2f, 4, 300), new Typ("motorrad", 1.25f, 0.045f, 5.4f, 2, 150), new Typ("sport", 1.5f, 0.05f, 4.8f, 2, 900), new Typ("taxi", 0.95f, 0.028f, 4.2f, 4, 200), new Typ("polizei", 1.2f, 0.04f, 4.6f, 4, 600), new Typ("transporter", 0.8f, 0.022f, 3.8f, 2, 120), new Typ("einsatz", 1.05f, 0.03f, 3.9f, 6, 1400), new Typ("heli", 1.5f, 0.035f, 3.6f, 6, 2500));
 	/** Farbtöne der Karosserie. */
 	public static final int[] FARBEN = { 0xD9623A, 0x2C3440, 0xE8E8E4, 0xA62C2C, 0x2F6FA8, 0x3F7D4E, 0xE0B030, 0x8A8F96, 0x6A3F8F, 0x1FA39A };
 	private static final EntityDataAccessor<Integer> ART = SynchedEntityData.defineId(Fahrzeug.class, EntityDataSerializers.INT), FARBE = SynchedEntityData.defineId(Fahrzeug.class, EntityDataSerializers.INT), LEBEN = SynchedEntityData.defineId(Fahrzeug.class, EntityDataSerializers.INT);
 	/** Leertaste des Spielers, vom Client gesetzt. */
 	public static boolean handbremse;
-	private float mitdrehen; public float tempo, lenkung, rad, radAlt, neigung; public boolean ton;
-	private int lerpSchritte, stoss, stockt; private double lx, ly, lz; private float lyaw;
+	float mitdrehen; public float tempo, lenkung, rad, radAlt, neigung; public boolean ton;
+	int lerpSchritte; private int stoss, stockt; private double lx, ly, lz; private float lyaw;
 	/** Strecke eines Fahrers aus der Stadt. */
-	Verkehr.Fahrt fahrt; int parkplatz = -1; ServerPlayer besitzer; boolean flucht;
+	Verkehr.Fahrt fahrt; int parkplatz = -1; ServerPlayer besitzer; boolean flucht; int brennt; ServerPlayer zuender;
 
+	/** Neues Fahrzeug dieser Art; Hubschrauber sind eine eigene Klasse. */
+	public static Fahrzeug neu(Level w, int art, int farbe) { return (art == HELI ? new Hubschrauber(Clutch.HUBSCHRAUBER, w) : new Fahrzeug(Clutch.FAHRZEUG, w)).machen(art, farbe); }
 	public Fahrzeug(EntityType<? extends Fahrzeug> t, Level w) { super(t, w); blocksBuilding = true; }
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(ART, JEEP); b.define(FARBE, 0); b.define(LEBEN, 100); }
 	public int art() { return entityData.get(ART); }
@@ -90,10 +92,11 @@ public class Fahrzeug extends Entity {
 		else rollen();
 		double dx = getX() - xo, dz = getZ() - zo; float w = getYRot() * Mth.DEG_TO_RAD; double vor = -Mth.sin(w) * dx + Mth.cos(w) * dz; if (level().isClientSide) { rad += (float) vor / 0.38f; if (!isControlledByLocalInstance()) { tempo = Mth.lerp(0.4f, tempo, (float) vor); lenkung = Mth.lerp(0.3f, lenkung, Mth.clamp(Mth.wrapDegrees(yRotO - getYRot()) / -4, -1, 1)); } }
 		else anfahren(Math.sqrt(dx * dx + dz * dz));
+		if (brennt > 0 && !level().isClientSide) { ((ServerLevel) level()).sendParticles(ParticleTypes.FLAME, getX(), getY() + 1, getZ(), 8, 0.7, 0.3, 0.7, 0.02); if (--brennt == 0) { ejectPassengers(); Verkehr.genommen(this); discard(); Knall.zuenden((ServerLevel) level(), position().add(0, 0.8, 0), zuender, 1.2f); return; } }
 		neigung = Mth.lerp(0.2f, neigung, lenkung * Math.min(1, Math.abs(tempo) * 1.4f));
 		if (!level().isClientSide && leben() <= 35 && tickCount % 4 == 0) ((ServerLevel) level()).sendParticles(ParticleTypes.LARGE_SMOKE, getX() - Mth.sin(w) * 1.6, getY() + 1.1, getZ() + Mth.cos(w) * 1.6, 2, 0.2, 0.1, 0.2, 0.01);
 	}
-	private void gleiten() { if (lerpSchritte > 0) { lerpPositionAndRotationStep(lerpSchritte, lx, ly, lz, lyaw, 0); lerpSchritte--; } }
+	void gleiten() { if (lerpSchritte > 0) { lerpPositionAndRotationStep(lerpSchritte, lx, ly, lz, lyaw, 0); lerpSchritte--; } }
 	@Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int s) { lx = x; ly = y; lz = z; lyaw = yaw; lerpSchritte = 4; }
 	private void rollen() { Vec3 v = getDeltaMovement(); tempo *= 0.9f; setDeltaMovement(v.x * 0.86, onGround() ? 0 : v.y - 0.06, v.z * 0.86); if (getDeltaMovement().lengthSqr() > 1e-5 || !onGround()) move(MoverType.SELF, getDeltaMovement().add(0, -0.02, 0)); }
 
@@ -120,11 +123,11 @@ public class Fahrzeug extends Entity {
 			else if (e instanceof Fahrzeug f && stoss == 0) { stoss = 12; f.stoss = 12; level().playSound(null, f.blockPosition(), Clutch.TON_BLECH, SoundSource.PLAYERS, (float) Math.min(1.2, v), 0.9f + random.nextFloat() * 0.2f); if (f.flucht && getControllingPassenger() instanceof ServerPlayer) f.schaden((int) (10 + v * 22)); else if (f.fahrt == null && f.getPassengers().isEmpty()) { Vec3 s = f.position().subtract(position()).multiply(1, 0, 1).normalize().scale(v * 0.5); f.setDeltaMovement(s.x, 0.05, s.z); } }
 		}
 	}
-	void schaden(int n) { entityData.set(LEBEN, Math.max(0, leben() - n)); if (leben() == 0 && fahrt != null) { fahrt = null; tempo = 0; ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1, getZ(), 3, 0.6, 0.4, 0.6, 0); } }
-	@Override public boolean hurt(DamageSource q, float m) { if (level().isClientSide || isRemoved()) return false; if (flucht) schaden(Math.round(m * 0.7f)); else if (getFirstPassenger() instanceof Passant && fahrt != null) fahrt.eilig(); return true; }
+	void schaden(int n) { entityData.set(LEBEN, Math.clamp(leben() - n, 0, 100)); if (leben() == 0 && fahrt != null) { fahrt = null; tempo = 0; ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1, getZ(), 3, 0.6, 0.4, 0.6, 0); } }
+	@Override public boolean hurt(DamageSource q, float m) { if (level().isClientSide || isRemoved()) return false; if (flucht) schaden(Math.round(m * 0.7f)); else if (getFirstPassenger() instanceof Passant && fahrt != null) fahrt.eilig(); else if (getPassengers().isEmpty() && brennt == 0) { schaden(Math.round(m * 0.6f)); if (leben() == 0) { brennt = 50; if (q.getEntity() instanceof ServerPlayer p) zuender = p; } } return true; }
 	/** Nächstes Fahrzeug auf der Schusslinie. */
 	static Fahrzeug getroffen(ServerLevel w, Entity schuetze, Vec3 von, Vec3 bis) {
-		Fahrzeug n = null; double nah = von.distanceToSqr(bis); for (Fahrzeug f : w.getEntitiesOfClass(Fahrzeug.class, new AABB(von, bis).inflate(2), f -> f != schuetze.getVehicle())) { Optional<Vec3> o = f.getBoundingBox().clip(von, bis); if (o.isPresent() && von.distanceToSqr(o.get()) < nah) { nah = von.distanceToSqr(o.get()); n = f; } } return n;
+		Fahrzeug n = null; double nah = von.distanceToSqr(bis); for (Fahrzeug f : w.getEntitiesOfClass(Fahrzeug.class, new AABB(von, bis).inflate(2), f -> f != schuetze.getVehicle())) { Optional<Vec3> o = f.getBoundingBox().inflate(f instanceof Hubschrauber ? 0.7 : 0).clip(von, bis); if (o.isPresent() && von.distanceToSqr(o.get()) < nah) { nah = von.distanceToSqr(o.get()); n = f; } } return n;
 	}
 	/** Hinderniss vor dem Kühler? */
 	boolean versperrt(double weit) {

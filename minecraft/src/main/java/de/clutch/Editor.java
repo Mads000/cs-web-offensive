@@ -128,7 +128,7 @@ public final class Editor {
 		var welt = p.serverLevel(); boolean geber = vor.equals("geber"); Entity e = switch (t.art) {
 			case Werk.TAETER, Werk.BOSS, Werk.GESUCHTER -> { Taeter a = Clutch.TAETER.create(welt); a.haut(t.art.equals(Werk.BOSS) ? 3 : t.haut); a.bewaffnen(Auftrag.waffe(t.waffe)); yield a; }
 			case Werk.GEISEL -> { Geisel a = Clutch.GEISEL.create(welt); a.haut(t.haut); yield a; } case Werk.PERSON -> { Passant a = Clutch.PASSANT.create(welt); a.haut(t.haut); yield a; }
-			case Werk.SCHEIBE -> Clutch.SCHEIBE.create(welt); case Werk.FAHRZEUG, Werk.FLUCHT -> Clutch.FAHRZEUG.create(welt).machen(t.waffe % Fahrzeug.TYPEN.size(), t.haut % Fahrzeug.FARBEN.length);
+			case Werk.SCHEIBE -> Clutch.SCHEIBE.create(welt); case Werk.FAHRZEUG, Werk.FLUCHT -> Fahrzeug.neu(welt, t.waffe % Fahrzeug.TYPEN.size(), t.haut % Fahrzeug.FARBEN.length); case Werk.HELI -> Fahrzeug.neu(welt, Fahrzeug.HELI, 1); case Werk.VERSTAERKUNG -> Fahrzeug.neu(welt, Fahrzeug.TRANSPORTER, 1);
 			default -> { Ding d = Clutch.DING.create(welt); d.art(switch (t.art) { case Werk.BEWEIS -> Ding.BEWEIS; case Werk.KOFFER, Werk.ATTRAPPE -> Ding.KOFFER; case Werk.BEUTE -> Ding.BEUTE; case Werk.HALTEN, Werk.TUER, Werk.FUNK -> Ding.HALTEN; default -> Ding.ZIEL; }); yield d; }
 		};
 		e.moveTo(t.x, t.y, t.z, t.yaw, 0); e.setInvulnerable(true); e.setNoGravity(true); if (e instanceof Mob m) { m.setNoAi(true); m.setYHeadRot(t.yaw); m.yBodyRot = t.yaw; }

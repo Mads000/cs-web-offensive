@@ -79,8 +79,7 @@ public class Wurf extends Entity {
 				}
 			}
 			default -> {
-				ton(w, Clutch.TON_SPLITTER, 4); w.sendParticles(ParticleTypes.EXPLOSION, o.x, o.y + 0.4, o.z, 5, 0.8, 0.5, 0.8, 0); w.sendParticles(ParticleTypes.LARGE_SMOKE, o.x, o.y, o.z, 40, 0.9, 0.7, 0.9, 0.03); w.sendParticles(ParticleTypes.LAVA, o.x, o.y, o.z, 10, 0.3, 0.2, 0.3, 0);
-				for (LivingEntity e : nah(w, 7)) { double weit = e.position().add(0, e.getBbHeight() / 2, 0).distanceTo(o); if (weit < 7 && (frei(e.getEyePosition(), o) || frei(e.position().add(0, 0.4, 0), o))) { float m = (float) (28 * (1 - weit / 7.5)); e.hurt(werfer == null ? w.damageSources().generic() : w.damageSources().source(Clutch.SCHUSS, werfer), e instanceof ServerPlayer ? m * 0.6f : m); } }
+				ton(w, Clutch.TON_SPLITTER, 4); Knall.druck(w, o, werfer, 7, 28, this);
 			}
 		}
 		discard();

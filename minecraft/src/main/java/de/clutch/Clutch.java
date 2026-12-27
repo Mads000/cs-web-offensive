@@ -49,7 +49,7 @@ public class Clutch implements ModInitializer {
 
 	public static final SoundEvent TON_GEWEHR = ton("gewehr"), TON_LEISE = ton("leise"), TON_SCHROT = ton("schrot"), TON_PISTOLE = ton("pistole"),
 		TON_LEER = ton("leer"), TON_LADEN = ton("laden"), TON_ALARM = ton("alarm"),
-		TON_MAGRAUS = ton("magraus"), TON_MAGREIN = ton("magrein"), TON_VERSCHLUSS = ton("verschluss"), TON_STIFT = ton("stift"), TON_AUFPRALL = ton("aufprall"), TON_BLITZ = ton("blitz"), TON_RAUCH = ton("rauch"), TON_SPLITTER = ton("splitter"), TON_MESSER = ton("messer"), TON_KLAPPE = ton("klappe"), TON_MOTOR = ton("motor"), TON_BLECH = ton("blech"), TON_HUPE = ton("hupe"), TON_SIRENE = ton("sirene"), TON_CLUB = ton("club"), TON_WALZE = ton("walze"), TON_BAHN = ton("bahn"), TON_ANRUF = ton("anruf"), TON_JINGLE = ton("jingle"), TON_SCHNITT = ton("schnitt");
+		TON_MAGRAUS = ton("magraus"), TON_MAGREIN = ton("magrein"), TON_VERSCHLUSS = ton("verschluss"), TON_STIFT = ton("stift"), TON_AUFPRALL = ton("aufprall"), TON_BLITZ = ton("blitz"), TON_RAUCH = ton("rauch"), TON_SPLITTER = ton("splitter"), TON_MESSER = ton("messer"), TON_KLAPPE = ton("klappe"), TON_MOTOR = ton("motor"), TON_BLECH = ton("blech"), TON_HUPE = ton("hupe"), TON_SIRENE = ton("sirene"), TON_CLUB = ton("club"), TON_WALZE = ton("walze"), TON_BAHN = ton("bahn"), TON_ANRUF = ton("anruf"), TON_JINGLE = ton("jingle"), TON_SCHNITT = ton("schnitt"), TON_ROTOR = ton("rotor"), TON_KNALL = ton("knall");
 
 	// Werte aus der Tabelle EINSATZ des Browserspiels: Schaden dort auf 100 Leben, hier auf 20. Takte: 20 je Sekunde.
 	public static final Waffe RAPTOR = waffe("raptor", new Waffe.Werte(9.6f, 1, 2, 30, 90, 48, 0.022f, 0.2f, 1.1f, true, 60, TON_GEWEHR));
@@ -79,6 +79,7 @@ public class Clutch implements ModInitializer {
 	public static final EntityType<Ding> DING = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("ding"), EntityType.Builder.of(Ding::new, MobCategory.MISC).sized(0.8f, 0.6f).noSave().clientTrackingRange(8).build("ding"));
 
 	public static final EntityType<Fahrzeug> FAHRZEUG = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("fahrzeug"), EntityType.Builder.of(Fahrzeug::new, MobCategory.MISC).sized(2.3f, 1.6f).noSave().clientTrackingRange(10).updateInterval(2).build("fahrzeug"));
+	public static final EntityType<Hubschrauber> HUBSCHRAUBER = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("hubschrauber"), EntityType.Builder.<Hubschrauber>of(Hubschrauber::new, MobCategory.MISC).sized(2.8f, 2.5f).noSave().clientTrackingRange(16).updateInterval(1).build("hubschrauber"));
 	public static final EntityType<Wurf> WURF = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("wurf"), EntityType.Builder.of(Wurf::new, MobCategory.MISC).sized(0.2f, 0.2f).noSave().clientTrackingRange(8).updateInterval(2).build("wurf"));
 
 	private static <T extends Figur> EntityType<T> figur(String n, EntityType.EntityFactory<T> f) {
@@ -119,9 +120,9 @@ public class Clutch implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Schuss.TYP, (n, k) -> Schuetze.schuss(k.player(), n));
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Aktion.TYP, (n, k) -> aktion(k.player(), n));
 
-		ServerTickEvents.END_SERVER_TICK.register(s -> { Schuetze.takt(s); Mission.takt(); Regie.takt(s); Leben.takt(s); Editor.takt(); Testmodus.takt(s); });
+		ServerTickEvents.END_SERVER_TICK.register(s -> { Schuetze.takt(s); Mission.takt(); Regie.takt(s); Leben.takt(s); if (Stadt.ist(s.overworld())) { Hubschrauber.takt(s.overworld()); Knall.takt(s.overworld()); } Editor.takt(); Testmodus.takt(s); });
 		ServerLifecycleEvents.SERVER_STARTED.register(Testmodus::pruefen);
-		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Mission.vergessen(); Regie.leeren(); Leitstelle.leeren(); Schuetze.leeren(); Wurf.leeren(); Leben.leeren(); Testmodus.leeren(); });
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { if (Stadt.ist(s.overworld())) Knall.aufraeumen(s.overworld()); Hubschrauber.leeren(); Mission.vergessen(); Regie.leeren(); Leitstelle.leeren(); Schuetze.leeren(); Wurf.leeren(); Leben.leeren(); Testmodus.leeren(); });
 		ServerPlayConnectionEvents.JOIN.register((h, aus, s) -> {
 			if (Stadt.ist(s.overworld())) { Leben.willkommen(h.player); Sicherung.melden(h.player); Testmodus.melden(h.player); if (Mission.fern()) Mission.dazu(h.player); } else h.player.sendSystemMessage(Component.translatable("clutch.willkommen"));
 		});
@@ -151,8 +152,8 @@ public class Clutch implements ModInitializer {
 			case Netz.START -> { if (n.a() >= 0) Mission.starten(p, n.a(), n.b()); else if (Netz.zuletzt != null) Auftrag.starten(p, Netz.zuletzt); return; }
 			case Netz.AUSSTEIGEN -> { if (p.getVehicle() instanceof Bahn) Bahn.tun(p, Bahn.AUSSTEIGEN); else if (p.getVehicle() instanceof Hochbahn) Hochbahn.tun(p); else p.stopRiding(); return; }
 			case Netz.BAHN -> { if (Stadt.ist(p.level())) if (n.a() == 3) Hochbahn.tun(p); else Bahn.tun(p, n.a()); return; }
-			case Netz.ANRUF -> { if (Stadt.ist(p.level())) Leitstelle.antwort(p, n.a()); return; }
-			case Netz.HUPE -> { if (p.getVehicle() instanceof Fahrzeug f) { f.level().playSound(null, f.blockPosition(), f.art() == Fahrzeug.POLIZEI || f.art() == Fahrzeug.EINSATZ ? TON_SIRENE : TON_HUPE, net.minecraft.sounds.SoundSource.PLAYERS, 1.5f, f.motorrad() ? 1.3f : 1); Leben.schreck(f.position(), 7); } return; }
+			case Netz.ANRUF -> { if (n.a() == 2) Mission.luft(p); else if (Stadt.ist(p.level())) Leitstelle.antwort(p, n.a()); return; }
+			case Netz.HUPE -> { if (p.getVehicle() instanceof Hubschrauber h) { h.licht(); return; } if (p.getVehicle() instanceof Fahrzeug f) { f.level().playSound(null, f.blockPosition(), f.art() == Fahrzeug.POLIZEI || f.art() == Fahrzeug.EINSATZ ? TON_SIRENE : TON_HUPE, net.minecraft.sounds.SoundSource.PLAYERS, 1.5f, f.motorrad() ? 1.3f : 1); Leben.schreck(f.position(), 7); } return; }
 			case Netz.AUTO -> { if (Stadt.ist(p.level())) Verkehr.kaufen(p, n.a(), n.b()); return; }
 			case Netz.ANTWORT -> { Rede.antwort(p, n.a(), n.b()); return; }
 			case Netz.LAMPE -> { net.minecraft.world.item.ItemStack s = p.getMainHandItem(); if (s.getItem() instanceof Waffe && Waffe.vorn(s) > 0) { s.set(AUFSATZ, Waffe.aufsatz(s) ^ 64); p.level().playSound(null, p.blockPosition(), TON_LEER, net.minecraft.sounds.SoundSource.PLAYERS, 0.4f, 1.7f); } return; }

@@ -233,7 +233,9 @@ _t = np.arange(int(R * 2)) / R; ton('bahn', (rausch(len(_t), 260) * .9 + .35 * n
 _t = np.arange(int(R * .9)) / R; ton('anruf', np.sign(np.sin(2 * np.pi * np.where((_t * 12).astype(int) % 2 == 0, 1180, 940) * _t)) * (_t < .34) * .4 + np.sin(2 * np.pi * np.where((_t * 12).astype(int) % 2 == 0, 1180, 940) * _t) * ((_t > .45) & (_t < .8)))
 _t = np.arange(int(R * 2.2)) / R; ton('jingle', sum(np.where(_t > w, np.sin(2 * np.pi * f * (_t - w)) + .4 * np.sin(4 * np.pi * f * (_t - w)), 0) * np.exp(-np.clip(_t - w, 0, None) * 4.5) for w, f in ((0, 523), (.16, 659), (.32, 784), (.48, 1047), (.8, 880), (.96, 1047), (.96, 1319))))
 _t = np.arange(int(R * .5)) / R; ton('schnitt', rausch(len(_t), 5000) * np.sin(np.pi * np.clip(_t / .22, 0, 1)) + .8 * stossen(len(_t), .2, 180, 22))
-js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm', 'magraus', 'magrein', 'verschluss', 'stift', 'aufprall', 'blitz', 'rauch', 'splitter', 'messer', 'klappe', 'club', 'walze', 'bahn', 'motor', 'blech', 'hupe', 'sirene', 'anruf', 'jingle', 'schnitt')})
+_t = np.arange(R) / R; _s = (_t * 12) % 1; ton('rotor', np.exp(-_s * 9) * (1.6 * np.sin(2 * np.pi * 48 * _t) + .8 * np.sin(2 * np.pi * 96 * _t + 1) + .9 * np.tile(rausch(R // 12, 700), 12)[:R]) + .35 * np.tile(rausch(R // 4, 1500), 4)[:R] + .1 * np.sin(2 * np.pi * 310 * _t))
+_t = np.arange(int(R * 3.6)) / R; ton('knall', np.tanh(5 * knall(3.6, 1700, 5, 38, 1.1)) + .5 * rausch(len(_t), 420) * np.exp(-_t * 1.4))
+js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm', 'magraus', 'magrein', 'verschluss', 'stift', 'aufprall', 'blitz', 'rauch', 'splitter', 'messer', 'klappe', 'club', 'walze', 'bahn', 'motor', 'blech', 'hupe', 'sirene', 'anruf', 'jingle', 'schnitt', 'rotor', 'knall')})
 
 # ── Texte ──
 T = {

@@ -14,7 +14,7 @@ import java.util.List;
 
 /** Schaltpult der Testwelt: Schalter für den Spieler, Orte, Einsätze, Gegner und Welt. */
 class Testmenue extends Screen {
-	private static final String[] REITER = { "ich", "einsatz", "orte", "modi", "leben", "welt" }; private static int reiter; private static List<Werk> werke;
+	private static final String[] REITER = { "ich", "einsatz", "orte", "modi", "leben", "action", "welt" }; private static int reiter; private static List<Werk> werke;
 	private int x, y, b, h, nr;
 	Testmenue() { super(Stil.t("test")); }
 	private static void tun(int was, int wert) { ClutchClient.senden(Netz.TEST, was, wert); }
@@ -27,7 +27,7 @@ class Testmenue extends Screen {
 
 	@Override protected void init() {
 		b = Math.min(width - 16, 600); h = Math.min(height - 12, 300); x = (width - b) / 2; y = (height - h) / 2; nr = 0;
-		for (int i = 0; i < REITER.length; i++) { int k = i; addRenderableWidget(new Stil.Knopf(x, y + 30 + i * 27, 120, 24, Stil.t("test.reiter." + REITER[i]), false, () -> { reiter = k; rebuildWidgets(); }).wenn(() -> reiter == k)); }
+		for (int i = 0; i < REITER.length; i++) { int k = i; addRenderableWidget(new Stil.Knopf(x, y + 30 + i * 24, 120, 21, Stil.t("test.reiter." + REITER[i]), false, () -> { reiter = k; rebuildWidgets(); }).wenn(() -> reiter == k)); }
 		switch (reiter) {
 			case 0 -> {
 				schalter("unverwundbar", Testmodus.UNVERWUNDBAR); schalter("munition", Testmodus.MUNITION); schalter("fliegen", Testmodus.FLIEGEN); schalter("schnell", Testmodus.SCHNELL); schalter("stark", Testmodus.STARK); schalter("unsichtbar", Testmodus.UNSICHTBAR); zeile();
@@ -55,6 +55,7 @@ class Testmenue extends Screen {
 				for (int i = 0; i < 10; i++) { int k = i; feld(Stil.t("test.haus." + i), zu(() -> tun(Testmodus.HAUS, k))); } zeile();
 				for (int i = 0; i < 3; i++) { int k = i; feld(Stil.t("casino." + i), zu(() -> { tun(Testmodus.HAUS, 3); ClutchClient.spaeter = new Spieltisch(k); })); } feld(Stil.t("garage"), () -> minecraft.setScreen(new Garage()));
 			}
+			case 5 -> { for (int i = 0; i < 9; i++) { int k = i; feld(Stil.t("test.action." + i), zu(() -> tun(Testmodus.ACTION, k))); } feld(Stil.t("streife.4"), zu(() -> tun(Testmodus.STREIFE, 4))); feld(Stil.t("streife.5"), zu(() -> tun(Testmodus.STREIFE, 5))); feld(Stil.t("streife.6"), zu(() -> tun(Testmodus.STREIFE, 6))); }
 			default -> {
 				for (int i = 0; i < 3; i++) { int k = i; feld(Stil.t("uhr." + i), () -> ClutchClient.senden(Netz.UHR, k, 0)).wenn(() -> ClutchClient.profil.uhr() == k); } zeile();
 				schalter("ohneleute", Testmodus.OHNE_LEUTE); schalter("ohneautos", Testmodus.OHNE_AUTOS); schalter("starr", Testmodus.STARR); schalter("unsichtbar", Testmodus.UNSICHTBAR);
@@ -64,7 +65,7 @@ class Testmenue extends Screen {
 	}
 	@Override public void renderBackground(GuiGraphics g, int mx, int my, float t) {
 		Stil.grund(g, this); Stil.kopf(g, font, title, x, y + 4); Component c = Stil.t("geld", ClutchClient.profil.geld()); g.drawString(font, c, x + b - font.width(c), y + 10, Stil.GELB);
-		g.drawWordWrap(font, Stil.t("test.info"), x, y + 30 + REITER.length * 27 + 6, 118, Stil.MATT);
+		g.drawWordWrap(font, Stil.t("test.info"), x, y + 30 + REITER.length * 24 + 6, 118, Stil.MATT);
 	}
 	@Override public boolean isPauseScreen() { return false; }
 }

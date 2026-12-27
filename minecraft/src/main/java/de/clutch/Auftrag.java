@@ -65,8 +65,11 @@ final class Auftrag extends Mission {
 	@Override boolean unterwegs() { return w.teile.stream().anyMatch(t -> t.art.equals(Werk.FAHRZEUG) || t.art.equals(Werk.FLUCHT)); }
 	private void setzen(Werk.Teil t) {
 		if (t.art.equals(Werk.FUNK)) { jeder(p -> funk(p, t.name, t.text)); return; }
-		if (t.art.equals(Werk.FAHRZEUG)) { Fahrzeug f = Clutch.FAHRZEUG.create(welt).machen(t.waffe % Fahrzeug.TYPEN.size(), t.haut % Fahrzeug.FARBEN.length); f.moveTo(t.x, t.y, t.z, t.yaw, 0); f.besitzer = wer; welt.addFreshEntity(f); wagen.add(f); return; }
+		if (t.art.equals(Werk.FAHRZEUG)) { Fahrzeug f = Fahrzeug.neu(welt, t.waffe % Fahrzeug.TYPEN.size(), t.haut % Fahrzeug.FARBEN.length); f.moveTo(t.x, t.y, t.z, t.yaw, 0); f.besitzer = wer; welt.addFreshEntity(f); wagen.add(f); return; }
 		if (t.art.equals(Werk.FLUCHT)) { Fahrzeug f = Verkehr.fliehen(welt, new Vec3(t.x, t.y, t.z), t.waffe % Fahrzeug.TYPEN.size(), t.haut % Fahrzeug.FARBEN.length); wagen.add(f); teile.put(f, t); offen.add(f); return; }
+		if (t.art.equals(Werk.HELI)) { Hubschrauber h = Hubschrauber.angreifen(this); teile.put(h, t); offen.add(h); return; }
+		if (t.art.equals(Werk.VERSTAERKUNG)) { verstaerken(new Vec3(t.x, t.y, t.z), 3); return; }
+		if (t.art.equals(Werk.FASS)) { halten(t.x, t.z); Knall.aufstellen(welt, BlockPos.containing(t.x, t.y, t.z)); return; }
 		halten(t.x, t.z); if (t.art.equals(Werk.TUER)) { schliessen(t); return; }
 		Entity e = switch (t.art) {
 			case Werk.TAETER, Werk.BOSS, Werk.GESUCHTER -> {
@@ -90,7 +93,7 @@ final class Auftrag extends Mission {
 			for (Ding d : dinge) if (d.echt && d.art() == Ding.KOFFER) { welt.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, d.getX(), d.getY() + 1, d.getZ(), 3, 1, 1, 1, 0); verloren("clutch.verloren.bombe"); return; }
 			verloren("clutch.verloren.uhr"); return;
 		}
-		for (Entity e : offen) if (e instanceof Fahrzeug f && zeit % 20 == 0) { halten(f.getX(), f.getZ()); if (truppe.stream().allMatch(p -> f.distanceToSqr(p) > 190 * 190)) { verloren("clutch.verloren.flucht"); return; } }
+		for (Entity e : List.copyOf(offen)) if (e instanceof Fahrzeug f && !(f instanceof Hubschrauber) && zeit % 20 == 0) { halten(f.getX(), f.getZ()); if (truppe.stream().allMatch(p -> f.distanceToSqr(p) > 190 * 190)) { verloren("clutch.verloren.flucht"); return; } }
 		schloss(); if (zeit % 20 == 0 && erkannt()) for (Taeter t : taeter) t.setGlowingTag(t.frei() && zeit < 20 * 600);
 		seit++; offen.removeIf(this::erledigt);
 		if (offen.isEmpty() && seit > (schrittGesamt == 0 ? 60 : 10)) { naechster(); return; }
@@ -108,8 +111,9 @@ final class Auftrag extends Mission {
 			case Ding d -> {
 				if (d.art() == Ding.HALTEN) { boolean da = truppe.stream().anyMatch(p -> d.distanceToSqr(p) < 20 && !p.isPassenger() && !liegt(p)); int n = Math.max(0, gehalten.getOrDefault(d, 0) + (da ? 1 : -1)), ganz = Math.max(1, teile.get(d).zeit) * 20; gehalten.put(d, n); if (da) prozent = n * 100 / ganz; if (n >= ganz) { nehmen(d); ton(1.6f); melden(d); prozent = 0; yield true; } if (!da && n > 0) prozent = 0; yield false; }
 				if (d.art() != Ding.ZIEL) yield d.isRemoved() || d.art() == Ding.LEER;
-				boolean da = truppe.stream().anyMatch(p -> { Vec3 v = p.position().subtract(d.position()); return v.x * v.x + v.z * v.z < (p.isPassenger() ? 36 : 9) && Math.abs(v.y) < 4; }); if (da) { nehmen(d); ton(1.6f); melden(d); } yield da;
+				boolean da = truppe.stream().anyMatch(p -> { Vec3 v = p.position().subtract(d.position()); boolean luft = p.getVehicle() instanceof Hubschrauber; return v.x * v.x + v.z * v.z < (luft ? 144 : p.isPassenger() ? 36 : 9) && Math.abs(v.y) < (luft ? 16 : 4); }); if (da) { nehmen(d); ton(1.6f); melden(d); } yield da;
 			}
+			case Hubschrauber h -> { if (h.abgeschossen()) { punkte += 900; melden(h); } yield h.abgeschossen() || h.isRemoved(); }
 			case Fahrzeug f -> { if (f.leben() == 0) { punkte += 600; melden(f); } yield f.leben() == 0 || f.isRemoved(); }
 			default -> e.isRemoved();
 		};
@@ -164,7 +168,7 @@ final class Auftrag extends Mission {
 	}
 	/** Seit dem Beobachten kennt man die Leute im Haus. */
 	private boolean erkannt() { return w.teile.stream().anyMatch(t -> t.art.equals(Werk.HALTEN) && t.wache && t.ab < ab); }
-	@Override BlockPos weg(Taeter t) { Werk.Teil o = teile.get(t); var z = t.getRandom(); return BlockPos.containing(o.x + z.nextInt(17) - 8, o.y, o.z + z.nextInt(17) - 8); }
+	@Override BlockPos weg(Taeter t) { Werk.Teil g = teile.get(t); Vec3 o = g == null ? t.position() : new Vec3(g.x, g.y, g.z); var z = t.getRandom(); return BlockPos.containing(o.x + z.nextInt(17) - 8, o.y, o.z + z.nextInt(17) - 8); }
 	@Override Vec3 treffpunkt() { return w.wagen == null ? new Vec3(0, -999, 0) : new Vec3(w.wagen[0], w.wagen[1], w.wagen[2]); }
 
 	@Override void stand(int phase) {
@@ -176,7 +180,7 @@ final class Auftrag extends Mission {
 	}
 	/** Zieltext, wenn im Bauplan keiner steht. */
 	private String standard() {
-		for (Werk.Teil t : w.teile) if (t.ab == ab && !t.art.equals(Werk.TAETER) && !t.art.equals(Werk.FUNK) && !t.art.equals(Werk.ATTRAPPE) && !t.art.equals(Werk.FAHRZEUG)) return "clutch.werk.ziel." + t.art; return "clutch.werk.ziel.taeter";
+		for (Werk.Teil t : w.teile) if (t.ab == ab && !t.art.equals(Werk.TAETER) && !t.art.equals(Werk.FUNK) && !t.art.equals(Werk.FASS) && !t.art.equals(Werk.VERSTAERKUNG) && !t.art.equals(Werk.ATTRAPPE) && !t.art.equals(Werk.FAHRZEUG)) return "clutch.werk.ziel." + t.art; return "clutch.werk.ziel.taeter";
 	}
 	@Override void gewonnen() {
 		if (ende >= 0) return; Sicherung.Profil f = Sicherung.profil(wer); if (w.frist > 0) punkte += Math.max(0, (fristBis - zeit) / 20) * 10; boolean rekord = punkte > f.werke.getOrDefault(w.id, 0), erstes = !f.werke.containsKey(w.id); boolean gesucht = w.teile.stream().anyMatch(t -> t.art.equals(Werk.GESUCHTER)); int lohn = beute + (danach != null ? gesucht && !lebend ? w.lohn / 2 : w.lohn : w.eigen || !erstes && w.neben ? w.lohn / 2 : w.lohn);

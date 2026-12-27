@@ -21,7 +21,7 @@ public final class Testmodus {
 	/** Schalter, je ein Bit. */
 	public static final int UNVERWUNDBAR = 1, MUNITION = 2, FLIEGEN = 4, SCHNELL = 8, STARK = 16, UNSICHTBAR = 32, STARR = 64, OHNE_ZEIT = 128, OHNE_LEUTE = 256, OHNE_AUTOS = 512;
 	/** Befehle; der zweite Wert steht dahinter. */
-	public static final int SCHALTER = 0, GELD = 1, AUTOS = 2, HEILEN = 3, NEU = 4, ORT = 5, WEGPUNKT = 6, EINSATZ = 7, AUFTRAG = 8, WEITER = 9, GESCHAFFT = 10, GEGNER = 11, RAEUMEN = 12, FAHRZEUG = 13, EINGANG = 14, VIERTEL = 15, ANGRIFF = 16, HAUS = 17, ANRUF = 18, STREIFE = 19;
+	public static final int SCHALTER = 0, GELD = 1, AUTOS = 2, HEILEN = 3, NEU = 4, ORT = 5, WEGPUNKT = 6, EINSATZ = 7, AUFTRAG = 8, WEITER = 9, GESCHAFFT = 10, GEGNER = 11, RAEUMEN = 12, FAHRZEUG = 13, EINGANG = 14, VIERTEL = 15, ANGRIFF = 16, HAUS = 17, ANRUF = 18, STREIFE = 19, ACTION = 20;
 	private static int an = UNVERWUNDBAR | MUNITION; private static boolean welt;
 
 	static void pruefen(MinecraftServer s) { welt = s.isSingleplayer() && WELT.equals(s.getWorldData().getLevelName()); }
@@ -60,10 +60,23 @@ public final class Testmodus {
 			case HAUS -> { weg(p); int[] o; if (b >= 7) { Stadt.Station a = Stadt.A.station(); if (b < 10) { double[] v = b == 7 ? a.start() : b == 8 ? new double[] { Stadt.A.hochbahn().halte().get(1).x(), Stadt.A.hochbahn().y(), Stadt.A.hochbahn().halte().get(1).z() } : new double[] { Stadt.A.drehorte().get(0)[0] + 5, 5, Stadt.A.drehorte().get(0)[2] + 5 }; p.teleportTo(p.serverLevel(), v[0], v[1] + Stadt.Y0, v[2], b == 7 ? 90 : 135, 0); } return; } if (b < 3) { Stadt.Wohnung h = Stadt.A.wohnungen().get(Math.max(0, b)); if (!Wohnung.eigen(f.mehr, b)) { f.geld += h.preis(); Wohnung.tun(p, b, Wohnung.KAUFEN); } o = h.tisch(); } else { Stadt.Casino c = Stadt.A.casino(); Stadt.Club u = Stadt.A.club(); o = b == 3 ? c.tuer() : b == 6 ? new int[] { Stadt.A.bahn().stationen().get(0).mitte(), Stadt.A.bahn().steig(), 666 } : b == 4 ? new int[] { u.tuer()[0] + 6, u.tuer()[1], u.tuer()[2] } : new int[] { 652, 5, 700 }; } BlockPos z = Stadt.platz(o); p.teleportTo(p.serverLevel(), z.getX() + 0.5, z.getY(), z.getZ() + 0.5, b < 3 ? p.getYRot() : b == 3 ? 0 : 270, 0); }
 			case ANRUF -> Leitstelle.anrufen(p);
 			case STREIFE -> { beenden(p); Modi.starten(p, Modi.STREIFE, b); }
+			case ACTION -> aktion(p, b);
 			case ANGRIFF -> Gebiet.bedrohen(p, -1);
 			case GEGNER -> gegner(p, Math.clamp(b, 1, 20));
 			case RAEUMEN -> { if (Mission.im(p)) for (Taeter t : List.copyOf(Mission.an.taeter)) if (t.frei() && !t.boss) t.hurt(p.damageSources().source(Clutch.SCHUSS, p), 999); }
 			case FAHRZEUG -> { f.autos |= 1 << Math.clamp(b, 0, Fahrzeug.TYPEN.size() - 1); Sicherung.melden(p); Verkehr.kaufen(p, b, b); }
+			default -> { }
+		}
+	}
+	/** Alles aus der Action-Seite einzeln auslösen. */
+	private static void aktion(ServerPlayer p, int b) {
+		ServerLevel w = p.serverLevel(); Vec3 v = p.position().add(p.getViewVector(1).multiply(1, 0, 1).normalize().scale(12)); int[] o = Modi.draussen(new java.util.Random(), v.x, v.z, 0, 14);
+		switch (b) {
+			case 0, 1, 2 -> Hubschrauber.zeigen(p, b == 0 ? Hubschrauber.POLIZEI : b == 1 ? Hubschrauber.TV : Hubschrauber.SWAT);
+			case 3 -> { double[] a = Stadt.A.station().landeplatz(); weg(p); p.teleportTo(w, a[0] + 5, a[1] + Stadt.Y0, a[2] + 5, 135, 0); }
+			case 4, 5, 6 -> { if (!Mission.im(p)) { Werk k = new Werk(); k.name = "clutch.test.uebung"; k.neben = true; k.team = 1; Modi.teil(k, 1, Werk.ZIEL, p.getX() + 300, 5, p.getZ()); if (b == 6) Modi.teil(k, 1, Werk.HELI, p.getX(), p.getY(), p.getZ()); if (Auftrag.starten(p, k) == null || b == 6) return; } if (b == 4) Mission.luft(p); else if (b == 5) Mission.an.verstaerken(p.position(), 3); else Mission.an.luftangriff(); }
+			case 7 -> { if (o != null) for (int i = 0; i < 3; i++) Knall.aufstellen(w, Stadt.platz(o).offset(i % 2, 0, i / 2)); }
+			case 8 -> Knall.zuenden(w, (o == null ? v : Vec3.atBottomCenterOf(Stadt.platz(o))).add(0, 1, 0), p, 1.2f);
 			default -> { }
 		}
 	}
