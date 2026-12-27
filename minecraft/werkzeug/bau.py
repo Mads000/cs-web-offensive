@@ -114,7 +114,7 @@ def efeu(S, t, y0, y1, d=-1):
             if R.random() < .15: break
             if 0 <= t + k < S.n and voll(S.g(t + k, d + 1, y)): S.a(t + k, d, y, f'vine[{S.i}=true]')
 
-NICHTVOLL = ('slab', 'stairs', 'fence', 'pane', 'lantern', 'carpet', '_bed', 'potted', 'azalea', 'campfire', 'end_rod', 'bars', '_wall', 'water', 'daylight', 'cauldron', 'composter', 'trapdoor', 'vine', 'leaves', 'door', 'chain', 'rail', 'button', 'ladder', 'scaffolding', 'banner', 'torch', 'fern', 'grass[', 'short_grass', 'poppy', 'dandelion', 'tulip', 'cornflower', 'oxeye', 'bluet', 'allium', 'lilac', 'rose_bush', 'peony', 'bush', 'sapling', 'mushroom_', 'rod', 'anvil', 'bell', 'skull', 'grindstone', 'stonecutter', 'lectern', 'hopper', 'cobweb', 'dead', 'candle', 'pot', 'lily', 'sugar', 'layers', 'pink_petals', 'big_drip', 'brewing', 'amethyst_cl', 'pickle', 'head', 'air', 'pressure', 'lever', 'wire', 'path', 'conduit', 'cake')
+NICHTVOLL = ('clutch:', 'slab', 'stairs', 'fence', 'pane', 'lantern', 'carpet', '_bed', 'potted', 'azalea', 'campfire', 'end_rod', 'bars', '_wall', 'water', 'daylight', 'cauldron', 'composter', 'trapdoor', 'vine', 'leaves', 'door', 'chain', 'rail', 'button', 'ladder', 'scaffolding', 'banner', 'torch', 'fern', 'grass[', 'short_grass', 'poppy', 'dandelion', 'tulip', 'cornflower', 'oxeye', 'bluet', 'allium', 'lilac', 'rose_bush', 'peony', 'bush', 'sapling', 'mushroom_', 'rod', 'anvil', 'bell', 'skull', 'grindstone', 'stonecutter', 'lectern', 'hopper', 'cobweb', 'dead', 'candle', 'pot', 'lily', 'sugar', 'layers', 'pink_petals', 'big_drip', 'brewing', 'amethyst_cl', 'pickle', 'head', 'air', 'pressure', 'lever', 'wire', 'path', 'conduit', 'cake')
 _voll = {}
 def voll(b):
     v = _voll.get(b)
@@ -167,13 +167,13 @@ def laden(S, y, h, r, pal, eng=False):
         S.s(t, 0, y, pal['sockel'])
         for k in range(1, h - 1): S.s(t, 0, y + k, None); S.s(t, 1, y + k, 'glass_pane')
         S.s(t, 0, y + 1, r.choice(['potted_fern', 'potted_red_tulip', 'air', 'air', 'candle[candles=3,lit=true]', 'potted_azure_bluet'])); S.s(t, 1, y, pal['sockel'])
-        S.s(t, 2, y, r.choice(['barrel[facing=up]', 'bookshelf', 'spruce_planks', 'hay_block'])); S.s(t, 2, y + 1, r.choice(['bookshelf', 'air', 'flowering_azalea', 'air', 'lantern', 'cake'])); S.s(t, 3, y + 2, r.choice(['shroomlight', 'bookshelf', 'ochre_froglight'])); S.s(t, 3, y + 1, 'spruce_planks'); S.s(t, 3, y, 'spruce_planks')
+        u_, o_ = r.choice([('vitrine', None), ('regal_ware', 'regal_ware'), ('kleiderstange', None), ('tisch_hell', 'obstschale'), ('pflanze_gross', None), ('sessel_senf', None), ('kommode', 'fernseher'), ('regal_buecher', 'regal_buecher')]); S.s(t, 2, y, f'clutch:{u_}[facing={S.f}]'); o_ and S.s(t, 2, y + 1, f'clutch:{o_}[facing={S.f}]'); S.s(t, 3, y + 2, r.choice(['shroomlight', 'white_concrete', 'ochre_froglight'])); S.s(t, 3, y + 1, 'clutch:regal_ware[facing=%s]' % S.f); S.s(t, 3, y, 'clutch:regal_ware[facing=%s]' % S.f)
     tuer(S, m - 1, y, r.choice(['dark_oak', 'spruce', 'mangrove', 'birch']), 2)
     for t in (m - 1, m): S.s(t, 0, y + h - 2, None); S.s(t, 1, y + 2, 'glass_pane')
     if not eng: markise(S, 1, m - 3, y + h - 1, farbe); markise(S, m + 2, n - 2, y + h - 1, farbe)
     for t in (m - 2, m + 1): S.a(t, -1, y + h - 2, f'{farbe}_wall_banner[facing={S.f}]') if r.random() < .4 else S.a(t, -1, y + 2, 'lantern[hanging=true]') if S.leer(t, -1, y + 3) is False else S.a(t, -1, y + 2, f'wall_torch[facing={S.f}]')
     for t in (1, n - 2):
-        if r.random() < .5 and S.leer(t, -1, y): S.a(t, -1, y, r.choice(['composter', 'barrel[facing=up]', 'flower_pot'])); S.g(t, -1, y) == 'composter' and S.a(t, -1, y + 1, 'flowering_azalea')
+        if r.random() < .5 and S.leer(t, -1, y): S.a(t, -1, y, 'clutch:%s[facing=%s]' % (r.choice(['blumenkasten', 'pflanze_busch', 'muelleimer', 'getraenke_unten']), S.f)); 'getraenke' in S.g(t, -1, y) and S.a(t, -1, y + 1, f'clutch:getraenke_oben[facing={S.f}]')
 
 HP = [dict(wand='bricks', pfeiler='polished_granite', sockel='stone_bricks', trim='stone_brick', glas='glass_pane', kante='smooth_stone'),
       dict(wand='mud_bricks', pfeiler='smooth_sandstone', sockel='cut_sandstone', trim='smooth_sandstone', glas='glass_pane', kante='smooth_sandstone'),
@@ -209,7 +209,7 @@ def hochhaus(x0, z0, x1, z1, h, vorne, r):
                     for t in range(bt, bt + feld - 1): S.a(t, -1, y, f"{p['trim']}_slab[type=top]"); S.a(t, -1, y + 1, f'iron_trapdoor[facing={S.i},open=true]'); S.s(t, 0, y + 1, None)
             if r.random() < .5:
                 t = r.randrange(1, n - 1)
-                if t % feld and S.leer(t, -1, y) and S.leer(t, -1, y + 1): S.a(t, -1, y, 'light_gray_concrete' if r.random() < .5 else 'observer[facing=%s]' % S.f)
+                if t % feld and S.leer(t, -1, y) and S.leer(t, -1, y + 1): S.a(t, -1, y, f'clutch:klimageraet[facing={S.f}]')
         if S.f == vorne: laden(S, EG, eg, r, p)
         elif S.f == GEG[vorne] and n > 9:                                      # Feuertreppe an der Rückseite
             for i in range(st):
@@ -314,12 +314,12 @@ def markt(x0, z0, x1, z1, vorne, r):
                 S.s(t, 0, EG + 3, 'stripped_spruce_log[axis=%s]' % S.ax)
             markise(S, 1, n - 2, EG + 3, farbe); m = n // 2
             for t in range(2, n - 2):
-                if abs(t - m) > 1: S.s(t, 2, EG, r.choice(['barrel[facing=up]', 'spruce_planks', 'composter'])); S.a(t, 2, EG + 1, r.choice(['cake', 'potted_red_tulip', 'potted_cactus', 'candle[candles=2,lit=true]', 'red_carpet', 'lime_carpet', 'orange_carpet']))
-                if t % 4 == 2 and r.random() < .7: S.a(t, -1, EG, r.choice(['barrel[facing=up]', 'hay_block', 'composter', 'melon', 'pumpkin'])); 
+                if abs(t - m) > 1: S.s(t, 2, EG, f'clutch:theke[facing={S.f}]'); S.a(t, 2, EG + 1, 'clutch:%s[facing=%s]' % (r.choice(['obstschale', 'obstschale', 'pflanze_klein', 'kaffeemaschine', 'tasse', 'kasse']), S.f))
+                if t % 4 == 2 and r.random() < .7: S.a(t, -1, EG, 'clutch:%s[facing=%s]' % (r.choice(['kiste_holz', 'karton', 'hocker', 'blumenkasten', 'kiste_holz']), S.f)); 
         else:
             for t in range(2, n - 2):
                 if t % 4 < 2: S.s(t, 0, EG + 2, 'glass_pane')
-                k = r.random(); S.s(t, 1, EG, 'barrel[facing=%s]' % S.i if k < .5 else 'bookshelf'); S.s(t, 1, EG + 1, r.choice(['barrel[facing=%s]' % S.i, 'bookshelf', 'melon', 'hay_block', 'air', 'white_wool', 'lime_wool', 'red_wool']))
+                k = r.random(); S.s(t, 1, EG, f"clutch:{'regal_ware' if k < .7 else 'kiste_holz'}[facing={S.i}]"); S.s(t, 1, EG + 1, f"clutch:{'regal_ware' if k < .7 else 'karton'}[facing={S.i}]")
             r.random() < .4 and efeu(S, r.randrange(0, max(1, n - 4)), EG, EG + 3)
     quer = vorne in ('north', 'south'); L = (z1 - z0 if quer else x1 - x0)                                                   # Pultdach, steigt nach hinten
     for k in range(-2, L + 2):
@@ -419,9 +419,7 @@ def gruen(x, z, r, wald=False):
 
 # ── Straßenmöbel ──
 def laterne(x, z, dx=0, dz=0):
-    s(x, EG, z, 'polished_blackstone'); q(x, EG + 1, z, x, EG + 5, z, 'polished_blackstone_wall')
-    if dx or dz: s(x, EG + 6, z, 'polished_blackstone_slab[type=bottom]'); s(x + dx, EG + 6, z + dz, 'polished_blackstone_slab[type=bottom]'); a(x + dx, EG + 5, z + dz, 'lantern[hanging=true]') if 0 else a(x + dx, EG + 5, z + dz, 'sea_lantern')
-    else: s(x, EG + 6, z, 'sea_lantern'); s(x, EG + 7, z, 'polished_blackstone_slab[type=bottom]')
+    f = {(0, -1): 'north', (0, 1): 'south', (-1, 0): 'west', (1, 0): 'east'}.get((dx, dz), 'north'); s(x, EG, z, f'clutch:laterne_fuss[facing={f}]'); [s(x, y, z, f'clutch:laterne_mast[facing={f}]') for y in range(EG + 1, EG + 5)]; s(x, EG + 5, z, f'clutch:laterne_kopf[facing={f}]')
 AUTO = ['red', 'blue', 'white', 'black', 'light_gray', 'yellow', 'green', 'cyan', 'orange']
 def auto(x, z, quer, r, farbe=None):
     """geparktes Auto, 6 lang, 3 breit"""
@@ -438,7 +436,7 @@ def auto(x, z, quer, r, farbe=None):
     return True
 def bank(x, z, f):
     dx, dz = (1, 0) if f in ('north', 'south') else (0, 1)
-    for k in range(3): a(x + dx * k, EG, z + dz * k, f'spruce_stairs[facing={f}]')
+    for k in range(3): a(x + dx * k, EG, z + dz * k, f'clutch:bank_holz[facing={GEG[f]}]')
 
 def verbinden():
     """Zäune, Mauern, Scheiben und Gitter an ihre Nachbarn anschließen"""

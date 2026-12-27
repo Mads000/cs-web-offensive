@@ -87,6 +87,7 @@ public class Clutch implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		Bloecke.anmelden();
 		FabricDefaultAttributeRegistry.register(TAETER, Figur.werte(20, 0.28)); FabricDefaultAttributeRegistry.register(GEISEL, Figur.werte(20, 0.32));
 		FabricDefaultAttributeRegistry.register(PASSANT, Figur.werte(20, 0.27)); FabricDefaultAttributeRegistry.register(PUPPE, Figur.werte(20, 0));
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("stadt"), StadtGenerator.CODEC);

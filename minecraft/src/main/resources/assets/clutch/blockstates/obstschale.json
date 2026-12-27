@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/obstschale"},"facing=east":{"model":"clutch:block/obstschale","y":90},"facing=south":{"model":"clutch:block/obstschale","y":180},"facing=west":{"model":"clutch:block/obstschale","y":270}}}

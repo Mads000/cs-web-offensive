@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/klimageraet"},"facing=east":{"model":"clutch:block/klimageraet","y":90},"facing=south":{"model":"clutch:block/klimageraet","y":180},"facing=west":{"model":"clutch:block/klimageraet","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/spind_oben"},"facing=east":{"model":"clutch:block/spind_oben","y":90},"facing=south":{"model":"clutch:block/spind_oben","y":180},"facing=west":{"model":"clutch:block/spind_oben","y":270}}}

@@ -25,7 +25,7 @@ import java.util.zip.Inflater;
 /** Die fertige Stadt: Blöcke je Chunk und alle Plätze, erzeugt von werkzeug/welt.py. */
 public final class Stadt {
 	/** Erhöhen, wenn sich die Stadt ändert: dann wird die gespeicherte Welt beim Start neu aufgebaut. */
-	public static final int FASSUNG = 2;
+	public static final int FASSUNG = 3;
 
 	public record Eingang(String name, String info, int[] ort, float yaw) { }
 	public record Plan(String id, String art, boolean nacht, List<Eingang> eingaenge, int[] sammeln, List<String> raeume, List<String> ruhig, int taeter, int geduld, int sollzeit, Map<String, List<int[]>> plaetze, int[] mitte) { }

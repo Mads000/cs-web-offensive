@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/oelfleck"},"facing=east":{"model":"clutch:block/oelfleck","y":90},"facing=south":{"model":"clutch:block/oelfleck","y":180},"facing=west":{"model":"clutch:block/oelfleck","y":270}}}

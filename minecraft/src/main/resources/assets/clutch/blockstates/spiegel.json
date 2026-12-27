@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/spiegel"},"facing=east":{"model":"clutch:block/spiegel","y":90},"facing=south":{"model":"clutch:block/spiegel","y":180},"facing=west":{"model":"clutch:block/spiegel","y":270}}}

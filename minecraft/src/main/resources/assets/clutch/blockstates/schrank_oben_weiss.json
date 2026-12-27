@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/schrank_oben_weiss"},"facing=east":{"model":"clutch:block/schrank_oben_weiss","y":90},"facing=south":{"model":"clutch:block/schrank_oben_weiss","y":180},"facing=west":{"model":"clutch:block/schrank_oben_weiss","y":270}}}

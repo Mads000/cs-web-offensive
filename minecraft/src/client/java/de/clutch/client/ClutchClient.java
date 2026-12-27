@@ -71,6 +71,7 @@ public class ClutchClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		for (var b : de.clutch.Bloecke.ALLE) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(b, net.minecraft.client.renderer.RenderType.cutoutMipped());
 		laden = taste("laden", GLFW.GLFW_KEY_R); rufen = taste("rufen", GLFW.GLFW_KEY_G); menue = taste("menue", GLFW.GLFW_KEY_K); karte = taste("karte", GLFW.GLFW_KEY_M); messer = taste("messer", GLFW.GLFW_KEY_V); Einstellungen.laden();
 		EntityRendererRegistry.register(Clutch.TAETER, k -> new FigurRenderer<>(k, "taeter")); EntityRendererRegistry.register(Clutch.GEISEL, k -> new FigurRenderer<>(k, "skin"));
 		EntityRendererRegistry.register(Clutch.PASSANT, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.PUPPE, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.DING, DingRenderer::new); EntityRendererRegistry.register(Clutch.WURF, WurfRenderer::new);

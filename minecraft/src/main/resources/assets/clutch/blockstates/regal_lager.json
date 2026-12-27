@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/regal_lager"},"facing=east":{"model":"clutch:block/regal_lager","y":90},"facing=south":{"model":"clutch:block/regal_lager","y":180},"facing=west":{"model":"clutch:block/regal_lager","y":270}}}

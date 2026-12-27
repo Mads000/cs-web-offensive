@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/tisch_holz"},"facing=east":{"model":"clutch:block/tisch_holz","y":90},"facing=south":{"model":"clutch:block/tisch_holz","y":180},"facing=west":{"model":"clutch:block/tisch_holz","y":270}}}

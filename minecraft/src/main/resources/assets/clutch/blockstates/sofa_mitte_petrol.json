@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/sofa_mitte_petrol"},"facing=east":{"model":"clutch:block/sofa_mitte_petrol","y":90},"facing=south":{"model":"clutch:block/sofa_mitte_petrol","y":180},"facing=west":{"model":"clutch:block/sofa_mitte_petrol","y":270}}}

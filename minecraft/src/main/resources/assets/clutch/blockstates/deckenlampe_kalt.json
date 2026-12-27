@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/deckenlampe_kalt"},"facing=east":{"model":"clutch:block/deckenlampe_kalt","y":90},"facing=south":{"model":"clutch:block/deckenlampe_kalt","y":180},"facing=west":{"model":"clutch:block/deckenlampe_kalt","y":270}}}

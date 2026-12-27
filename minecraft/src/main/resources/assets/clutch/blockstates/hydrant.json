@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/hydrant"},"facing=east":{"model":"clutch:block/hydrant","y":90},"facing=south":{"model":"clutch:block/hydrant","y":180},"facing=west":{"model":"clutch:block/hydrant","y":270}}}

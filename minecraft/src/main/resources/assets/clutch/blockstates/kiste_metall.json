@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/kiste_metall"},"facing=east":{"model":"clutch:block/kiste_metall","y":90},"facing=south":{"model":"clutch:block/kiste_metall","y":180},"facing=west":{"model":"clutch:block/kiste_metall","y":270}}}

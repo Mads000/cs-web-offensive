@@ -1,0 +1,1 @@
+{"textures":{"b_brett":"clutch:block/b_brett","particle":"clutch:block/b_brett"},"elements":[{"from":[0,1,15],"to":[16,15,16],"faces":{"north":{"texture":"#b_brett","uv":[0,0,16,16]}}}]}

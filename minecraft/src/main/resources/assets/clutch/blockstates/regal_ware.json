@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/regal_ware"},"facing=east":{"model":"clutch:block/regal_ware","y":90},"facing=south":{"model":"clutch:block/regal_ware","y":180},"facing=west":{"model":"clutch:block/regal_ware","y":270}}}

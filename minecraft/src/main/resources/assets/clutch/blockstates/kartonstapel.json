@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/kartonstapel"},"facing=east":{"model":"clutch:block/kartonstapel","y":90},"facing=south":{"model":"clutch:block/kartonstapel","y":180},"facing=west":{"model":"clutch:block/kartonstapel","y":270}}}

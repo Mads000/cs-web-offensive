@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/tasse"},"facing=east":{"model":"clutch:block/tasse","y":90},"facing=south":{"model":"clutch:block/tasse","y":180},"facing=west":{"model":"clutch:block/tasse","y":270}}}

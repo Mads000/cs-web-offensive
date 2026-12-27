@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/tischmitte_hell"},"facing=east":{"model":"clutch:block/tischmitte_hell","y":90},"facing=south":{"model":"clutch:block/tischmitte_hell","y":180},"facing=west":{"model":"clutch:block/tischmitte_hell","y":270}}}

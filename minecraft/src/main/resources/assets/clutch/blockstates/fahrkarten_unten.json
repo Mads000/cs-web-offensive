@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/fahrkarten_unten"},"facing=east":{"model":"clutch:block/fahrkarten_unten","y":90},"facing=south":{"model":"clutch:block/fahrkarten_unten","y":180},"facing=west":{"model":"clutch:block/fahrkarten_unten","y":270}}}

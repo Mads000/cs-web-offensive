@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/buerostuhl"},"facing=east":{"model":"clutch:block/buerostuhl","y":90},"facing=south":{"model":"clutch:block/buerostuhl","y":180},"facing=west":{"model":"clutch:block/buerostuhl","y":270}}}

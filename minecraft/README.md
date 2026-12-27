@@ -1,6 +1,6 @@
 # Clutch für Minecraft
 
-Fabric-Mod für die Java Edition 1.21.1: die ganze offene Stadt aus Blöcken, die Zentrale, neun Missionen, zehn Skins, sieben Waffen und eigene Lichteffekte.
+Fabric-Mod für die Java Edition 1.21.1: die ganze offene Stadt aus Blöcken, die Zentrale, neun Missionen, zehn Skins, neun Waffen, Granaten, Butterfly, eigene Oberflächen und Möbel und eigene Lichteffekte.
 
 ## Installieren
 1. Fabric für Minecraft 1.21.1 installieren (fabricmc.net).
@@ -11,11 +11,13 @@ Die Stadt liegt in einer eigenen Welt (`clutch-stadt`), andere Welten bleiben un
 Läuft es zu langsam: Einstellungen, Lichteffekte auf „Mittel“ oder „Aus“.
 
 ## Tasten
-Linksklick schießen, Rechtsklick zielen, R nachladen, G „Hände hoch!“, E benutzen (Missionstisch, Skins, Waffen, Geiseln, Beweise), 1 bis 3 Waffe, M Stadtkarte, K Missionen.
+Linksklick schießen, Rechtsklick zielen, R nachladen, G „Hände hoch!“, E benutzen (Missionstisch, Skins, Waffen, Geiseln, Beweise), 1 und 2 Waffe, 3 Butterfly, 4 bis 6 Granaten, V zustechen, M Stadtkarte, K Missionen.
 Befehle: `/clutch`, `/clutch zentrale`, `/clutch abbruch`.
 
 ## Bauen
 `gradle build` mit Gradle 9.9 und Java 25. Das Ergebnis liegt in `build/libs`.
 
 - `werkzeug/welt.py` baut aus `stadt.json.gz` (Daten der Riesenmap aus `public/js/game.js`) die ganze Stadt, das Lampenlicht, die Einsatzpläne und die Karte. Danach `Stadt.FASSUNG` erhöhen, damit vorhandene Welten neu gebaut werden. `bau.py` enthält Häuser, Bäume und Schriftzüge, `moebel.py` die Einrichtung.
+- `werkzeug/texturen.py` malt die Oberflächen, `werkzeug/bloecke.py` baut die Möbelblöcke. Beide vor `welt.py` ausführen.
+- `werkzeug/paket.py <Zielordner>` packt nach `gradle build` die fertige ZIP mit Installer.
 - `werkzeug/dateien.py` erzeugt Waffenmodelle, Lackierungen, Figuren, Töne und Texte.

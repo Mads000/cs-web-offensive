@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/schreibtisch"},"facing=east":{"model":"clutch:block/schreibtisch","y":90},"facing=south":{"model":"clutch:block/schreibtisch","y":180},"facing=west":{"model":"clutch:block/schreibtisch","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/kommode"},"facing=east":{"model":"clutch:block/kommode","y":90},"facing=south":{"model":"clutch:block/kommode","y":180},"facing=west":{"model":"clutch:block/kommode","y":270}}}

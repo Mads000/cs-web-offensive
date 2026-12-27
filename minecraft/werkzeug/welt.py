@@ -72,6 +72,34 @@ def boden_fuer(n, l):
 TAPETE = [('spruce_planks', 'white_terracotta'), ('dark_oak_planks', 'light_gray_terracotta'), ('birch_planks', 'calcite'), ('mangrove_planks', 'white_terracotta'), ('oak_planks', 'smooth_sandstone'), ('stripped_dark_oak_wood', 'cyan_terracotta'), ('spruce_planks', 'green_terracotta')]
 KALT = ('white_concrete', 'light_blue_terracotta'); PLAETZE = {}; ORTE = {}
 
+# Was an freien Wänden steht, je nach Raumname: (Möbel unten, Möbel darüber), Bilder und Kleinkram
+WANDSTUECKE = [(('küche', 'pausen', 'café', 'cafe', 'personal', 'wohnküche'), [('regal_ware', 'regal_ware'), ('pflanze_busch', None), (None, 'bild_2'), ('snack_unten', 'snack_oben'), ('getraenke_unten', 'getraenke_oben'), (None, 'pinnwand')]),
+ (('büro', 'direktion', 'chef', 'sekretariat', 'archiv', 'beratung', 'stellwerk', 'leitstand', 'kundenb', 'schwestern'), [('aktenschrank', 'pflanze_klein'), ('regal_akten', 'regal_akten'), ('aktenschrank', 'drucker'), (None, 'pinnwand'), (None, 'bild_1'), ('pflanze_gross', None), ('regal_buecher', 'regal_buecher'), ('heizung', None)]),
+ (('schlaf', 'kinder', 'gäste', 'dach'), [('kommode', 'tischlampe'), ('schrank_unten_holz', 'schrank_oben_holz'), ('schrank_unten_weiss', 'schrank_oben_weiss'), (None, 'bild_0'), (None, 'bild_3'), ('regal_buecher', 'regal_buecher'), ('pflanze_gross', None), ('kleiderstange', None), ('heizung', None)]),
+ (('bad', 'dusch', 'sauna'), [('waschbecken', 'spiegel'), ('waschbecken', 'spiegel'), ('toilette', None), (None, 'handtuch'), ('waeschekorb', None), ('waschmaschine', 'waeschestapel')]),
+ (('station', 'aufnahme', 'röntgen', 'operation', 'pathologie'), [('medizinschrank', 'medizinschrank'), (None, 'roentgenbild'), ('labortisch', 'glaeser'), ('rollstuhl', None), ('heizung', None)]),
+ (('labor', 'pflanz', 'trocken', 'wäsch', 'pack'), [('labortisch', 'mikroskop'), ('labortisch', 'glaeser'), ('regal_lager', 'regal_lager'), ('fass_blau', None), ('waeschekorb', None), (None, 'schaltkasten'), ('karton', None)]),
+ (('garage', 'technik', 'keller', 'lager', 'vorrat', 'tresor'), [('regal_lager', 'regal_lager'), ('werkbank', None), ('kiste_holz', 'karton'), ('reifenstapel', None), (None, 'schaltkasten'), ('kiste_metall', None), ('fass_rot', None)]),
+ (('halle', 'galerie', 'flur', 'diele', 'foyer', 'empore', 'eingang'), [('pflanze_gross', None), (None, 'bild_0'), (None, 'bild_1'), (None, 'bild_3'), ('wartebank', None), (None, 'garderobe'), ('heizung', None), (None, 'pinnwand')]),
+ (('',), [('regal_buecher', 'regal_buecher'), ('kommode', 'fernseher'), ('kommode', 'pflanze_klein'), (None, 'bild_0'), (None, 'bild_2'), (None, 'bild_1'), ('pflanze_gross', None), ('stehlampe_unten', 'stehlampe_oben'), ('heizung', None), ('sessel_senf', None), ('sessel_petrol', None)])]
+def einrichten(k, K, N, lo, hi, X, Z, zn, HN, r):
+    """stellt an freie Wandstücke noch passende Möbel, Bilder und Pflanzen; vor Türen und Treppen bleibt alles frei"""
+    alt = K.get('alt') or K.get('verfallen')
+    for l, L, y in ((0, lo, EG), (1, hi, OG)):
+        for (ll, cx, cy), n in list(zn.items()):
+            if ll != l or (cx, cy) not in HN or ch(L, cx, cy) not in '._ABf': continue
+            if any(ch(L, cx + i, cy + j) in 'D123456789' for i in (-1, 0, 1) for j in (-1, 0, 1)): continue
+            for dx, dy, f in ((0, -1, 'south'), (0, 1, 'north'), (-1, 0, 'east'), (1, 0, 'west')):
+                c = ch(L, cx + dx, cy + dy)
+                if c not in '#W' or r.random() < (.72 if alt else .3): continue
+                for i in ((0, 1) if r.random() < .3 else (r.randint(0, 1),)):
+                    px, pz = (X(cx) + i, Z(cy) + (0 if dy < 0 else 1)) if dy else (X(cx) + (0 if dx < 0 else 1), Z(cy) + i); vx, vz = px - dx, pz - dy
+                    if not (leer(px, y, pz) and leer(px, y + 1, pz) and voll(g(px, y - 1, pz)) and leer(vx, y, vz) and leer(vx, y + 1, vz) and leer(vx - dx, y, vz - dy) and leer(vx - dx * 2, y, vz - dy * 2)): continue
+                    if not voll(g(px + dx, y, pz + dy)): continue
+                    unten, oben = r.choice(next(v for w, v in WANDSTUECKE if any(t in n.lower() for t in w)))
+                    if k == 'de_altstadt' and unten and ('snack' in unten or 'getraenke' in unten): unten, oben = 'kiste_holz', 'karton'
+                    if oben and not voll(g(px + dx, y + 1, pz + dy)) and (not unten or oben[-4:] == 'oben' or 'regal' in oben): continue
+                    unten and s(px, y, pz, f'clutch:{unten}[facing={f}]'); oben and s(px, y + 1, pz, f'clutch:{oben}[facing={f}]')
 def ort(k):
     K, o = K_[k], O[k]; N = len(K['lo']); lo, hi, top = K['lo'], K['hi'], K['top']; X = lambda c: bx(o['c'] + c); Z = lambda c: bx(o['r'] + c); r = random.Random(k); halle = K.get('halle'); st0 = STIL[k]; HH = 12 if halle else 5
     H = [h for h in K['haus'] if not h[4]]; innenH = lambda x, y: next((h for h in H if h[0] <= x <= h[2] and h[1] <= y <= h[3]), None); HN = {(x, y): h for h in H for x in range(h[0], h[2] + 1) for y in range(h[1], h[3] + 1)}
@@ -255,6 +283,7 @@ def ort(k):
                 if (x * 7 + z * 3) % 41 == 0 and t == 4: s(x, y, z, 'moss_carpet')
         huelle(a0 - 1, EG - 1, b0 - 1, a1 + 1, EG - 1, b1 + 1, 'white_concrete'); q(a0 + 5, EG - 2, b0 - 1, a1, EG - 2, b0 - 1, 'light_blue_concrete'); q(a0 + 5, EG - 2, b1 + 1, a1, EG - 2, b1 + 1, 'light_blue_concrete')
     for m in K['moebel']: moebel(K, k, X, Z, lo, hi, m, r)
+    if not halle: einrichten(k, K, N, lo, hi, X, Z, zn, HN, r)
     # Bäume und Felsen auf der Karte
     for y in range(N):
         for x in range(N):
@@ -271,7 +300,7 @@ def ort(k):
                     if ch(L, x, z) in '._ABf' and voll(g(X(x), y + 1, Z(z))) and leer(X(x), y, Z(z)) and leer(X(x), y - 1, Z(z)):
                         alt = K.get('alt') or K.get('verfallen')
                         if alt and r.random() < .55: break
-                        s(X(x), y, Z(z), 'lantern[hanging=true]' if k in ('de_altstadt', 'de_wald', 'de_wohn', 'de_villa') or alt else 'sea_lantern' if 0 else 'sea_lantern'); break
+                        s(X(x), y, Z(z), 'lantern[hanging=true]' if k in ('de_altstadt', 'de_wald') or alt else 'clutch:haengelampe[facing=north]' if k in ('de_wohn', 'de_villa') else 'sea_lantern' if halle or y > EG + 5 and k == 'de_bahnhof' else 'clutch:deckenlampe_kalt[facing=north]' if k == 'de_labor' else 'clutch:deckenlampe[facing=north]'); break
     mi = [m for m in D['miss'].values() if m['map'] == k]
     for m in mi:
         for q_ in (m.get('laternen') or []):
@@ -438,15 +467,15 @@ def zentrale():
     for z in range(z1 + 3, z1 + 14, 4):
         for x in (mx - 3, mx + 4): a(x, EG, z, 'polished_blackstone_wall'); a(x, EG + 1, z, 'lantern')
     # Missionstisch: großer leuchtender Lagetisch, dahinter die Bildwand
-    tz = zh + 7; q(mx - 4, EG, tz - 2, mx + 5, EG, tz + 1, 'polished_blackstone'); q(mx - 3, EG, tz - 1, mx + 4, EG, tz, 'sea_lantern'); q(mx - 3, EG + 1, tz - 1, mx + 4, EG + 1, tz, 'light_blue_carpet')
-    for x, z in ((mx - 2, tz - 1), (mx + 1, tz), (mx + 3, tz - 1), (mx, tz - 1), (mx - 1, tz)): s(x, EG + 1, z, r.choice(['potted_fern', 'candle[candles=1,lit=true]', 'redstone_torch[lit=true]']))
+    tz = zh + 7; q(mx - 3, EG, tz - 1, mx + 4, EG, tz, 'clutch:lagetisch[facing=south]')
+    for x, z in ((mx - 2, tz - 1), (mx + 1, tz), (mx + 3, tz - 1), (mx, tz - 1), (mx - 1, tz)): s(x, EG + 1, z, 'clutch:%s[facing=south]' % r.choice(['papiere', 'laptop', 'tasse', 'telefon']))
     for x in range(w1 + 3, w2 - 2):
         for y in range(1, 6):
-            rand = x in (w1 + 3, w2 - 3) or y in (1, 5); k_ = (x - w1) // 5; s(x, EG + y, zh, 'black_concrete' if rand or (x - w1) % 9 == 3 else ['sea_lantern', 'verdant_froglight', 'light_blue_concrete', 'ochre_froglight', 'red_concrete'][(k_ + (y > 3)) % 5])
+            rand = x in (w1 + 3, w2 - 3) or y in (1, 5); k_ = (x - w1) // 5; s(x, EG + y, zh, 'black_concrete'); rand or (x - w1) % 9 == 3 or s(x, EG + y, zh + 1, 'clutch:%s[facing=south]' % ('lagekarte' if abs(x - mx) < 5 else 'kamerawand' if k_ % 2 else 'lagekarte'))
     ZEN['mission'] = [mx + .5, EG, tz + 0.0]; ZEN['start'] = [mx + .5, EG, z1 - 6 + .5]
     for sx_ in (w1 + 3, w2 - 7):                                               # Sitzecken und Pflanzen in der Halle
-        [s(sx_ + i, EG, z1 - 4, 'mangrove_stairs[facing=south]') for i in range(5)]; q(sx_ + 1, EG, z1 - 6, sx_ + 3, EG, z1 - 6, 'dark_oak_slab[type=top]'); s(sx_ + 2, EG + 1, z1 - 6, 'cake')
-        for zz in (z1 - 3, z1 - 20): s(sx_ - 1, EG, zz, 'composter'); s(sx_ - 1, EG + 1, zz, 'flowering_azalea')
+        [s(sx_ + i, EG, z1 - 4, f"clutch:sofa_{'rechts' if i == 0 else 'links' if i == 4 else 'mitte'}_rot[facing=north]") for i in range(5)]; q(sx_, EG, z1 - 7, sx_ + 4, EG, z1 - 5, 'clutch:teppich_grau[facing=north]'); q(sx_ + 1, EG, z1 - 6, sx_ + 3, EG, z1 - 6, 'clutch:couchtisch_dunkel[facing=north]')
+        for zz in (z1 - 3, z1 - 20): s(sx_ - 1, EG, zz, 'clutch:pflanze_gross[facing=south]')
     # Umkleide: Podeste für die Figuren (im Spiel stehen dort die Skins)
     ZEN['skins'] = []
     for i in range(5):
@@ -454,16 +483,16 @@ def zentrale():
             px = x0 + 3 + i * 4 + (1 if i > 2 else 0); huelle(px - 1, EG, zz - 1, px + 1, EG, zz + 1, 'smooth_quartz_slab[type=bottom]'); s(px, EG, zz, 'smooth_quartz_slab[type=bottom]'); q(px - 1, EG, zz + wand, px + 1, EG + 4, zz + wand, 'black_concrete'); q(px, EG + 1, zz + wand, px, EG + 3, zz + wand, 'red_concrete' if i % 2 else 'cyan_concrete'); s(px, EG + 4, zz + (1 if wand < 0 else -1) * -1, 'sea_lantern')
             vz = 1 if wand < 0 else -1; q(px - 2, EG + 4, zz + 3 * vz, px + 2, EG + 4, zz + 3 * vz, 'black_concrete'); q(px - 1, EG + 4, zz + 3 * vz, px + 1, EG + 4, zz + 3 * vz, 'sea_lantern'); s(px, B0, zz + 2 * vz, 'sea_lantern')   # Lichttraverse und Bodenstrahler vor jeder Figur
             ZEN['skins'].append([px + .5, EG + .5, zz + .5, yaw])
-    zm = (z0 + z1) // 2 - 3; q(x0 + 8, EG, zm, x0 + 14, EG, zm + 1, 'dark_oak_slab[type=top]'); [s(x, EG, zm - 1, 'warped_stairs[facing=south]') for x in range(x0 + 8, x0 + 15, 2)]; [s(x, EG, zm + 2, 'warped_stairs[facing=north]') for x in range(x0 + 8, x0 + 15, 2)]; s(x0 + 11, EG + 1, zm, 'candle[candles=4,lit=true]')
-    for z in range(z0 + 10, z1 - 10): z % 2 and (s(x0 + 1, EG, z, 'light_gray_concrete'), s(x0 + 1, EG + 1, z, 'light_gray_concrete'), a(x0 + 2, EG, z, 'iron_trapdoor[facing=east,open=true]'), a(x0 + 2, EG + 1, z, 'iron_trapdoor[facing=east,open=true]'))
+    zm = (z0 + z1) // 2 - 3; [s(x, EG, zm + i_, 'clutch:kleiderstange[facing=south]') for x in range(x0 + 8, x0 + 15) for i_ in (0, 1)]; [s(x, EG, zm - 2, 'clutch:hocker[facing=south]') for x in range(x0 + 8, x0 + 15, 2)]; [s(x, EG, zm + 3, 'clutch:hocker[facing=north]') for x in range(x0 + 8, x0 + 15, 2)]
+    for z in range(z0 + 10, z1 - 10): s(x0 + 1, EG, z, 'clutch:spind_unten[facing=east]'); s(x0 + 1, EG + 1, z, 'clutch:spind_oben[facing=east]')
     # Waffenkammer: Regalwand mit Rahmenplätzen, Werkbank
     ZEN['waffen'] = []
     for z in range(z0 + 3, z1 - 3):
         s(x1 - 1, EG, z, 'polished_blackstone'); [s(x1 - 1, EG + j, z, 'stripped_dark_oak_wood') for j in (1, 2, 3)]; s(x1 - 1, EG + 4, z, 'sea_lantern' if z % 3 == 0 else 'polished_blackstone')
     for i in range(9): ZEN['waffen'].append([x1 - 2, EG + 2, z0 + 6 + i * 4])
-    for z in range(z1 - 18, z1 - 7): s(w2 + 9, EG, z, ['smithing_table', 'crafting_table', 'fletching_table'][z % 3])
-    s(w2 + 9, EG + 1, z1 - 12, 'anvil[facing=north]'); s(w2 + 9, EG + 1, z1 - 9, 'lantern'); s(w2 + 9, EG + 1, z1 - 16, 'grindstone[face=floor,facing=east]')
-    for x in range(w2 + 4, x1 - 5, 3): q(x, EG, z0 + 2, x + 1, EG + 1, z0 + 2, 'barrel[facing=south]'); s(x, EG, z1 - 2, 'chest[facing=north,type=single]')
+    for z in range(z1 - 18, z1 - 7): s(w2 + 9, EG, z, 'clutch:tisch_holz[facing=west]')
+    s(w2 + 9, EG + 1, z1 - 12, 'clutch:kiste_metall[facing=west]'); s(w2 + 9, EG + 1, z1 - 9, 'clutch:tischlampe[facing=west]'); s(w2 + 9, EG + 1, z1 - 16, 'clutch:papiere[facing=west]'); [s(x1 - 2 if 0 else w2 + 1, EG, z_, 'clutch:werkbank[facing=east]') for z_ in range(z0 + 16, z0 + 22)]
+    for x in range(w2 + 4, x1 - 5, 3): q(x, EG, z0 + 2, x + 1, EG + 1, z0 + 2, 'clutch:regal_lager[facing=south]'); s(x, EG, z1 - 2, 'clutch:kiste_metall[facing=north]')
     ZEN['kammer'] = [w2 + 8, EG, z1 - 14]
     # Schießstand hinter der Bildwand
     q(w1, EG, z0 + 9, w1, EG + 2, z0 + 11, None); q(w2, EG, z0 + 9, w2, EG + 2, z0 + 11, None)
@@ -517,6 +546,7 @@ def park():
         if leer(x, EG, z) and V[B0, z, x] != nr('water[level=0]'): laterne(x, z) if i % 2 else bank(x, z, 'south' if math.sin(w) > 0 else 'north')
 GRUEN = {nr(b) for b in ('grass_block', 'moss_block', 'podzol', 'coarse_dirt', 'rooted_dirt')}
 def frei_gruen(x, z, k): return k <= x < SX - k and k <= z < SZ - k and not (V[EG:EG + 3, z - k:z + k + 1, x - k:x + k + 1] != 0).any() and all(V[B0, z + i, x + j] in GRUEN for i in (-1, 0, 1) for j in (-1, 0, 1))
+STRASSE = ['blumenkasten', 'blumenkasten', 'muelleimer', 'muelleimer', 'hydrant', 'briefkasten', 'parkuhr', 'zeitungen', 'container', 'poller', 'schaltkasten' if 0 else 'blumenkasten']
 def strassen():
     r = random.Random(77)
     for w in D['wege']:
@@ -531,7 +561,7 @@ def strassen():
             elif l > nb_ and w['art'] == 'str':
                 nb_ = l + 17; X_, Z_ = eb(-sd * br); 
                 if r.random() < .7 and all(leer(X_ + i, EG + j, Z_ + k) for i in (-1, 0, 1) for k in (-1, 0, 1) for j in range(9)) and not stra[Z_, X_]: baum(X_, Z_, r.choice(['kirsche', 'eiche', 'birke', 'eiche']), r); s(X_, B0, Z_, 'rooted_dirt'); [a(X_ + i, EG, Z_ + k, 'moss_carpet') for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-                elif leer(X_, EG, Z_): bank(X_, Z_, ('south' if tx * sd < 0 else 'north') if quer else ('west' if tz * sd < 0 else 'east')) if r.random() < .5 else (s(X_, EG, Z_, 'composter'), a(X_, EG + 1, Z_, 'flowering_azalea'))
+                elif leer(X_, EG, Z_): bank(X_, Z_, ('south' if tx * sd < 0 else 'north') if quer else ('west' if tz * sd < 0 else 'east')) if r.random() < .5 else (lambda f_: s(X_, EG, Z_, f'clutch:{r.choice(STRASSE)}[facing={f_}]'))(('south' if tx * sd < 0 else 'north') if quer else ('west' if tz * sd < 0 else 'east'))
             elif l > na and w['art'] == 'str' and max(abs(tx), abs(tz)) > .97:
                 na = l + r.randint(13, 40); X_, Z_ = eb((1 if r.random() < .5 else -1) * 4.2)
                 if math.hypot(X_ - W2(MITTE)[0], Z_ - W2(MITTE)[1]) > 28: auto(X_ - (3 if quer else 1), Z_ - (1 if quer else 3), quer, r)
@@ -592,7 +622,7 @@ for k in K_:
 haeuser(); sagen('Straßenhäuser'); zentrale(); sagen('Zentrale'); park(); bahn(); strassen(); platz(); ubahn_zu(); sagen('Straßen und Park'); natur(); huegel(); sagen('Natur'); verbinden(); sagen('Verbinden')
 
 # ── Begehbare Plätze ──
-FREI = np.array([b == 'air' or any(n in b for n in ('carpet', 'short_grass', 'fern', 'poppy', 'dandelion', 'daisy', 'cornflower', 'bluet', 'allium', 'petals', 'vine', 'tulip', 'lily', 'mushroom[', 'cobweb')) and 'potted' not in b and 'mushroom_' not in b for b in PAL]); VOLL = np.array([voll(b) or b.startswith('dirt_path') for b in PAL]); PLATTE = np.array(['slab[type=bottom]' in b for b in PAL]); GEFAHR = np.array(['campfire' in b or 'water' in b for b in PAL])
+FREI = np.array([b == 'air' or any(n in b for n in ('carpet', 'short_grass', 'fern', 'poppy', 'dandelion', 'daisy', 'cornflower', 'bluet', 'allium', 'petals', 'vine', 'tulip', 'lily', 'mushroom[', 'cobweb', 'clutch:teppich', 'clutch:kabel', 'clutch:gully', 'clutch:oelfleck', 'clutch:bild_', 'clutch:deckenlampe', 'clutch:haengelampe', 'clutch:wandlampe')) and 'potted' not in b and 'mushroom_' not in b for b in PAL]); VOLL = np.array([voll(b) or b.startswith('dirt_path') for b in PAL]); PLATTE = np.array(['slab[type=bottom]' in b for b in PAL]); GEFAHR = np.array(['campfire' in b or 'water' in b for b in PAL])
 def hoehen(x, z, y0=EG - 3, y1=DA + 3):
     r = []
     for y in range(y0, y1):
@@ -650,13 +680,13 @@ for cz in range((SZ + 15) // 16):
         q_ = np.zeros((SY, 16, 16), '>u2'); t = Q[:, cz * 16:cz * 16 + 16, cx * 16:cx * 16 + 16]; q_[:, :t.shape[1], :t.shape[2]] = t; teile.append(zlib.compress(q_.tobytes(), 9))
 with open(ZIEL + '/stadt.blk', 'wb') as f:
     f.write(struct.pack('>iiiii', (SX + 15) // 16, (SZ + 15) // 16, SY, Y0, len(pal)))
-    for b in pal: t = ('minecraft:' + b).encode(); f.write(struct.pack('>H', len(t)) + t)
+    for b in pal: t = (b if ':' in b else 'minecraft:' + b).encode(); f.write(struct.pack('>H', len(t)) + t)
     for t in teile: f.write(struct.pack('>i', len(t)))
     for t in teile: f.write(t)
 sagen(f'{os.path.getsize(ZIEL + "/stadt.blk") / 1e6:.1f} MB, {len(pal)} Blockarten, {(V > 0).sum() / 1e6:.1f} Mio Blöcke')
 
 # ── Lichtraum für den Shader: Himmelslicht und farbiges Lampenlicht, halbe Auflösung ──
-LAMPEN = [('ochre_froglight', (255, 190, 90)), ('verdant_froglight', (120, 255, 140)), ('pearlescent_froglight', (255, 215, 235)), ('shroomlight', (255, 160, 80)), ('glowstone', (255, 190, 100)), ('sea_lantern', (215, 235, 255)), ('redstone_lamp[lit=true]', (255, 180, 100)), ('lantern', (255, 175, 85)), ('campfire[', (255, 130, 45)), ('torch', (255, 165, 75)), ('candle', (210, 140, 70)), ('smoker[', (120, 70, 30)), ('furnace[', (120, 70, 30)), ('end_rod', (240, 230, 255))]
+MOEBEL = {b['name']: b for b in json.load(open(ZIEL + '/bloecke.json'))}; LAMPEN = [*[(f'clutch:{n}[', tuple(int(c * (.35 + .65 * b['licht'] / 15)) for c in ((215, 235, 255) if n in ('monitor', 'laptop', 'kamerawand', 'server_rack', 'fernseher', 'lagekarte', 'lagetisch', 'roentgenbild', 'oplampe', 'deckenlampe_kalt', 'kuehlschrank', 'spiegel', 'getraenke_oben', 'snack_oben') else (255, 195, 110)))) for n, b in MOEBEL.items() if b['licht']], ('ochre_froglight', (255, 190, 90)), ('verdant_froglight', (120, 255, 140)), ('pearlescent_froglight', (255, 215, 235)), ('shroomlight', (255, 160, 80)), ('glowstone', (255, 190, 100)), ('sea_lantern', (215, 235, 255)), ('redstone_lamp[lit=true]', (255, 180, 100)), ('lantern', (255, 175, 85)), ('campfire[', (255, 130, 45)), ('torch', (255, 165, 75)), ('candle', (210, 140, 70)), ('smoker[', (120, 70, 30)), ('furnace[', (120, 70, 30)), ('end_rod', (240, 230, 255))]
 def lichtraum():
     dicht = np.array([voll(b) or 'stairs' in b or 'slab' in b for b in PAL]); dicht &= np.array([not any(n in b for n in ('glass', 'lantern', 'light', 'leaves', 'lamp')) for b in PAL]); offen = ~dicht[V]; aus = []
     def fluten(F, n):
@@ -680,8 +710,12 @@ if '--ohne-licht' not in sys.argv:
 
 # ── Stadtkarte von oben (auch fürs Menü und die Minimap) ──
 FA = json.load(open(os.path.join(HIER, 'farben.json')))
+MOEBELFARBE = {}
 def farbe(b):
     n = b.split('[')[0]
+    if n.startswith('clutch:'):                                                # Mittelwert der ersten Modelltextur
+        if n not in MOEBELFARBE: t_ = json.load(open(f'{ZIEL}/../assets/clutch/models/block/{n[7:]}.json'))['textures']['particle'].split('/')[-1]; b_ = np.array(Image.open(f'{ZIEL}/../assets/clutch/textures/block/{t_}.png').convert('RGBA')).reshape(-1, 4); MOEBELFARBE[n] = tuple(b_[b_[:, 3] > 99][:, :3].mean(0))
+        return MOEBELFARBE[n]
     return FA.get(n) or FA.get(n.replace('_slab', '').replace('_stairs', '')) or FA.get(n.replace('_slab', 's').replace('_stairs', 's')) or FA.get(n.replace('_slab', '_planks').replace('_stairs', '_planks').replace('waxed_', '')) or FA.get(n.replace('waxed_', '').replace('_slab', '').replace('_stairs', '')) or next((FA[k] for k in FA if n.startswith(k)), (128, 128, 128))
 CF = np.array([farbe(b) for b in PAL], np.float32); ob = np.zeros((SZ, SX), int); 
 for y in range(SY): ob[V[y] != 0] = y
