@@ -51,9 +51,9 @@ void main() {
 			} else s = frei(p, sonne, 120);
 			s *= smoothstep(0.02, 0.35, nl) * (0.75 + 0.25 * nl);
 		}
-		vec3 schattig = mix(vec3(0.62, 0.72, 1.0), vec3(0.60, 0.66, 0.86), tag) * mix(0.95, 0.80, tag), hell = mix(vec3(1.0) + mond * 0.75, warm * 1.52, tag);
+		vec3 schattig = mix(vec3(0.62, 0.72, 1.0), vec3(0.60, 0.66, 0.86), tag) * mix(0.95, 0.94, tag), hell = mix(vec3(1.0) + mond * 0.75, warm * 1.52, tag);
 		vec3 aussen = mix(schattig, hell, s) * (0.92 + 0.08 * clamp(n.y, -1.0, 1.0));
-		vec3 lampe = pow(L.rgb, vec3(1.3)) * 1.5; float dunkel = 1.0 - himmelslicht * tag * 0.85;
+		vec3 lampe = pow(L.rgb, vec3(1.2)) * 2.4; lampe /= 1.0 + 1.1 * max(lampe.r, max(lampe.g, lampe.b)); float dunkel = 1.0 - himmelslicht * tag * (0.35 + 0.5 * s);
 		float mitte = max(max(L.r, L.g), L.b); vec3 ton = mitte > 0.02 ? mix(vec3(1.0), L.rgb / mitte, 0.55 * smoothstep(0.02, 0.4, mitte)) : vec3(1.0);
 		c *= mix(vec3(0.94, 0.95, 1.0) * ton, aussen * mix(ton, vec3(1.0), tag), himmelslicht); c += c * lampe * dunkel * 1.7;
 	}

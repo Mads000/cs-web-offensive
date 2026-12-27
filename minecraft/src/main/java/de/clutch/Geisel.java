@@ -21,6 +21,8 @@ public class Geisel extends Figur {
 		return InteractionResult.sidedSuccess(level().isClientSide);
 	}
 
+	private int haengt;
+	private net.minecraft.world.phys.Vec3 zuletzt = net.minecraft.world.phys.Vec3.ZERO;
 	@Override protected void customServerAiStep() {
 		super.customServerAiStep();
 		if (!Mission.gehoert(this)) { discard(); return; }
@@ -28,5 +30,10 @@ public class Geisel extends Figur {
 		if (lage() != FOLGT || p == null) return;
 		if (position().distanceToSqr(Mission.wagen()) < 49) { entityData.set(LAGE, SICHER); getNavigation().stop(); Mission.gerettet(); return; }
 		if (tickCount % 8 == 0) { if (distanceToSqr(p) > 9) getNavigation().moveTo(p, distanceToSqr(p) > 64 ? 1.25 : 1); else getNavigation().stop(); }
+		// Hängt die Geisel irgendwo fest, holt sie nach sechs Sekunden zum Spieler auf
+		if (tickCount % 40 == 0) {
+			haengt = distanceToSqr(p) > 36 && position().distanceToSqr(zuletzt) < 1 ? haengt + 1 : 0; zuletzt = position();
+			if (haengt >= 3 && p.onGround()) { haengt = 0; getNavigation().stop(); teleportTo(p.getX(), p.getY(), p.getZ()); }
+		}
 	}
 }

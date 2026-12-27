@@ -21,9 +21,23 @@ import java.util.List;
 final class Anzeige {
 	private record Taste(Component k, Component was) { }
 
+	private static Object welt;
+	private static long beginn, fertig;
+	/** Deckt das Bild beim Betreten der Stadt zu, bis die Umgebung wirklich da ist, und blendet dann weich ein. */
+	private static void einblenden(GuiGraphics g, Minecraft mc) {
+		long jetzt = net.minecraft.Util.getMillis();
+		if (welt != mc.level) { welt = mc.level; beginn = jetzt; fertig = 0; }
+		if (fertig == 0 && (jetzt - beginn > 5000 || jetzt - beginn > 900 && mc.levelRenderer.countRenderedSections() > 40 && mc.levelRenderer.hasRenderedAllSections())) fertig = jetzt;
+		ClutchClient.bedeckt = fertig == 0; float a = fertig == 0 ? 1 : 1 - (jetzt - fertig) / 700f; if (a <= 0.03f) return;
+		int b = g.guiWidth(), h = g.guiHeight(), d = (int) (a * 255) << 24; g.fill(0, 0, b, h, d | 0x0C1014); if (a < 0.2f) return;
+		Font f = mc.font; Component c = Component.literal("CLUTCH"); Stil.gross(g, f, c, b / 2 - f.width(c) * 2, h / 2 - 22, 4, d | 0xF2F4F6); g.fill(b / 2 - 40, h / 2 + 16, b / 2 + 40, h / 2 + 17, d | 0x2A3440);
+		int x = (int) ((jetzt / 6) % 110) - 30; g.fill(b / 2 - 40 + Mth.clamp(x, 0, 80), h / 2 + 16, b / 2 - 40 + Mth.clamp(x + 30, 0, 80), h / 2 + 17, d | Stil.AKZENT & 0xFFFFFF);
+	}
 	static void malen(GuiGraphics g) {
-		Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player;
-		if (p == null || mc.options.hideGui) return;
+		Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; if (!ClutchClient.bedeckt) anzeigen(g, mc, p); if (p != null && ClutchClient.stadt()) { g.flush(); Stil.alphaAn(); einblenden(g, mc); }
+	}
+	private static void anzeigen(GuiGraphics g, Minecraft mc, LocalPlayer p) {
+		if (p == null || mc.options.hideGui || mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) return;
 		Font f = mc.font; int b = g.guiWidth(), h = g.guiHeight(); boolean stadt = ClutchClient.stadt() && !p.isSpectator(); ItemStack st = p.getMainHandItem(); Stil.alphaAn();
 		if (stadt) { leben(g, f, p, h); tasten(g, f, mc, p, b, h); minimap(g, f, p, b); kompass(g, f, p, b); }
 		if (st.getItem() instanceof Waffe w) waffe(g, f, p, st, w, b, h); else if (stadt) g.drawString(f, Stil.t("haende"), b - 10 - f.width(Stil.t("haende")), h - 38, Stil.MATT);

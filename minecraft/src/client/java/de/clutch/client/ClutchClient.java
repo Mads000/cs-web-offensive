@@ -47,6 +47,8 @@ public class ClutchClient implements ClientModInitializer {
 
 	private static KeyMapping taste(String n, int t) { return KeyBindingHelper.registerKeyBinding(new KeyMapping("key.clutch." + n, InputConstants.Type.KEYSYM, t, "key.categories.clutch")); }
 	static void senden(int art, int a, int b) { ClientPlayNetworking.send(new Netz.Aktion(art, a, b)); }
+	/** Solange die Stadt noch lädt, liegt ein Ladebild über allem. */
+	public static boolean bedeckt;
 	public static boolean stadt() { return Stadt.ist(Minecraft.getInstance().level); }
 
 	public static boolean zielt() {

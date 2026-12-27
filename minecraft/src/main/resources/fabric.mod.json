@@ -3,7 +3,7 @@
   "id": "clutch",
   "version": "${version}",
   "name": "Clutch",
-  "description": "Clutch in Minecraft: Folge 1, Geiselnahme in der Altstadt.",
+  "description": "Clutch in Minecraft: offene Stadt, Zentrale, neun Missionen, Skins und eigene Lichteffekte.",
   "authors": ["Mads"],
   "environment": "*",
   "icon": "assets/clutch/icon.png",

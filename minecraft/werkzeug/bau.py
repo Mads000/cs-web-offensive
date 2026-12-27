@@ -457,3 +457,18 @@ def verbinden():
             st = ','.join(f"{n}={'low' if w else 'none'}" for n, w in v.items()) + f",up={'false' if grad else 'true'}"
         else: st = ','.join(f'{n}={str(bool(w)).lower()}' for n, w in v.items())
         V[y, z, x] = nr(PAL[i] + '[' + st + ']')
+
+# ── Schriftzüge aus Blöcken ──
+BUCHSTABEN = dict(A='.#.#.#####.##.#', Ä='#.#.#.#.#####.#', B='##.#.###.#.###.', C='####..#..#..###', E='####..##.#..###', G='####..#.##.####', H='#.##.#####.##.#', I='#####', K='#.##.###.#.##.#', L='#..#..#..#..###', N='#..###.##.###..##..#', O='####.##.##.####', R='##.#.###.#.##.#', S='####..###..####', T='###.#..#..#..#.', U='#.##.##.##.####', W='#...##...##.#.###.###...#', D='##.#.##.##.###.', F='####..##.#..#..')
+def textbreite(w): return sum(len(BUCHSTABEN[c]) // 5 + 1 for c in w) - 1
+def schriftzug(S, mitte, y, wort, farbe='ochre_froglight', grund='black_concrete', d=-1, rand=1):
+    """Leuchtschrift, fünf Blöcke hoch, auf einer Tafel; mitte = Mitte entlang der Seite, y = Unterkante der Schrift"""
+    b = textbreite(wort); vor = S.f in ('south', 'west'); t = int(round(mitte - (b - 1) / 2)); re = t + b - 1
+    for tt in range(t - 1 - rand, re + 2 + rand):
+        for yy in range(y - 1, y + 6): S.s(tt, d + 1, yy, grund)
+    u = 0
+    for c in wort:
+        m = BUCHSTABEN[c]; n = len(m) // 5
+        for i, z in enumerate(m):
+            if z == '#': S.s(t + u + i % n if vor else re - u - i % n, d, y + 4 - i // n, farbe)
+        u += n + 1

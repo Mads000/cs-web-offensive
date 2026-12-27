@@ -42,7 +42,7 @@ wahl(wald & (rauh > .8), ['podzol', 'podzol', 'coarse_dirt', 'grass_block', 'roo
 wahl(pfa & ~geh, ['dirt_path', 'dirt_path', 'packed_mud', 'gravel', 'coarse_dirt']); wahl(gas & ~stra, ['cobblestone', 'stone_bricks', 'andesite', 'stone_bricks', 'cracked_stone_bricks', 'mossy_stone_bricks', 'tuff_bricks'])
 gz, gx = np.mgrid[0:SZ, 0:SX]; fuge = (gx % 4 == 0) | (gz % 4 == 0)
 wahl(geh & ~fuge, ['smooth_stone', 'smooth_stone', 'light_gray_concrete']); wahl(geh & fuge, ['polished_andesite', 'andesite'])
-wahl(stra, ['gray_concrete'] * 9 + ['gray_concrete_powder', 'cyan_terracotta']); 
+wahl(stra, ['gray_concrete'] * 16 + ['gray_concrete_powder']); 
 nb = stra.copy(); nb[1:-1, 1:-1] = stra[1:-1, 1:-1] & stra[:-2, 1:-1] & stra[2:, 1:-1] & stra[1:-1, :-2] & stra[1:-1, 2:]; wahl(stra & ~nb, ['polished_blackstone', 'polished_deepslate'])
 for w in D['wege']:                                                             # Mittelstreifen
     if w['art'] != 'str': continue
@@ -79,7 +79,7 @@ def ort(k):
     zn = {}
     for l, a0, b0, a1, b1, n, *_ in K['zonen']:
         for y in range(b0, b1 + 1):
-            for x in range(a0, a1 + 1): zn[l, x, y] = n
+            for x in range(a0, a1 + 1): zn.setdefault((l, x, y), n)
     f4 = lambda x, y, y0, h, b: q(X(x), y0, Z(y), X(x) + 1, y0 + h - 1, Z(y) + 1, b)
     hof = {'de_altstadt': mix('cobblestone', 'stone_bricks', 'andesite', 'stone_bricks', 'cracked_stone_bricks', 'mud_bricks'), 'de_bank': mix('polished_andesite', 'polished_andesite', 'smooth_stone'), 'de_bahnhof': mix('stone_bricks', 'polished_andesite', 'andesite'), 'de_labor': mix('gray_concrete', 'cyan_terracotta', 'andesite'), 'de_lager': mix('gray_concrete', 'gray_concrete', 'gravel', 'cyan_terracotta', 'mossy_cobblestone'),
            'de_villa': mix('grass_block', 'grass_block', 'moss_block'), 'de_klinik': mix('grass_block', 'coarse_dirt', 'mossy_cobblestone', 'gravel', 'grass_block'), 'de_bad': mix('grass_block', 'cracked_stone_bricks', 'mossy_stone_bricks', 'gravel', 'grass_block')}.get(k)
@@ -96,7 +96,7 @@ def ort(k):
                     for j in (0, 1): a_, b_ = X(x) + i, Z(y) + j; s(a_, B0, b_, 'polished_andesite' if (a_ + b_) % 6 in (0, 1) and (a_ - b_) % 6 in (0, 1) else R.choice(['stone_bricks', 'andesite', 'stone_bricks']))
             elif hof: f4(x, y, B0, 1, hof)
     if K.get('pfade'):
-        for a0, b0, a1, b1, br in K['pfade']: q(X(min(a0, a1)) - 5 * br, B0, Z(min(b0, b1)) - 5 * br, X(max(a0, a1)) + 1 + 5 * br, B0, Z(max(b0, b1)) + 1 + 5 * br, mix('gray_concrete', 'gray_concrete', 'cyan_terracotta') if br else mix('stone_bricks', 'andesite', 'cobblestone'))
+        for a0, b0, a1, b1, br in K['pfade']: q(X(min(a0, a1)) - 5 * br, B0, Z(min(b0, b1)) - 5 * br, X(max(a0, a1)) + 1 + 5 * br, B0, Z(max(b0, b1)) + 1 + 5 * br, mix(*['gray_concrete'] * 14, 'gray_concrete_powder') if br else mix('stone_bricks', 'andesite', 'cobblestone'))
     if K.get('kurven'):
         m = Maske(); 
         for L, wg in zip(K['kurven'], K['wege']): m.zug([[o['c'] + e[0] / 1.5, o['r'] + e[1] / 1.5] for e in L], wg[0] / 1.5 / 2 + .5)
@@ -141,6 +141,7 @@ def ort(k):
             for z in range(z0, z1 + 1):
                 kk = (z - z0) % 16; q(x0, y1 + kk // 4, z, x1, y1 + kk // 4, z, f"{S_['d']}_slab[type={'top' if kk % 4 > 1 else 'bottom'}]"); (kk == 15) and (q(x0, y1, z, x1, y1 + 3, z, 'light_gray_stained_glass'), q(x0, y1 + 4, z, x1, y1 + 4, z, 'polished_deepslate'))
                 for x in (x0, x1): q(x, y1, z, x, y1 + kk // 4 - 1, z, S_['w'])
+            q(x0, y1, z1, x1, y1 + (z1 - z0) % 16 // 4 - 1, z1, S_['w'])
             for x in range(x0 + 8, x1 - 4, 14): q(x, y1 - 1, z0 + 2, x, y1 - 1, z1 - 2, 'iron_block'); [s(x, y1 - 2, z, 'redstone_lamp[lit=true]') for z in range(z0 + 6, z1 - 4, 9)]
             continue
         for y in range(h[1], h[3] + 1):
@@ -277,6 +278,89 @@ def ort(k):
             if ch(lo, q_[1], q_[0]) in '.KTAB' and leer(X(q_[1]), EG, Z(q_[0])) and leer(X(q_[1]), EG + 6, Z(q_[0])): laterne(X(q_[1]), Z(q_[0]))
     if k in ('de_bad', 'de_klinik', 'de_wald', 'de_lager'): verfall(k, H, X, Z, K, r)
     ORTE[k] = dict(zn=zn, lo=lo, hi=hi, X=X, Z=Z, N=N, K=K)
+def wahrzeichen(k):
+    """Eigene Gesichter für die großen Einsatzorte: Säulen und Kuppel, Uhrenturm, Schornsteine, Glasgewölbe, Leuchtschrift"""
+    K, o = K_[k], O[k]; h = next(h for h in K['haus'] if not h[4]); X = lambda c: bx(o['c'] + c); Z = lambda c: bx(o['r'] + c); x0, z0, x1, z1 = X(h[0]), Z(h[1]), X(h[2]) + 1, Z(h[3]) + 1; S_ = STIL[k][0]
+    N_, S__ = Seite('north', x0, z0, x1, z1), Seite('south', x0, z0, x1, z1); first = lambda x, z: max(y for y in range(SY) if V[y, z, x]); t_ = lambda c: (c - h[0]) * 2 - .5; mx, mz = (x0 + x1) // 2, (z0 + z1) // 2
+    def block(S, t0, t1, d0, d1, y0, y1, b):
+        for t in range(int(t0), int(t1) + 1):
+            for d in range(d0, d1 + 1):
+                for y in range(y0, y1 + 1): S.s(t, d, y, ruf(b))
+    if k == 'de_bank':
+        S, m = N_, t_(20); a0, a1 = int(m - 13.5), int(m + 13.5) + 1
+        block(S, a0 - 1, a1 + 1, -8, -1, B0, B0, 'smooth_quartz'); block(S, a0, a1, -7, -1, DA - 1, DA - 1, 'smooth_quartz')
+        for e in (4, 8, 12):
+            for vz in (-1, 1):
+                t0 = int(m + .5 + vz * e - (vz > 0)) - (vz < 0); t0 = int(round(m + vz * e - .5)); block(S, t0, t0 + 1, -7, -6, EG, DA - 2, 'quartz_pillar[axis=y]')
+                for yy, hf in ((EG, 'bottom'), (DA - 2, 'top')): [S.a(t, d, yy, 'quartz_slab[type=%s]' % hf) for t in range(t0 - 1, t0 + 3) for d in (-8, -5)]; [S.a(t, d, yy, 'quartz_slab[type=%s]' % hf) for t in (t0 - 1, t0 + 2) for d in (-7, -6)]
+        block(S, a0, a1, -7, -1, DA, DA + 6, 'smooth_quartz'); schriftzug(S, m, DA + 1, 'BANK', 'ochre_froglight', 'polished_deepslate', -8)
+        for t in range(a0 - 1, a1 + 2): S.s(t, -8, DA + 7, 'quartz_stairs[facing=%s,half=top]' % S.i); S.s(t, -8, DA - 1, 'quartz_stairs[facing=%s,half=top]' % S.i); block(S, t, t, -7, 0, DA + 7, DA + 7, 'smooth_quartz')
+        for i in range(8):                                                       # Giebelfeld
+            l_, r_ = a0 - 1 + 2 * i, a1 + 1 - 2 * i
+            if l_ > r_: break
+            block(S, l_, r_, -7, 0, DA + 8 + i, DA + 8 + i, 'smooth_quartz' if i % 7 else 'chiseled_quartz_block'); block(S, l_ + 2, r_ - 2, -7, -7, DA + 8 + i, DA + 8 + i, 'waxed_oxidized_cut_copper')
+            for t, f in ((l_, 'east'), (r_, 'west')): [S.s(t, d, DA + 8 + i, 'quartz_slab[type=bottom]') for d in range(-8, 1)]; S.s(t + (1 if f == 'east' else -1), -8, DA + 8 + i, 'quartz_slab[type=bottom]')
+        y = DA; ry = 10
+        for a_ in range(mx - ry, mx + ry + 1):                                   # Trommel und Kuppel
+            for b_ in range(mz - ry, mz + ry + 1):
+                e = math.hypot(a_ - mx, b_ - mz)
+                if 8.6 < e <= 9.6: q(a_, y, b_, a_, y + 10, b_, 'quartz_pillar[axis=y]' if round(math.degrees(math.atan2(b_ - mz, a_ - mx))) % 30 < 9 else 'smooth_quartz'); round(math.degrees(math.atan2(b_ - mz, a_ - mx))) % 30 >= 12 and q(a_, y + 7, b_, a_, y + 9, b_, 'light_blue_stained_glass')
+                if e <= 10.4: s(a_, y + 11, b_, 'smooth_quartz')
+                for j in range(10):
+                    if e <= math.sqrt(max(0, 9.4 ** 2 - (j * 1.0) ** 2)): s(a_, y + 12 + j, b_, 'waxed_oxidized_copper' if (round(math.degrees(math.atan2(b_ - mz, a_ - mx))) % 45) > 6 else 'waxed_oxidized_cut_copper')
+        q(mx - 1, y + 22, mz - 1, mx + 1, y + 24, mz + 1, 'smooth_quartz'); q(mx - 1, y + 23, mz, mx + 1, y + 23, mz, 'ochre_froglight'); q(mx, y + 23, mz - 1, mx, y + 23, mz + 1, 'ochre_froglight'); q(mx, y + 25, mz, mx, y + 26, mz, 'gold_block'); s(mx, y + 27, mz, 'lightning_rod')
+    if k == 'de_bahnhof':
+        S, m = N_, t_(20); c = int(m + .5); yt = DA + 26; w = S_['w']
+        for vz in (-1, 1):                                                       # Pfeiler neben dem Eingang, Eckhäuschen
+            t0 = c - 7 if vz < 0 else c + 5; block(S, t0, t0 + 1, -2, -1, EG, DA - 1, 'smooth_sandstone'); block(S, t0, t0 + 1, -2, -1, EG, EG, 'stone_bricks')
+            x_ = x0 if vz < 0 else x1 - 8; q(x_, DA, z0, x_ + 8, DA + 5, z0 + 8, w); q(x_, DA + 6, z0, x_ + 8, DA + 6, z0 + 8, 'smooth_sandstone'); gesims(x_, z0, x_ + 8, z0 + 8, DA + 5, 'smooth_sandstone'); walmdach(x_, z0, x_ + 8, z0 + 8, DA + 7, 'waxed_oxidized_cut_copper', 1, False, False)
+            for S2 in seiten(x_, z0, x_ + 8, z0 + 8): [S2.s(t, 0, y, 'light_blue_stained_glass' if y < DA + 4 else 'smooth_sandstone_stairs[facing=%s,half=top]' % S2.i) for t in (2, 3, 5, 6) for y in (DA + 2, DA + 3, DA + 4)]
+        xa, xb = x0 + c - 4, x0 + c + 4; za, zb = z0, z0 + 8; q(xa, DA, za, xb, yt, zb, w)
+        for S2 in seiten(xa, za, xb, zb):
+            for t in (0, 8): [S2.s(t, 0, y, 'smooth_sandstone' if (y // 2) % 2 else 'chiseled_sandstone') for y in range(DA, yt + 1)]
+            for t in (2, 3, 5, 6): [S2.s(t, 0, y, 'light_blue_stained_glass' if y % 5 else 'smooth_sandstone') for y in range(DA + 8, DA + 15)]
+            for t in range(1, 8):                                                # Zifferblatt 7 x 7
+                for y in range(yt - 8, yt - 1):
+                    e = math.hypot(t - 4, y - (yt - 5))
+                    if e < 3.7: S2.s(t, 0, y, 'polished_blackstone' if e > 2.9 else 'white_concrete'); S2.s(t, -1, y, 'smooth_sandstone_slab[type=bottom]') if e > 9 else None
+            S2.s(4, 0, yt - 5, 'black_concrete'); S2.s(4, 0, yt - 4, 'black_concrete'); S2.s(4, 0, yt - 3, 'black_concrete'); S2.s(5 if S2.f in ('south', 'west') else 3, 0, yt - 5, 'black_concrete')
+            for t in (3, 4, 5): S2.a(t, -1, yt - 1, 'sea_lantern' if t == 4 else 'smooth_sandstone_slab[type=top]')
+        gesims(xa, za, xb, zb, DA + 16, 'smooth_sandstone', 'smooth_sandstone_slab[type=bottom]'); gesims(xa, za, xb, zb, yt, 'smooth_sandstone'); walmdach(xa, za, xb, zb, yt + 1, 'waxed_oxidized_cut_copper', 1, False, False, 2); y = first(xa + 4, za + 4); q(xa + 4, y + 1, za + 4, xa + 4, y + 3, za + 4, 'waxed_oxidized_copper'); s(xa + 4, y + 4, za + 4, 'lightning_rod')
+        schriftzug(S, m, DA + 1, 'BAHNHOF', 'ochre_froglight', 'blue_concrete', -2); block(S, c - 16, c + 16, -1, 0, DA + 7, DA + 7, 'smooth_sandstone'); block(S, c - 16, c + 16, -4, -1, OG + 4, OG + 4, 'smooth_sandstone_slab[type=top]')
+    if k == 'de_labor':
+        for x_, z_, ho in ((x0 + 8, z0 + 9, 30), (x0 + 15, z0 + 9, 24)):
+            for y in range(DA, DA + ho): e = 2 if y < DA + ho * .45 else 1; huelle(x_ - e, y, z_ - e, x_ + e, y, z_ + e, 'white_concrete' if DA + ho - 8 < y < DA + ho - 4 else 'bricks' if (y * 7) % 5 else 'granite')
+            huelle(x_ - 2, DA + ho, z_ - 2, x_ + 2, DA + ho, z_ + 2, 'polished_granite'); s(x_, DA + ho - 2, z_, 'campfire[lit=true,signal_fire=true]'); s(x_, DA + ho - 3, z_, 'hay_block')
+        wassertank(x1 - 9, first(x1 - 7, z0 + 8) - 1, z0 + 7); schriftzug(N_, t_(12), DA + 1, 'WÄSCHEREI', 'sea_lantern', 'cyan_terracotta', -2); schriftzug(S__, t_(21), DA + 1, 'WÄSCHEREI', 'sea_lantern', 'cyan_terracotta', -2)
+    if k == 'de_klinik':
+        for S, c in ((N_, 20), (S__, 20)):
+            m = t_(c); a0 = int(m - 6.5); a1 = int(m + 7.5)
+            block(S, a0, a1, -8, -1, DA - 6, DA - 6, 'smooth_stone'); [S.s(t, -9, DA - 6, 'red_concrete' if (t // 2) % 2 else 'white_concrete') for t in range(a0, a1 + 1)]; [block(S, t, t + 1, -8, -7, EG, DA - 7, 'light_gray_concrete') for t in (a0, a1 - 1)]; [S.s(int(m + e), d, DA - 7, 'lantern[hanging=true]') for e in (-3, 4) for d in (-3,)]
+            schriftzug(S, m, DA + 1, 'KLINIK', 'ochre_froglight' if S.f == 'north' else 'redstone_lamp[lit=false]', 'light_gray_concrete', -2)
+            x_ = int(m) + 1
+            for i in range(-2, 3):
+                for j in range(-2, 3):
+                    if abs(i) < 1 or abs(j) < 1: S.s(x_ + i, -1, DA + 10 + j, 'red_concrete')
+            block(S, x_ - 3, x_ + 3, 0, 0, DA + 7, DA + 13, 'white_concrete')
+    if k == 'de_bad':
+        c0, r0, c1, r1 = K['becken']; a0, a1 = X(c0) - 3, X(c1) + 4; mz_ = (Z(r0) + Z(r1) + 1) / 2; ra = min(12, (Z(r1) - Z(r0)) / 2 + 4); rr = random.Random(3)
+        for x in range(a0, a1 + 1):
+            rippe = (x - a0) % 5 == 0 or x in (a0, a1)
+            for i in range(-int(ra) - 1, int(ra) + 2):
+                for j in range(0, int(ra) + 2):
+                    e = math.hypot(i, j)
+                    if x in (a0, a1) and e <= ra + .3 or ra - .7 < e <= ra + .3: rr.random() > (.12 if not rippe else 0) and s(x, DA + 1 + j, int(mz_ + i), 'white_concrete' if rippe and (x not in (a0, a1) or e > ra - .7 or i % 4 == 0) else 'light_blue_stained_glass')
+        q(a0, DA, int(mz_ - ra) - 1, a1, DA, int(mz_ + ra) + 1, 'white_concrete'); schriftzug(N_, t_(20), DA + 1, 'HALLENBAD', 'sea_lantern', 'blue_concrete', -2); schriftzug(S__, t_(23), DA + 1, 'HALLENBAD', 'sea_lantern', 'blue_concrete', -2)
+    if k == 'de_lager':
+        for S in (N_, S__): schriftzug(S, S.n / 2, EG + 6, 'LAGER', 'ochre_froglight', 'polished_deepslate')
+        for i in range(3):                                                       # Silos vor der Westwand
+            xm, zm = x0 - 6, z0 + 12 + i * 10
+            if fest(xm - 4, zm - 4, xm + 4, zm + 4): continue
+            for a_ in range(-4, 5):
+                for b_ in range(-4, 5):
+                    e = math.hypot(a_, b_)
+                    if 3.3 < e <= 4.3: [s(xm + a_, y, zm + b_, 'iron_block' if y % 6 == 0 else 'light_gray_concrete') for y in range(EG, EG + 19)]
+                    for j in range(4): e <= 4.3 - j * 1.2 and s(xm + a_, EG + 19 + j, zm + b_, 'waxed_weathered_cut_copper')
 def brunnen(a0, b0, a1, b1):
     for S in seiten(a0 - 1, b0 - 1, a1 + 1, b1 + 1):
         for t in range(1, S.n - 1): S.s(t, 0, EG, f'polished_andesite_stairs[facing={S.i}]')
@@ -368,6 +452,7 @@ def zentrale():
     for i in range(5):
         for zz, yaw, wand in ((z0 + 4, 0, -2), (z1 - 5, 180, 2)):
             px = x0 + 3 + i * 4 + (1 if i > 2 else 0); huelle(px - 1, EG, zz - 1, px + 1, EG, zz + 1, 'smooth_quartz_slab[type=bottom]'); s(px, EG, zz, 'smooth_quartz_slab[type=bottom]'); q(px - 1, EG, zz + wand, px + 1, EG + 4, zz + wand, 'black_concrete'); q(px, EG + 1, zz + wand, px, EG + 3, zz + wand, 'red_concrete' if i % 2 else 'cyan_concrete'); s(px, EG + 4, zz + (1 if wand < 0 else -1) * -1, 'sea_lantern')
+            vz = 1 if wand < 0 else -1; q(px - 2, EG + 4, zz + 3 * vz, px + 2, EG + 4, zz + 3 * vz, 'black_concrete'); q(px - 1, EG + 4, zz + 3 * vz, px + 1, EG + 4, zz + 3 * vz, 'sea_lantern'); s(px, B0, zz + 2 * vz, 'sea_lantern')   # Lichttraverse und Bodenstrahler vor jeder Figur
             ZEN['skins'].append([px + .5, EG + .5, zz + .5, yaw])
     zm = (z0 + z1) // 2 - 3; q(x0 + 8, EG, zm, x0 + 14, EG, zm + 1, 'dark_oak_slab[type=top]'); [s(x, EG, zm - 1, 'warped_stairs[facing=south]') for x in range(x0 + 8, x0 + 15, 2)]; [s(x, EG, zm + 2, 'warped_stairs[facing=north]') for x in range(x0 + 8, x0 + 15, 2)]; s(x0 + 11, EG + 1, zm, 'candle[candles=4,lit=true]')
     for z in range(z0 + 10, z1 - 10): z % 2 and (s(x0 + 1, EG, z, 'light_gray_concrete'), s(x0 + 1, EG + 1, z, 'light_gray_concrete'), a(x0 + 2, EG, z, 'iron_trapdoor[facing=east,open=true]'), a(x0 + 2, EG + 1, z, 'iron_trapdoor[facing=east,open=true]'))
@@ -503,7 +588,7 @@ def huegel():
     V[:, 0, :][1:] = np.where(V[:, 0, :][1:] == 0, nr('barrier'), V[:, 0, :][1:]); V[1:, -1, :] = np.where(V[1:, -1, :] == 0, nr('barrier'), V[1:, -1, :]); V[1:, :, 0] = np.where(V[1:, :, 0] == 0, nr('barrier'), V[1:, :, 0]); V[1:, :, -1] = np.where(V[1:, :, -1] == 0, nr('barrier'), V[1:, :, -1])
 
 for k in K_:
-    if k != 'sender': ort(k); sagen(k)
+    if k != 'sender': ort(k); k in ('de_bank', 'de_bahnhof', 'de_labor', 'de_klinik', 'de_bad', 'de_lager') and wahrzeichen(k); sagen(k)
 haeuser(); sagen('Straßenhäuser'); zentrale(); sagen('Zentrale'); park(); bahn(); strassen(); platz(); ubahn_zu(); sagen('Straßen und Park'); natur(); huegel(); sagen('Natur'); verbinden(); sagen('Verbinden')
 
 # ── Begehbare Plätze ──
