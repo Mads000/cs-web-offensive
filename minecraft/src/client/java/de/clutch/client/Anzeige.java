@@ -39,7 +39,7 @@ final class Anzeige {
 	}
 	private static void anzeigen(GuiGraphics g, Minecraft mc, LocalPlayer p) {
 		if (p == null || mc.options.hideGui || mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) return;
-		Font f = mc.font; int b = g.guiWidth(), h = g.guiHeight(); boolean stadt = ClutchClient.stadt() && !p.isSpectator(); ItemStack st = p.getMainHandItem(); Stil.alphaAn();
+		if (EditorMenue.stand != null) { EditorMenue.malen(g); return; } Font f = mc.font; int b = g.guiWidth(), h = g.guiHeight(); boolean stadt = ClutchClient.stadt() && !p.isSpectator(); ItemStack st = p.getMainHandItem(); Stil.alphaAn();
 		if (stadt) { leben(g, f, p, h); tasten(g, f, mc, p, b, h); minimap(g, f, p, b); kompass(g, f, p, b); }
 		visier(g, p, st, b, h); granaten(g, f, p, b, h);
 		if (st.getItem() instanceof Granate || st.getItem() instanceof de.clutch.Messer) { Component c = st.getHoverName(); g.drawString(f, c, b - 10 - f.width(c), h - 38, Stil.TEXT); }
@@ -114,7 +114,7 @@ final class Anzeige {
 		arbeit(g, f, s, b, h);
 	}
 	private static void arbeit(GuiGraphics g, Font f, Netz.Stand s, int b, int h) {
-		if (s.arbeit() > 0) { int x = b / 2 - 60, y = h / 2 + 24; g.drawCenteredString(f, Stil.t("entschaerfen"), b / 2, y, Stil.GELB); g.fill(x, y + 12, x + 120, y + 17, Stil.GRUND); g.fill(x + 1, y + 13, x + 1 + 118 * s.arbeit() / 100, y + 16, Stil.GELB); }
+		if (s.arbeit() > 0) { int x = b / 2 - 60, y = h / 2 + 24; g.drawCenteredString(f, s.mission() < 0 ? Stil.t("bleibdran") : Stil.t("entschaerfen"), b / 2, y, Stil.GELB); g.fill(x, y + 12, x + 120, y + 17, Stil.GRUND); g.fill(x + 1, y + 13, x + 1 + 118 * s.arbeit() / 100, y + 16, Stil.GELB); }
 	}
 	/** Nebenauftrag oder eigene Mission: Titel und der nächste Schritt. */
 	private static void werk(GuiGraphics g, Font f, Netz.Stand s, int b, int h) {
@@ -130,10 +130,11 @@ final class Anzeige {
 		Stil.kasten(g, x, y, br, hh, 0xD0101418); g.fill(x, y, x + 3, y + hh, Stil.GRUEN); g.drawString(f, Stil.roh(n.name()), x + 10, y + 5, Stil.GRUEN); for (int i = 0; i < 9; i++) { int k = da < t.length() ? 1 + Math.abs(Mth.floor(Mth.sin((ClutchClient.funkZeit + i * 7) * 0.9f) * 5)) : 1; g.fill(x + br - 40 + i * 3, y + 9 - k / 2, x + br - 38 + i * 3, y + 10 + k / 2, Stil.GRUEN); }
 		for (int i = 0; i < z.size(); i++) g.drawString(f, z.get(i), x + 10, y + 17 + i * 10, Stil.TEXT);
 	}
-	private static Component name(KeyMapping k) { return k == Minecraft.getInstance().options.keyAttack ? Stil.t("maus.links") : k == Minecraft.getInstance().options.keyUse ? Stil.t("maus.rechts") : k.getTranslatedKeyMessage(); }
+	static Component name(KeyMapping k) { return k == Minecraft.getInstance().options.keyAttack ? Stil.t("maus.links") : k == Minecraft.getInstance().options.keyUse ? Stil.t("maus.rechts") : k.getTranslatedKeyMessage(); }
 	/** Unten im Bild: was gerade mit welcher Taste geht. */
 	private static void tasten(GuiGraphics g, Font f, Minecraft mc, LocalPlayer p, int b, int h) {
 		Options o = mc.options;
+		if (Einrichten.laeuft()) { Component c = Einrichten.hinweis(); int l = f.width(c); Stil.kasten(g, b / 2 - l / 2 - 10, h - 64, l + 20, 20, 0xE0101418); g.drawString(f, c, b / 2 - l / 2, h - 58, Stil.GELB); }
 		if (ClutchClient.hinweis != null) { Component c = Stil.t(ClutchClient.hinweis); int l = f.width(c) + 26, x = b / 2 - l / 2, y = h - 62; Stil.kasten(g, x - 6, y - 4, l + 14, 21, 0xC0101418); g.fill(x - 6, y - 4, x - 4, y + 17, Stil.AKZENT); Stil.taste(g, f, name(o.keyInventory), c, x, y); }
 		if (!Einstellungen.hilfe) return;
 		if (p.getVehicle() instanceof de.clutch.Fahrzeug) { leiste(g, f, b, h, List.of(new Taste(Component.literal(taste(o.keyUp) + taste(o.keyLeft) + taste(o.keyDown) + taste(o.keyRight)), Stil.t("taste.gas")), new Taste(name(o.keyJump), Stil.t("taste.handbremse")), new Taste(name(ClutchClient.garage), Stil.t("taste.hupe")), new Taste(name(o.keyAttack), Stil.t("taste.schiessen")), new Taste(name(o.keyInventory), Stil.t("taste.aussteigen")), new Taste(name(ClutchClient.karte), Stil.t("taste.karte")))); return; }

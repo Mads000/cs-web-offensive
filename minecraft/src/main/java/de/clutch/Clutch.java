@@ -49,7 +49,7 @@ public class Clutch implements ModInitializer {
 
 	public static final SoundEvent TON_GEWEHR = ton("gewehr"), TON_LEISE = ton("leise"), TON_SCHROT = ton("schrot"), TON_PISTOLE = ton("pistole"),
 		TON_LEER = ton("leer"), TON_LADEN = ton("laden"), TON_ALARM = ton("alarm"),
-		TON_MAGRAUS = ton("magraus"), TON_MAGREIN = ton("magrein"), TON_VERSCHLUSS = ton("verschluss"), TON_STIFT = ton("stift"), TON_AUFPRALL = ton("aufprall"), TON_BLITZ = ton("blitz"), TON_RAUCH = ton("rauch"), TON_SPLITTER = ton("splitter"), TON_MESSER = ton("messer"), TON_KLAPPE = ton("klappe"), TON_MOTOR = ton("motor"), TON_BLECH = ton("blech"), TON_HUPE = ton("hupe"), TON_SIRENE = ton("sirene");
+		TON_MAGRAUS = ton("magraus"), TON_MAGREIN = ton("magrein"), TON_VERSCHLUSS = ton("verschluss"), TON_STIFT = ton("stift"), TON_AUFPRALL = ton("aufprall"), TON_BLITZ = ton("blitz"), TON_RAUCH = ton("rauch"), TON_SPLITTER = ton("splitter"), TON_MESSER = ton("messer"), TON_KLAPPE = ton("klappe"), TON_MOTOR = ton("motor"), TON_BLECH = ton("blech"), TON_HUPE = ton("hupe"), TON_SIRENE = ton("sirene"), TON_CLUB = ton("club"), TON_WALZE = ton("walze");
 
 	// Werte aus der Tabelle EINSATZ des Browserspiels: Schaden dort auf 100 Leben, hier auf 20. Takte: 20 je Sekunde.
 	public static final Waffe RAPTOR = waffe("raptor", new Waffe.Werte(9.6f, 1, 2, 30, 90, 48, 0.022f, 0.2f, 1.1f, true, 60, TON_GEWEHR));
@@ -67,6 +67,7 @@ public class Clutch implements ModInitializer {
 	public static final List<Waffe> AUSWAHL = List.of(RAPTOR, PHANTOM, BREACHER, REAPER, LONGBOW, TITAN), ZWEIT = List.of(WHISPER, STRIKER, GOLIATH);
 
 	public static final EntityType<Taeter> TAETER = figur("taeter", Taeter::new);
+	public static final EntityType<Kollege> KOLLEGE = figur("kollege", Kollege::new);
 	public static final EntityType<Geisel> GEISEL = figur("geisel", Geisel::new);
 	public static final EntityType<Passant> PASSANT = figur("passant", Passant::new);
 	public static final EntityType<Puppe> PUPPE = figur("puppe", Puppe::new);
@@ -90,7 +91,7 @@ public class Clutch implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Bloecke.anmelden();
-		FabricDefaultAttributeRegistry.register(TAETER, Figur.werte(20, 0.28)); FabricDefaultAttributeRegistry.register(GEISEL, Figur.werte(20, 0.32));
+		FabricDefaultAttributeRegistry.register(TAETER, Figur.werte(20, 0.28)); FabricDefaultAttributeRegistry.register(GEISEL, Figur.werte(20, 0.32)); FabricDefaultAttributeRegistry.register(KOLLEGE, Figur.werte(20, 0.34));
 		FabricDefaultAttributeRegistry.register(PASSANT, Figur.werte(20, 0.27)); FabricDefaultAttributeRegistry.register(PUPPE, Figur.werte(20, 0)); FabricDefaultAttributeRegistry.register(SCHEIBE, Figur.werte(20, 0));
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("stadt"), StadtGenerator.CODEC);
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("clutch"), FabricItemGroup.builder().title(Component.translatable("itemGroup.clutch"))
@@ -106,18 +107,20 @@ public class Clutch implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(Netz.Lage.TYP, Netz.Lage.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Funk.TYP, Netz.Funk.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Gespraech.TYP, Netz.Gespraech.CODEC);
+		PayloadTypeRegistry.playS2C().register(Netz.Editor.TYP, Netz.Editor.CODEC); PayloadTypeRegistry.playC2S().register(Netz.Editor.TYP, Netz.Editor.CODEC); ServerPlayNetworking.registerGlobalReceiver(Netz.Editor.TYP, (n, k) -> Editor.befehl(k.player(), n.was(), n.text()));
+		PayloadTypeRegistry.playS2C().register(Netz.Spiel.TYP, Netz.Spiel.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Punkt.TYP, Netz.Punkt.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Pruefung.TYP, Netz.Pruefung.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Schuss.TYP, (n, k) -> Schuetze.schuss(k.player(), n));
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Aktion.TYP, (n, k) -> aktion(k.player(), n));
 
-		ServerTickEvents.END_SERVER_TICK.register(s -> { Schuetze.takt(s); Mission.takt(); Leben.takt(s); Testmodus.takt(s); });
+		ServerTickEvents.END_SERVER_TICK.register(s -> { Schuetze.takt(s); Mission.takt(); Leben.takt(s); Editor.takt(); Testmodus.takt(s); });
 		ServerLifecycleEvents.SERVER_STARTED.register(Testmodus::pruefen);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Mission.vergessen(); Schuetze.leeren(); Wurf.leeren(); Leben.leeren(); Testmodus.leeren(); });
 		ServerPlayConnectionEvents.JOIN.register((h, aus, s) -> {
 			if (Stadt.ist(s.overworld())) { Leben.willkommen(h.player); Sicherung.melden(h.player); Testmodus.melden(h.player); } else h.player.sendSystemMessage(Component.translatable("clutch.willkommen"));
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { Mission.verlassen(h.player); Rede.vergessen(h.player); });
+		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { Casino.verlassen(h.player); Editor.verlassen(h.player); Mission.verlassen(h.player); Rede.vergessen(h.player); });
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, quelle, menge) -> !(e instanceof ServerPlayer && Testmodus.an(Testmodus.UNVERWUNDBAR)));
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, quelle, menge) -> !(e instanceof ServerPlayer p && Mission.umgefallen(p)));
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, quelle) -> Mission.gestorben(e));
@@ -125,6 +128,9 @@ public class Clutch implements ModInitializer {
 		UseBlockCallback.EVENT.register((p, welt, hand, treffer) ->
 			!p.isCreative() && (Stadt.ist(welt) ? !(welt.getBlockState(treffer.getBlockPos()).getBlock() instanceof DoorBlock) : p.getMainHandItem().getItem() instanceof Waffe) ? InteractionResult.FAIL : InteractionResult.PASS);
 
+		// Der Editor merkt sich, wo gebaut wird.
+		UseBlockCallback.EVENT.register((p, welt, hand, t) -> { if (!welt.isClientSide) { Editor.gebaut(p, t.getBlockPos()); Editor.gebaut(p, t.getBlockPos().relative(t.getDirection())); } return InteractionResult.PASS; });
+		net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((p, welt, hand, o, d) -> { if (!welt.isClientSide) Editor.gebaut(p, o); return InteractionResult.PASS; });
 		CommandRegistrationCallback.EVENT.register((d, zugriff, umgebung) -> d.register(Commands.literal("clutch")
 			.executes(k -> { ServerPlayNetworking.send(k.getSource().getPlayerOrException(), new Netz.Zeichen(Netz.MENUE)); return 1; })
 			.then(Commands.literal("zentrale").executes(k -> { aktion(k.getSource().getPlayerOrException(), new Netz.Aktion(Netz.HEIM, 0, 0)); return 1; }))
@@ -143,17 +149,22 @@ public class Clutch implements ModInitializer {
 			case Netz.AUTO -> { if (Stadt.ist(p.level())) Verkehr.kaufen(p, n.a(), n.b()); return; }
 			case Netz.ANTWORT -> { Rede.antwort(p, n.a(), n.b()); return; }
 			case Netz.LAMPE -> { net.minecraft.world.item.ItemStack s = p.getMainHandItem(); if (s.getItem() instanceof Waffe && Waffe.vorn(s) > 0) { s.set(AUFSATZ, Waffe.aufsatz(s) ^ 64); p.level().playSound(null, p.blockPosition(), TON_LEER, net.minecraft.sounds.SoundSource.PLAYERS, 0.4f, 1.7f); } return; }
+			case Netz.TUER -> { Auftrag.tuer(p, new net.minecraft.core.BlockPos(n.a() >> 12 & 4095, n.b(), n.a() & 4095)); return; }
+			case Netz.MODUS -> { if (Stadt.ist(p.level())) Modi.starten(p, n.a(), n.b()); return; }
+			case Netz.KAUFEN -> { if (Stadt.ist(p.level())) Wohnung.tun(p, n.a(), n.b()); return; }
+			case Netz.SPIELEN -> { if (Stadt.ist(p.level())) Casino.tun(p, n.a(), n.b()); return; }
 			case Netz.TEST -> { Testmodus.befehl(p, n.a(), n.b()); return; }
 			case Netz.ABBRUCH -> { Mission.abbrechen(p); return; }
 			default -> { }
 		}
-		if (!Stadt.ist(p.level()) || Mission.im(p)) return;
+		if (!Stadt.ist(p.level()) || Mission.im(p) || Editor.im(p)) return;
 		Sicherung.Profil f = Sicherung.profil(p);
 		switch (n.art()) {
 			case Netz.WAFFE -> { f.waffe = Sicherung.grenze(n.a(), AUSWAHL.size()); Leben.ausruesten(p, 0); }
 			case Netz.ZWEIT -> { f.zweit = Sicherung.grenze(n.a(), ZWEIT.size()); Leben.ausruesten(p, 1); }
 			case Netz.LACK -> { f.lack[Sicherung.grenze(n.a(), f.lack.length)] = Sicherung.grenze(n.b(), LACKE); Leben.ausruesten(p, p.getInventory().selected); }
 			case Netz.AUFSATZ -> { if (!Waffe.anbauen(p, f, n.a(), n.b() >> 4, n.b() & 15)) return; Leben.ausruesten(p, n.a() < AUSWAHL.size() ? 0 : 1); }
+			case Netz.SEITE -> f.mehr[Netz.SEITE_NR] = Sicherung.grenze(n.a(), 2);
 			case Netz.SKIN -> f.skin = Sicherung.grenze(n.a(), SKINS);
 			case Netz.UHR -> { Sicherung.von(p.server).uhr = Sicherung.grenze(n.a(), 3); Leben.uhr(p.serverLevel(), n.a()); }
 			case Netz.HEIM -> Leben.heim(p);

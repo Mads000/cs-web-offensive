@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/schild_kauf"},"facing=east":{"model":"clutch:block/schild_kauf","y":90},"facing=south":{"model":"clutch:block/schild_kauf","y":180},"facing=west":{"model":"clutch:block/schild_kauf","y":270}}}

@@ -17,6 +17,14 @@ class MotorTon extends AbstractTickableSoundInstance {
 		if (f.isRemoved() || f.getPassengers().isEmpty()) { f.ton = false; stop(); return; } x = f.getX(); y = f.getY(); z = f.getZ(); boolean ich = f.hasPassenger(Minecraft.getInstance().player); float v = Math.abs(f.tempo) / f.typ().spitze();
 		volume = Mth.lerp(0.2f, volume, ich ? 0.3f + v * 0.25f : 0.22f + v * 0.2f); pitch = Mth.lerp(0.15f, pitch, (f.motorrad() ? 1.0f : f.art() == Fahrzeug.TRANSPORTER ? 0.6f : 0.75f) + (v * 4 % 1.35f) * 0.42f + v * 0.35f);
 	}
+	/** Musik im Nachtclub: leise auf der Straße, laut am Pult. */
+	private static class Club extends AbstractTickableSoundInstance {
+		private static Club an;
+		Club() { super(Clutch.TON_CLUB, SoundSource.RECORDS, SoundInstance.createUnseededRandom()); looping = true; delay = 0; volume = 0.01f; int[] o = de.clutch.Stadt.A.club().pult(); x = o[0]; y = o[1] + de.clutch.Stadt.Y0; z = o[2]; attenuation = Attenuation.NONE; }
+		static double weit(Minecraft mc) { int[] o = de.clutch.Stadt.A.club().pult(); return Math.sqrt(mc.player.distanceToSqr(o[0], o[1] + de.clutch.Stadt.Y0, o[2])); }
+		@Override public boolean canStartSilent() { return true; }
+		@Override public void tick() { Minecraft mc = Minecraft.getInstance(); double d = mc.player == null || !ClutchClient.stadt() ? 99 : weit(mc); if (d > 60) { an = null; stop(); return; } volume = Mth.lerp(0.1f, volume, (float) Math.max(0.01, 0.55 * Math.pow(1 - d / 60, 1.6))); }
+	}
 	/** Startet für jedes besetzte Fahrzeug in der Nähe den Ton. */
-	static void takt(Minecraft mc) { if (mc.player.tickCount % 10 == 0) for (Fahrzeug f : mc.level.getEntitiesOfClass(Fahrzeug.class, mc.player.getBoundingBox().inflate(28), f -> !f.ton && !f.getPassengers().isEmpty())) { f.ton = true; mc.getSoundManager().play(new MotorTon(f)); } }
+	static void takt(Minecraft mc) { if (Club.an == null && Club.weit(mc) < 55) mc.getSoundManager().play(Club.an = new Club()); if (mc.player.tickCount % 10 == 0) for (Fahrzeug f : mc.level.getEntitiesOfClass(Fahrzeug.class, mc.player.getBoundingBox().inflate(28), f -> !f.ton && !f.getPassengers().isEmpty())) { f.ton = true; mc.getSoundManager().play(new MotorTon(f)); } }
 }

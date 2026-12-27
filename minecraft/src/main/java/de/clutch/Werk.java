@@ -18,14 +18,16 @@ import java.util.stream.Stream;
 
 /** Bauplan eines Auftrags: eigene Missionen (je eine Datei in clutch/missionen) und die Nebenaufträge der Stadt haben denselben Aufbau. */
 public final class Werk {
-	public static final String TAETER = "taeter", BOSS = "boss", GEISEL = "geisel", PERSON = "person", BEWEIS = "beweis", KOFFER = "koffer", ATTRAPPE = "attrappe", ZIEL = "ziel", SCHEIBE = "scheibe", FUNK = "funk", FAHRZEUG = "fahrzeug", FLUCHT = "flucht";
+	public static final String TAETER = "taeter", BOSS = "boss", GEISEL = "geisel", PERSON = "person", BEWEIS = "beweis", KOFFER = "koffer", ATTRAPPE = "attrappe", ZIEL = "ziel", SCHEIBE = "scheibe", FUNK = "funk", FAHRZEUG = "fahrzeug", FLUCHT = "flucht", TUER = "tuer", HALTEN = "halten", BEUTE = "beute", GESUCHTER = "gesuchter";
 	/** Alles, was man im Editor setzen kann, in der Reihenfolge der Auswahl. */
-	public static final List<String> ARTEN = List.of(TAETER, BOSS, GEISEL, PERSON, BEWEIS, KOFFER, ATTRAPPE, ZIEL, SCHEIBE, FUNK, FAHRZEUG, FLUCHT);
+	public static final List<String> ARTEN = List.of(TAETER, BOSS, GEISEL, PERSON, BEWEIS, KOFFER, ATTRAPPE, ZIEL, SCHEIBE, FUNK, FAHRZEUG, FLUCHT, TUER, HALTEN, BEUTE, GESUCHTER);
 	public static final int HOECHSTENS = 200, STEINE = 40000, SCHRITTE = 9;
 
 	/** Ein Stück des Auftrags. ab = Schritt, in dem es erscheint; bei Personen ist text das, was sie sagen. */
 	public static final class Teil {
-		public int ab = 1; public String art = TAETER, name = "", text = ""; public double x, y, z; public float yaw; public int haut, waffe; public boolean wache;
+		public int ab = 1; public String art = TAETER, name = "", text = ""; public double x, y, z; public float yaw; public int haut, waffe, zeit; public boolean wache;
+		/** Erscheint erst, wenn jemand Alarm geschlagen hat. */
+		public boolean alarm;
 		public Teil() { }
 		public Teil(String art, double x, double y, double z, float yaw) { this.art = art; this.x = x; this.y = y; this.z = z; this.yaw = yaw; }
 		Teil in(int schritt) { ab = schritt; return this; }
@@ -37,6 +39,8 @@ public final class Werk {
 	public String id = "", name = "", text = "", autor = ""; public int fassung = 1;
 	/** Nebenauftrag: wird von einer Person in der Stadt vergeben, die Stadt lebt dabei weiter. */
 	public boolean neben;
+	/** So viele Kollegen kommen mit; seite 1 = Bande. */
+	public int team, seite;
 	/** 0 Nachmittag, 1 Abendrot, 2 Nacht, -1 wie es gerade ist. */
 	public int uhr = -1, frist, lohn = 50;
 	public double[] start, wagen; public Teil geber; public List<Teil> teile = new ArrayList<>(); public List<String> schritte = new ArrayList<>(); public List<Stein> steine = new ArrayList<>();
@@ -74,7 +78,7 @@ public final class Werk {
 
 	/** Dateien von Freunden können alles enthalten: Werte begrenzen, Unbekanntes weglassen. */
 	void pruefen() {
-		id = kurz(id, 60).replaceAll("[^A-Za-z0-9_-]", ""); name = kurz(name, 40); text = kurz(text, 400); autor = kurz(autor, 30); uhr = Math.clamp(uhr, -1, 2); frist = Math.clamp(frist, 0, 3600); lohn = Math.clamp(lohn, 0, 1000);
+		id = kurz(id, 60).replaceAll("[^A-Za-z0-9_-]", ""); name = kurz(name, 40); text = kurz(text, 400); autor = kurz(autor, 30); uhr = Math.clamp(uhr, -1, 2); frist = Math.clamp(frist, 0, 3600); lohn = Math.clamp(lohn, 0, 5000); team = Math.clamp(team, 0, 3); seite = Math.clamp(seite, 0, 1);
 		if (teile == null) teile = new ArrayList<>(); if (schritte == null) schritte = new ArrayList<>(); if (steine == null) steine = new ArrayList<>();
 		teile.removeIf(t -> t == null || !ARTEN.contains(t.art) || !drin(t.x, t.y, t.z)); if (teile.size() > HOECHSTENS) teile = new ArrayList<>(teile.subList(0, HOECHSTENS)); teile.forEach(Werk::pruefen);
 		schritte.replaceAll(s -> kurz(s, 90)); if (schritte.size() > SCHRITTE) schritte = new ArrayList<>(schritte.subList(0, SCHRITTE));
@@ -82,7 +86,7 @@ public final class Werk {
 		if (start != null && (start.length != 4 || !drin(start[0], start[1], start[2]) || !Double.isFinite(start[3]))) start = null; if (wagen != null && (wagen.length != 3 || !drin(wagen[0], wagen[1], wagen[2]))) wagen = null;
 		if (geber != null) if (drin(geber.x, geber.y, geber.z)) pruefen(geber); else geber = null;
 	}
-	private static void pruefen(Teil t) { t.ab = Math.clamp(t.ab, 1, SCHRITTE); t.name = kurz(t.name, 30); t.text = kurz(t.text, 240); t.haut = Math.clamp(t.haut, 0, 15); t.waffe = Math.clamp(t.waffe, 0, 8); if (!Float.isFinite(t.yaw)) t.yaw = 0; }
+	private static void pruefen(Teil t) { t.ab = Math.clamp(t.ab, 1, SCHRITTE); t.name = kurz(t.name, 30); t.text = kurz(t.text, 240); t.haut = Math.clamp(t.haut, 0, 15); t.waffe = Math.clamp(t.waffe, 0, 8); t.zeit = Math.clamp(t.zeit, 0, 300); if (!Float.isFinite(t.yaw)) t.yaw = 0; }
 	private static String kurz(String s, int n) { if (s == null) return ""; s = s.replace('\u00a7', ' '); return s.length() > n ? s.substring(0, n) : s; }
 	static boolean drin(double x, double y, double z) { return x >= 1 && z >= 1 && x < Stadt.SX - 1 && z < Stadt.SZ - 1 && y >= Stadt.Y0 - 20 && y < 250; }
 	int letzter() { int n = 1; for (Teil t : teile) n = Math.max(n, t.ab); return n; }

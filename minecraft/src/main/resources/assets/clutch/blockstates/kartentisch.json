@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/kartentisch"},"facing=east":{"model":"clutch:block/kartentisch","y":90},"facing=south":{"model":"clutch:block/kartentisch","y":180},"facing=west":{"model":"clutch:block/kartentisch","y":270}}}

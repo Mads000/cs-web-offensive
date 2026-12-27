@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/mischpult"},"facing=east":{"model":"clutch:block/mischpult","y":90},"facing=south":{"model":"clutch:block/mischpult","y":180},"facing=west":{"model":"clutch:block/mischpult","y":270}}}

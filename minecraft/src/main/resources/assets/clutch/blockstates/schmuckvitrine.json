@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/schmuckvitrine"},"facing=east":{"model":"clutch:block/schmuckvitrine","y":90},"facing=south":{"model":"clutch:block/schmuckvitrine","y":180},"facing=west":{"model":"clutch:block/schmuckvitrine","y":270}}}

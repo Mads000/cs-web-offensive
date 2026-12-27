@@ -20,10 +20,12 @@ import net.minecraft.world.phys.Vec3;
 
 /** Mensch in der Stadt: läuft herum oder hat einen festen Platz. Nimmt keinen Schaden, rennt aber vor Schüssen weg. */
 public class Passant extends Figur {
-	public static final int LAEUFT = 0, PERSON = 1, GEBER = 2, LADEN = 3, SITZER = 4, MUSIKER = 5, TAENZER = 6, WARTET = 7, FAHRER = 8;
+	public static final int LAEUFT = 0, PERSON = 1, GEBER = 2, LADEN = 3, SITZER = 4, MUSIKER = 5, TAENZER = 6, WARTET = 7, FAHRER = 8, PERSONAL = 9, GAST = 10, TRUPPE = 11;
+	/** Personal (Feld laden): Croupier, Kartengeber, Casinobar, Clubbar, DJ, VIP-Ecke. Gäste: steht, sitzt, schwimmt, liegt. */
+	static final int CROUPIER = 10, GEBERIN = 11, CASINOBAR = 12, CLUBBAR = 13, DJ = 14, VIP = 15, SITZGAST = 1, SCHWIMMER = 2, LIEGER = 3;
 	private static final EntityDataAccessor<Integer> ROLLE = SynchedEntityData.defineId(Passant.class, EntityDataSerializers.INT);
 	private static final int[] MELODIE = { 0, 4, 7, 12, 11, 7, 4, 7, -3, 0, 4, 9, 7, 4, 0, 4, 5, 9, 12, 17, 16, 12, 9, 12, 7, 11, 14, 19, 17, 14, 11, 7 };
-	private int warten, angst, redet, winkt; private float tempo = 0.55f, blick; private Vec3 platz;
+	private int warten, angst, redet, winkt; private float tempo = 0.55f, blick; private Vec3 platz; private int grund = STEHT;
 	/** Verkäufer: welcher Laden. Auftraggeber: sein Auftrag. */
 	int laden; Werk werk; boolean mitgezaehlt;
 
@@ -31,14 +33,14 @@ public class Passant extends Figur {
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(ROLLE, LAEUFT); }
 	public int rolle() { return entityData.get(ROLLE); }
 	/** Fester Platz statt Herumlaufen. */
-	void fest(int rolle, String name) { entityData.set(ROLLE, rolle); if (!name.isBlank()) setCustomName(Component.translatable(name)); haltung(rolle == SITZER ? SITZT : rolle == MUSIKER ? MUSIK : rolle == TAENZER ? TANZT : STEHT); if (rolle == SITZER) setNoGravity(true); }
-	@Override public String hinweis() { return rolle() == FAHRER ? null : rolle() == LADEN ? "clutch.taste.kaufen" : "clutch.taste.reden"; }
+	void fest(int rolle, String name) { entityData.set(ROLLE, rolle); if (!name.isBlank()) setCustomName(Component.translatable(name)); haltung(rolle == TRUPPE ? SHOW : rolle == GAST ? laden == SITZGAST ? SITZT : laden == SCHWIMMER ? SCHWIMMT : laden == LIEGER ? LIEGT : STEHT : rolle == SITZER ? SITZT : rolle == MUSIKER ? MUSIK : rolle == TAENZER ? TANZT : STEHT); grund = haltung(); if (rolle == SITZER || rolle >= GAST) setNoGravity(true); }
+	@Override public String hinweis() { return rolle() == FAHRER || rolle() == TRUPPE || rolle() == PERSONAL && getCustomName() == null ? null : rolle() == LADEN ? "clutch.taste.kaufen" : "clutch.taste.reden"; }
 	@Override protected InteractionResult mobInteract(Player p, InteractionHand h) {
-		if (h != InteractionHand.MAIN_HAND || angst > 0 || rolle() == FAHRER) return InteractionResult.PASS;
+		if (h != InteractionHand.MAIN_HAND || angst > 0 || hinweis() == null) return InteractionResult.PASS;
 		if (p instanceof ServerPlayer s) Rede.ansprechen(s, this); return InteractionResult.sidedSuccess(level().isClientSide);
 	}
 	/** Bleibt stehen und schaut den Spieler an, solange geredet wird. */
-	void redet(Entity mit) { redet = 100; getNavigation().stop(); if (rolle() != SITZER) { getLookControl().setLookAt(mit, 40, 40); if (rolle() == LAEUFT || rolle() == WARTET) haltung(REDET); } }
+	void redet(Entity mit) { redet = 100; getNavigation().stop(); if (rolle() != SITZER && !isNoGravity()) { getLookControl().setLookAt(mit, 40, 40); if (rolle() == LAEUFT || rolle() == WARTET) haltung(REDET); } }
 	/** Muss aus dem Auto aussteigen und läuft danach zu Fuß weiter. */
 	void ausgestiegen() { entityData.set(ROLLE, LAEUFT); setNoGravity(false); platz = null; haltung(HOCH); winkt = 60; }
 	void winken() { winkt = 50; haltung(WINKT); }
@@ -53,10 +55,10 @@ public class Passant extends Figur {
 		if (r == FAHRER) { if (!isPassenger() && tickCount > 5) discard(); return; }
 		if (r == PERSON && !Mission.gehoert(this) || r != PERSON && r != LAEUFT && !Leben.kennt(this)) { discard(); return; }
 		if (angst > 0) angst--;
-		if (winkt > 0) { if (--winkt == 0) haltung(r == LAEUFT ? STEHT : r == SITZER ? SITZT : r == TAENZER ? TANZT : STEHT); return; }
+		if (winkt > 0) { if (--winkt == 0) haltung(r == LAEUFT ? STEHT : r == SITZER ? SITZT : r == TAENZER ? TANZT : grund); return; }
 		if (redet > 0) { if (--redet == 0 && haltung() == REDET) haltung(STEHT); return; }
 		if (r != LAEUFT) {
-			if (r == SITZER) { setYRot(blick); yBodyRot = blick; return; }
+			if (r == SITZER || isNoGravity()) { if (grund == SCHWIMMT) { double w = (tickCount + getId() * 37) * 0.02; setPos(platz.x + Math.cos(w) * 0.7, platz.y, platz.z + Math.sin(w) * 0.7); blick = (float) Math.toDegrees(w); } setYRot(blick); yBodyRot = blick; setYHeadRot(blick); return; }
 			if (r == MUSIKER && tickCount % 5 == 0) { int n = tickCount / 5 % 64; if (n < 60 && n % 4 != 3) { level().playSound(null, getX(), getY() + 1, getZ(), SoundEvents.NOTE_BLOCK_GUITAR.value(), SoundSource.RECORDS, 0.7f, (float) Math.pow(2, (MELODIE[n % 32] - 6) / 12.0)); if (n % 8 == 0) ((ServerLevel) level()).sendParticles(ParticleTypes.NOTE, getX(), getY() + 2.2, getZ(), 1, 0.4, 0.1, 0.4, 1); } }
 			if (angst == 0 && position().distanceToSqr(platz) > 2 && getNavigation().isDone()) getNavigation().moveTo(platz.x, platz.y, platz.z, 0.6);
 			else if (getNavigation().isDone() && tickCount % 20 == 0) {

@@ -19,7 +19,7 @@ final class Bauen {
 	void setzen(boolean ja) {
 		for (Werk.Stein s : steine) { BlockPos p = new BlockPos(s.x(), s.y(), s.z()); BlockState b = ja ? gelesen.computeIfAbsent(s.b(), Bauen::lesen) : Stadt.urzustand(p); if (b != null) welt.setBlock(p, b, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS); }
 	}
-	private static BlockState lesen(String b) {
+	static BlockState lesen(String b) {
 		try { return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), b, false).blockState(); } catch (CommandSyntaxException e) { Clutch.LOG.warn("Unbekannter Block in eigener Mission: {}", b); return null; }
 	}
 }

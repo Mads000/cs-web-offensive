@@ -16,12 +16,12 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Figur in Spielergröße mit zweiter Hautschicht; hebt ergeben die Hände, hält sie gefesselt hinter dem Rücken. */
 class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<T>> {
-	private final ResourceLocation[] haeute = new ResourceLocation[16];
+	private final ResourceLocation[] haeute = new ResourceLocation[32];
 
-	FigurRenderer(EntityRendererProvider.Context k, String art) { super(k, new Koerper<>(k), 0.5f); for (int i = 0; i < 16; i++) haeute[i] = Clutch.id("textures/entity/" + art + "/" + i + ".png"); }
-	@Override public ResourceLocation getTextureLocation(T e) { return e instanceof Puppe && e.haut() == 0 ? ClutchClient.haut(0, Minecraft.getInstance().player) : haeute[e.haut() & 15]; }
+	FigurRenderer(EntityRendererProvider.Context k, String art) { super(k, new Koerper<>(k), 0.5f); for (int i = 0; i < 32; i++) haeute[i] = Clutch.id("textures/entity/" + art + "/" + i + ".png"); }
+	@Override public ResourceLocation getTextureLocation(T e) { return e instanceof Puppe && e.haut() == 0 ? ClutchClient.haut(0, Minecraft.getInstance().player) : haeute[e.haut() & 31]; }
 	@Override public void render(T e, float yaw, float t, PoseStack p, MultiBufferSource b, int licht) {
-		model.crouching = e.ergeben() || e.gefesselt(); int hh = e.haltung(); if (hh == Figur.SITZT) p.translate(0, -0.55, 0); else if (hh == Figur.TANZT) p.translate(0, Math.abs(net.minecraft.util.Mth.sin((e.tickCount + t) * 0.32f)) * 0.12, 0); model.rightArmPose = e.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.CROSSBOW_HOLD;
+		model.crouching = e.ergeben() || e.gefesselt() && e.lage() != de.clutch.Taeter.KOMMT_MIT; int hh = e.haltung(); if (hh == Figur.SITZT) p.translate(0, -0.55, 0); else if (hh == Figur.SCHWIMMT) p.translate(0, net.minecraft.util.Mth.sin((e.tickCount + t) * 0.09f + e.getId()) * 0.06, 0); else if (hh == Figur.SHOW) { float s = schlag(e, t); int f = (int) (s / 16) % 4; p.translate(0, f == 3 ? Math.abs(net.minecraft.util.Mth.sin(s * (float) Math.PI)) * 0.35 : Math.abs(net.minecraft.util.Mth.sin(s * (float) Math.PI)) * 0.07, (f == 0 || f == 2 ? net.minecraft.util.Mth.sin(s * (float) Math.PI / 4) * 0.5 : 0)); } else if (hh == Figur.TANZT) p.translate(0, Math.abs(net.minecraft.util.Mth.sin((e.tickCount + t) * 0.32f)) * 0.12, 0); model.rightArmPose = e.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.CROSSBOW_HOLD;
 		super.render(e, yaw, t, p, b, licht);
 		if (hh == Figur.MUSIK) gitarre(e, t, p, b, licht);
 		if (e instanceof Passant k && (k.rolle() == Passant.GEBER || k.rolle() == Passant.PERSON) && ClutchClient.stand.phase() == 0 | k.rolle() == Passant.PERSON) {      // Ausrufezeichen über Leuten, die etwas wollen
@@ -29,6 +29,12 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 			for (float[] q : teile) { p.pushPose(); p.translate(-0.06, q[0], -0.06); p.scale(0.12f, q[1], 0.12f); d.renderSingleBlock(net.minecraft.world.level.block.Blocks.YELLOW_CONCRETE.defaultBlockState(), p, b, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY); p.popPose(); }
 			p.popPose();
 		}
+	}
+	/** Takt der Clubmusik, 120 Schläge je Minute; alle auf der Bühne tanzen danach. */
+	static float schlag(Figur e, float t) { return (e.level().getGameTime() % 1280 + t) / 10; }
+	@Override protected void setupRotations(T e, PoseStack p, float alter, float yaw, float t, float gr) {
+		if (e.haltung() == Figur.SHOW) { float s = schlag(e, t); if ((int) (s / 16) % 4 == 3 && s % 8 > 6) yaw += (s % 8 - 6) * 180; } super.setupRotations(e, p, alter, yaw, t, gr);
+		if (e.haltung() == Figur.LIEGT) { p.translate(0, 0.16, 0.85); p.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90)); } else if (e.haltung() == Figur.SCHWIMMT) { p.translate(0, 1.1, 0.6); p.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-78)); }
 	}
 	/** Gitarre aus kleinen Blöcken quer vor dem Bauch. */
 	private void gitarre(T e, float t, PoseStack p, MultiBufferSource b, int licht) {
@@ -44,8 +50,19 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 			if (e.ergeben()) { rightArm.xRot = leftArm.xRot = -2.9f; rightArm.zRot = 0.35f; leftArm.zRot = -0.35f; rightArm.yRot = leftArm.yRot = 0; }
 			else if (e instanceof de.clutch.Taeter t && t.geblendet()) { rightArm.xRot = leftArm.xRot = -2.1f; rightArm.yRot = -0.5f; leftArm.yRot = 0.5f; rightArm.zRot = leftArm.zRot = 0; head.xRot = body.xRot + 0.35f; hat.copyFrom(head); }
 			else if (e.gefesselt()) { rightArm.xRot = leftArm.xRot = 0.75f; rightArm.zRot = -0.35f; leftArm.zRot = 0.35f; rightArm.yRot = leftArm.yRot = 0; }
-			else haltung(e.haltung(), alter);
+			else if (e.haltung() == Figur.SHOW) show(schlag(e, alter - e.tickCount)); else haltung(e.haltung(), alter);
 			rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm); rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
+		}
+		/** Vier Figuren zu je sechzehn Schlägen: Wellen, Klatschen, Surfen, Springen mit Drehung. */
+		private void show(float s) {
+			float w = net.minecraft.util.Mth.sin(s * (float) Math.PI), h = net.minecraft.util.Mth.sin(s * (float) Math.PI / 2);
+			switch ((int) (s / 16) % 4) {
+				case 0 -> { float r = h > 0 ? 1 : -1; rightArm.zRot = 1.45f + w * 0.25f * r; leftArm.zRot = -1.45f + w * 0.25f * r; rightArm.xRot = leftArm.xRot = -0.35f; rightLeg.xRot = h * 0.4f; leftLeg.xRot = -h * 0.4f; }
+				case 1 -> { float k = Math.abs(w) * 0.55f; rightArm.xRot = leftArm.xRot = -2.8f; rightArm.zRot = k; leftArm.zRot = -k; rightLeg.zRot = 0.1f + Math.max(0, h) * 0.35f; leftLeg.zRot = -0.1f + Math.min(0, h) * 0.35f; }
+				case 2 -> { rightArm.zRot = 1.5f + h * 0.2f; leftArm.zRot = -1.5f + h * 0.2f; rightLeg.zRot = 0.35f; leftLeg.zRot = -0.35f; body.zRot = h * 0.12f; head.yRot = 0.6f; }
+				default -> { rightArm.xRot = leftArm.xRot = -1.4f - Math.abs(w) * 1.4f; rightArm.zRot = 0.3f; leftArm.zRot = -0.3f; rightLeg.xRot = -Math.abs(w) * 0.5f; leftLeg.xRot = Math.abs(w) * 0.35f; }
+			}
+			hat.copyFrom(head); jacket.copyFrom(body);
 		}
 		private void haltung(int h, float a) {
 			float s = net.minecraft.util.Mth.sin(a * 0.3f), c = net.minecraft.util.Mth.sin(a * 0.17f);
@@ -56,6 +73,8 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 				case Figur.HANDY -> { rightArm.xRot = -1.35f; rightArm.yRot = -0.35f; head.xRot = 0.42f; hat.copyFrom(head); }
 				case Figur.MUSIK -> { rightArm.xRot = -0.75f + net.minecraft.util.Mth.sin(a * 1.2f) * 0.12f; rightArm.yRot = -0.55f; leftArm.xRot = -1.05f; leftArm.yRot = 0.75f; head.xRot = 0.2f + s * 0.08f; hat.copyFrom(head); }
 				case Figur.HOCH -> { rightArm.xRot = leftArm.xRot = -2.9f; rightArm.zRot = 0.3f; leftArm.zRot = -0.3f; }
+				case Figur.SCHWIMMT -> { rightArm.xRot = -a * 0.16f; leftArm.xRot = -a * 0.16f + (float) Math.PI; rightLeg.xRot = s * 0.35f; leftLeg.xRot = -s * 0.35f; }
+				case Figur.LIEGT -> { rightArm.xRot = -2.9f; rightArm.zRot = -0.5f; leftArm.xRot = -0.1f; leftLeg.xRot = -0.25f; }
 				default -> { }
 			}
 		}

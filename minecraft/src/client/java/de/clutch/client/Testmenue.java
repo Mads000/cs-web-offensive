@@ -2,6 +2,7 @@ package de.clutch.client;
 
 import de.clutch.Fahrzeug;
 import de.clutch.Netz;
+import de.clutch.Modi;
 import de.clutch.Stadt;
 import de.clutch.Testmodus;
 import de.clutch.Werk;
@@ -13,7 +14,7 @@ import java.util.List;
 
 /** Schaltpult der Testwelt: Schalter für den Spieler, Orte, Einsätze, Gegner und Welt. */
 class Testmenue extends Screen {
-	private static final String[] REITER = { "ich", "einsatz", "orte", "welt" }; private static int reiter; private static List<Werk> werke;
+	private static final String[] REITER = { "ich", "einsatz", "orte", "modi", "leben", "welt" }; private static int reiter; private static List<Werk> werke;
 	private int x, y, b, h, nr;
 	Testmenue() { super(Stil.t("test")); }
 	private static void tun(int was, int wert) { ClutchClient.senden(Netz.TEST, was, wert); }
@@ -43,6 +44,15 @@ class Testmenue extends Screen {
 				feld(Stil.t("zentrale"), zu(() -> ClutchClient.senden(Netz.HEIM, 0, 0))); var w = feld(Stil.t("test.wegpunkt"), zu(() -> tun(Testmodus.WEGPUNKT, (int) ClutchClient.wegpunkt[0] << 12 | (int) ClutchClient.wegpunkt[1]))); w.active = ClutchClient.wegpunkt != null; feld(Stil.t("test.karte"), () -> minecraft.setScreen(new Stadtkarte())); zeile();
 				for (int i = 0; i < Stadt.A.orte().size(); i++) { int k = i; feld(Component.literal(Stadt.A.orte().get(i).name()), zu(() -> tun(Testmodus.ORT, k))); } zeile();
 				for (int i = 0; i < Stadt.A.missionen().size(); i++) { int k = i; feld(Stil.t("m." + Stadt.A.missionen().get(i).id()), zu(() -> tun(Testmodus.EINGANG, k))); }
+			}
+			case 3 -> {
+				for (int i = 0; i < Modi.GESUCHTE.length; i++) { int k = i; feld(Stil.t((ClutchClient.profil.mehr()[Netz.SEITE_NR] == 1 ? "befreiung." : "fahndung.") + i), zu(() -> { ClutchClient.senden(Netz.ABBRUCH, 0, 0); ClutchClient.senden(Netz.MODUS, Modi.FAHNDUNG, k); })); }
+				for (int i = 0; i < Modi.LOHN.length; i++) { int k = i; feld(Stil.t("raub.ort." + i), zu(() -> { ClutchClient.senden(Netz.ABBRUCH, 0, 0); ClutchClient.senden(Netz.MODUS, Modi.UEBERFALL, k); })); }
+				feld(Stil.t("seite." + ClutchClient.profil.mehr()[Netz.SEITE_NR]), () -> { ClutchClient.senden(Netz.SEITE, 1 - ClutchClient.profil.mehr()[Netz.SEITE_NR], 0); onClose(); }); feld(Stil.t("test.viertel"), () -> tun(Testmodus.VIERTEL, 0)); feld(Stil.t("test.angriff"), zu(() -> tun(Testmodus.ANGRIFF, 0))); feld(Stil.t("planung.gebiete"), () -> minecraft.setScreen(new Planung(2)));
+			}
+			case 4 -> {
+				for (int i = 0; i < 6; i++) { int k = i; feld(Stil.t("test.haus." + i), zu(() -> tun(Testmodus.HAUS, k))); } zeile();
+				for (int i = 0; i < 3; i++) { int k = i; feld(Stil.t("casino." + i), zu(() -> { tun(Testmodus.HAUS, 3); ClutchClient.spaeter = new Spieltisch(k); })); } feld(Stil.t("garage"), () -> minecraft.setScreen(new Garage()));
 			}
 			default -> {
 				for (int i = 0; i < 3; i++) { int k = i; feld(Stil.t("uhr." + i), () -> ClutchClient.senden(Netz.UHR, k, 0)).wenn(() -> ClutchClient.profil.uhr() == k); } zeile();

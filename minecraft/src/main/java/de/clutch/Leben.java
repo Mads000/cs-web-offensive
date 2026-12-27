@@ -15,7 +15,7 @@ import java.util.List;
 
 /** Alles, was in der offenen Stadt außerhalb der Einsätze passiert: Ankommen, Ausrüstung, Passanten, Figuren in der Zentrale. */
 final class Leben {
-	private static final int LEUTE = 34; private static final long[] UHR = { 9600, 12300, 18000 };
+	private static final int LEUTE = 34; static final int CLUBPREIS = 12000, CLUBGELD = 14; private static final long[] UHR = { 9600, 12300, 18000 };
 	private static final List<Passant> passanten = new ArrayList<>(); private static final Puppe[] puppen = new Puppe[Clutch.SKINS];
 
 	/** Fester Platz in der Stadt: Verkäufer, Auftraggeber, Leute auf Bänken, Straßenmusik, Filmklappen. */
@@ -33,6 +33,15 @@ final class Leben {
 			if (k % 5 == 0) { l.add(new Fest(Passant.MUSIKER, "clutch.laden.musiker", 4 + i % 12, x, y, z, 0, 0, null)); l.add(new Fest(Passant.TAENZER, "", 4 + (i + 5) % 12, x + 1.6, y, z + 1.6, 150, 0, null)); l.add(new Fest(Passant.TAENZER, "", 4 + (i + 8) % 12, x - 1.4, y, z + 1.8, 210, 0, null)); }
 			else { l.add(new Fest(Passant.WARTET, "", 4 + i % 12, x, y, z, 90, 0, null)); if (k % 2 == 0) l.add(new Fest(Passant.WARTET, "", 4 + (i + 3) % 12, x - 1.3, y, z, 270, 0, null)); }
 		}
+		Stadt.Casino c = Stadt.A.casino(); Stadt.Club d = Stadt.A.club(); i = 0;
+		for (int[] o : c.personal()) { int art = i < 4 ? Passant.CROUPIER : i < 7 ? Passant.GEBERIN : Passant.CASINOBAR; l.add(new Fest(Passant.PERSONAL, art == Passant.CASINOBAR ? "clutch.club.bar" : "", 29, o[0] + 0.5, o[1] + Stadt.Y0, o[2] + 0.5, o[3], art, null)); i++; }
+		for (int[] o : c.gaeste()) l.add(new Fest(o[4] == 1 ? Passant.SITZER : Passant.WARTET, "", 4 + i++ * 5 % 12, o[0] + 0.5, o[1] + Stadt.Y0 + (o[4] == 1 ? 0.45 : 0), o[2] + 0.5, o[3], 0, null));
+		for (double[] o : d.personal()) l.add(new Fest(Passant.PERSONAL, "clutch.club.bar", 16 + i++ % 5, o[0] + 0.5, o[1] + Stadt.Y0, o[2] + 0.5, (float) o[3], Passant.CLUBBAR, null));
+		l.add(new Fest(Passant.PERSONAL, "clutch.club.dj", 18, d.dj()[0] + 0.5, d.dj()[1] + Stadt.Y0, d.dj()[2] + 0.5, d.dj()[3], Passant.DJ, null)); l.add(new Fest(Passant.PERSONAL, "clutch.club.vip", 30, d.vip()[0] + 0.5, d.vip()[1] + Stadt.Y0, d.vip()[2] + 0.5, 0, Passant.VIP, null));
+		for (int[] o : d.gaeste()) l.add(new Fest(Passant.SITZER, "", 4 + i++ * 5 % 12, o[0] + 0.5, o[1] + Stadt.Y0 + 0.45, o[2] + 0.5, o[3], 0, null));
+		for (int[] o : d.tanz()) l.add(new Fest(Passant.TAENZER, "", 4 + i++ * 7 % 12, o[0] + 0.5, o[1] + Stadt.Y0, o[2] + 0.5, o[3], 0, null));
+		for (int[] o : d.buehne()) l.add(new Fest(Passant.TRUPPE, "", 16 + o[4], o[0] + 0.5, o[1] + Stadt.Y0, o[2] + 0.5, o[3], 0, null));
+		for (double[] o : d.pool()) l.add(new Fest(Passant.GAST, "", 21 + i++ % 8, o[0], o[1] + Stadt.Y0, o[2], (float) o[3], o[4] == 0 ? 0 : (int) o[4] + 1, null));
 		feste = l; da.values().forEach(net.minecraft.world.entity.Entity::discard); da.clear();
 	}
 	static boolean kennt(net.minecraft.world.entity.Entity e) { return da.containsValue(e) || klappen.contains(e); }
@@ -53,7 +62,7 @@ final class Leben {
 		for (Fest f : feste) {
 			net.minecraft.world.entity.Entity e = da.get(f); double d = p.distanceToSqr(f.x, f.y, f.z);
 			if (e != null && (e.isRemoved() || d > 100 * 100)) { e.discard(); da.remove(f); e = null; }
-			if (e != null || d > 72 * 72 || neu > 5 || !w.isPositionEntityTicking(BlockPos.containing(f.x, f.y, f.z))) continue; if (d < 14 * 14 && p.tickCount > 200 && f.rolle != Passant.GEBER && f.rolle != Passant.LADEN) continue;
+			if (e != null || d > 72 * 72 || neu > 5 || !w.isPositionEntityTicking(BlockPos.containing(f.x, f.y, f.z))) continue; if (d < 14 * 14 && p.tickCount > 200 && f.rolle != Passant.GEBER && f.rolle != Passant.LADEN && f.rolle < Passant.PERSONAL) continue;
 			Passant k = Clutch.PASSANT.create(w); k.moveTo(f.x, f.y, f.z, f.yaw, 0); k.setYHeadRot(f.yaw); k.yBodyRot = f.yaw; k.haut(f.haut); k.laden = f.rolle == Passant.WARTET ? (int) f.x % 2 : f.laden; k.werk = f.werk; k.fest(f.rolle, f.name); da.put(f, k); w.addFreshEntity(k); neu++;
 		}
 		klappen.removeIf(k -> { if (k.isRemoved()) return true; if (k.distanceToSqr(p) > 90 * 90) { k.discard(); return true; } return false; }); long hat = Sicherung.profil(p).klappen;
@@ -61,14 +70,14 @@ final class Leben {
 	}
 	static void haendeHoch(ServerPlayer p) { for (Passant k : p.level().getEntitiesOfClass(Passant.class, p.getBoundingBox().inflate(9))) if (k.hasLineOfSight(p)) k.haendeHoch(p.position()); }
 
-	static void leeren() { Verkehr.leeren(); da.clear(); klappen.clear(); feste = List.of(); passanten.clear(); java.util.Arrays.fill(puppen, null); }
+	static void leeren() { Gebiet.leeren(); Verkehr.leeren(); da.clear(); klappen.clear(); feste = List.of(); passanten.clear(); java.util.Arrays.fill(puppen, null); }
 
 	static void willkommen(ServerPlayer p) {
 		ServerLevel w = p.serverLevel(); GameRules r = w.getGameRules(); MinecraftServer s = p.server;
 		r.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, s); r.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, s); r.getRule(GameRules.RULE_DAYLIGHT).set(false, s); r.getRule(GameRules.RULE_KEEPINVENTORY).set(true, s);
 		r.getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(false, s); r.getRule(GameRules.RULE_DOFIRETICK).set(false, s); r.getRule(GameRules.RULE_FALL_DAMAGE).set(false, s); r.getRule(GameRules.RULE_RANDOMTICKING).set(0, s);
 		w.setDefaultSpawnPos(BlockPos.containing(Stadt.punkt(Stadt.A.zentrale().start())), 180); w.setWeatherParameters(1000000, 0, false, false);
-		heim(p); uhr(w, Sicherung.von(s).uhr); neuOrdnen();
+		heim(p); uhr(w, Sicherung.von(s).uhr); neuOrdnen(); if (Sicherung.von(s).fassung != Stadt.FASSUNG) { Sicherung.von(s).fassung = Stadt.FASSUNG; Gebiet.herstellen(p); Wohnung.herstellen(p); }
 	}
 	/** In die Eingangshalle der Zentrale, geheilt und mit der gewählten Ausrüstung. */
 	static void heim(ServerPlayer p) {
@@ -93,7 +102,7 @@ final class Leben {
 		int t = s.getTickCount();
 		for (ServerPlayer p : s.getPlayerList().getPlayers()) {
 			if (p.level() != w || p.isSpectator() || Mission.im(p)) continue;
-			if (t % 20 == 0) { p.getFoodData().setFoodLevel(20); if (p.getHealth() < p.getMaxHealth()) p.heal(2); }
+			if (t % 20 == 0) { Gebiet.takt(p, t / 20); if (t % 1200 == 0 && Sicherung.profil(p).mehr[Netz.CLUB] == 1) { Sicherung.profil(p).geld += CLUBGELD; Sicherung.melden(p); } p.getFoodData().setFoodLevel(20); if (p.getHealth() < p.getMaxHealth()) p.heal(2); }
 			if (t % 40 == 0) for (int i = 0; i < 3; i++) if (p.getInventory().getItem(i).getItem() instanceof Waffe wa) p.getInventory().getItem(i).set(Clutch.RESERVE, wa.w.reserve());
 			if (t % 40 == 0 && !p.isCreative()) for (Granate g : Clutch.GRANATEN) if (p.getInventory().getItem(3 + g.art).getCount() < g.vorrat && !p.getCooldowns().isOnCooldown(g)) p.getInventory().setItem(3 + g.art, new ItemStack(g, g.vorrat));
 			if (p.getY() < Stadt.Y0 - 6 || p.getX() < 0 || p.getZ() < 0 || p.getX() > Stadt.SX || p.getZ() > Stadt.SZ) heim(p);

@@ -21,7 +21,7 @@ public final class Testmodus {
 	/** Schalter, je ein Bit. */
 	public static final int UNVERWUNDBAR = 1, MUNITION = 2, FLIEGEN = 4, SCHNELL = 8, STARK = 16, UNSICHTBAR = 32, STARR = 64, OHNE_ZEIT = 128, OHNE_LEUTE = 256, OHNE_AUTOS = 512;
 	/** Befehle; der zweite Wert steht dahinter. */
-	public static final int SCHALTER = 0, GELD = 1, AUTOS = 2, HEILEN = 3, NEU = 4, ORT = 5, WEGPUNKT = 6, EINSATZ = 7, AUFTRAG = 8, WEITER = 9, GESCHAFFT = 10, GEGNER = 11, RAEUMEN = 12, FAHRZEUG = 13, EINGANG = 14;
+	public static final int SCHALTER = 0, GELD = 1, AUTOS = 2, HEILEN = 3, NEU = 4, ORT = 5, WEGPUNKT = 6, EINSATZ = 7, AUFTRAG = 8, WEITER = 9, GESCHAFFT = 10, GEGNER = 11, RAEUMEN = 12, FAHRZEUG = 13, EINGANG = 14, VIERTEL = 15, ANGRIFF = 16, HAUS = 17;
 	private static int an = UNVERWUNDBAR | MUNITION; private static boolean welt;
 
 	static void pruefen(MinecraftServer s) { welt = s.isSingleplayer() && WELT.equals(s.getWorldData().getLevelName()); }
@@ -56,6 +56,9 @@ public final class Testmodus {
 			case AUFTRAG -> { List<Werk> l = Leben.auftraege(); if (b >= 0 && b < l.size()) { beenden(p); Werk w = l.get(b); double[] o = w.start; if (o == null && w.geber != null) p.teleportTo(p.serverLevel(), w.geber.x, w.geber.y, w.geber.z + 1, 180, 0); Auftrag.starten(p, w); } }
 			case WEITER -> { if (Mission.im(p) && Mission.an.ende < 0) Mission.an.ueberspringen(); else Mission.sagen(p, "clutch.test.keine", net.minecraft.ChatFormatting.GRAY); }
 			case GESCHAFFT -> { if (Mission.im(p) && Mission.an.ende < 0) Mission.an.gewonnen(); else Mission.sagen(p, "clutch.test.keine", net.minecraft.ChatFormatting.GRAY); }
+			case VIERTEL -> { for (int i = 0; i < Stadt.A.viertel().size(); i++) f.mehr[Netz.VIERTEL] |= 1 << i; Gebiet.herstellen(p); Sicherung.melden(p); }
+			case HAUS -> { weg(p); int[] o; if (b < 3) { Stadt.Wohnung h = Stadt.A.wohnungen().get(Math.max(0, b)); if (!Wohnung.eigen(f.mehr, b)) { f.geld += h.preis(); Wohnung.tun(p, b, Wohnung.KAUFEN); } o = h.tisch(); } else { Stadt.Casino c = Stadt.A.casino(); Stadt.Club u = Stadt.A.club(); o = b == 3 ? c.tuer() : b == 4 ? new int[] { u.tuer()[0] + 6, u.tuer()[1], u.tuer()[2] } : new int[] { 652, 5, 700 }; } BlockPos z = Stadt.platz(o); p.teleportTo(p.serverLevel(), z.getX() + 0.5, z.getY(), z.getZ() + 0.5, b < 3 ? p.getYRot() : b == 3 ? 0 : 270, 0); }
+			case ANGRIFF -> Gebiet.bedrohen(p, -1);
 			case GEGNER -> gegner(p, Math.clamp(b, 1, 20));
 			case RAEUMEN -> { if (Mission.im(p)) for (Taeter t : List.copyOf(Mission.an.taeter)) if (t.frei() && !t.boss) t.hurt(p.damageSources().source(Clutch.SCHUSS, p), 999); }
 			case FAHRZEUG -> { f.autos |= 1 << Math.clamp(b, 0, Fahrzeug.TYPEN.size() - 1); Sicherung.melden(p); Verkehr.kaufen(p, b, b); }

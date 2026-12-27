@@ -49,9 +49,16 @@ final class Rede {
 		switch (k.rolle()) {
 			case Passant.LADEN -> laden(p, k, t("laden." + k.laden));
 			case Passant.GEBER -> geber(p, k);
+			case Passant.PERSONAL -> { if (k.laden == Passant.VIP) vip(p, k); else if (k.laden == Passant.DJ) zeigen(p, k, t("dj." + p.getRandom().nextInt(3)), List.of(tschuess())); else laden(p, k, t("laden." + k.laden)); }
 			case Passant.MUSIKER -> zeigen(p, k, t("musiker"), List.of(new Wahl(t("spende", 5), q -> { if (zahlen(q, 5)) { zeigen(q, k, t("musiker.danke"), List.of(tschuess())); herz(k); } else arm(q, k); }), tschuess()));
 			default -> plaudern(p, k, t("gruss." + p.getRandom().nextInt(GRUSS)));
 		}
+	}
+	/** Dame in der VIP-Ecke: Tipps für Einsätze, dazu gehört ihr der Club, bis ihn jemand kauft. */
+	private static void vip(ServerPlayer p, Passant k) {
+		boolean mein = Sicherung.profil(p).mehr[Netz.CLUB] == 1; List<Wahl> l = new ArrayList<>(); if (!Mission.im(p)) l.add(new Wahl(t("vip.tipp"), q -> Modi.starten(q, Modi.FAHNDUNG, q.getRandom().nextInt(Modi.GESUCHTE.length))));
+		if (!mein) l.add(new Wahl(t("vip.kaufen", Leben.CLUBPREIS), q -> { if (!zahlen(q, Leben.CLUBPREIS)) { arm(q, k); return; } Sicherung.profil(q).mehr[Netz.CLUB] = 1; Sicherung.melden(q); zeigen(q, k, t("vip.gekauft"), List.of(tschuess())); }));
+		l.add(tschuess()); zeigen(p, k, mein ? t("vip.chef", Leben.CLUBGELD) : t("vip"), l);
 	}
 	private static Wahl tschuess() { return new Wahl(t("tschuess"), q -> { }); }
 	private static void herz(Passant k) { ((net.minecraft.server.level.ServerLevel) k.level()).sendParticles(ParticleTypes.HEART, k.getX(), k.getY() + 2.1, k.getZ(), 4, 0.3, 0.2, 0.3, 0); }
@@ -82,6 +89,7 @@ final class Rede {
 			case 0 -> { ware(l, k, "kaffee", 8, q -> q.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 150, 0, false, false))); ware(l, k, "kuchen", 6, q -> q.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 12, 1, false, false))); }
 			case 1 -> { ware(l, k, "doener", 12, q -> { q.setHealth(q.getMaxHealth()); q.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 20 * 400, 0, false, false)); }); ware(l, k, "pommes", 5, q -> q.heal(8)); }
 			case 2 -> { ware(l, k, "zeitung", 4, Rede::klappentipp); ware(l, k, "feuerwerk", 15, Rede::feuerwerk); }
+			case Passant.CASINOBAR, Passant.CLUBBAR -> { ware(l, k, "limo", 4, q -> q.heal(6)); ware(l, k, "cocktail", 9, q -> { q.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 180, 0, false, false)); q.addEffect(new MobEffectInstance(MobEffects.JUMP, 20 * 180, 0, false, false)); }); if (k.laden == Passant.CLUBBAR) ware(l, k, "konfetti", 15, Rede::feuerwerk); }
 			default -> { ware(l, k, "weste", 60, q -> q.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 20 * 900, 2, false, false))); ware(l, k, "springschuhe", 35, q -> q.addEffect(new MobEffectInstance(MobEffects.JUMP, 20 * 240, 2, false, false))); }
 		}
 		l.add(tschuess()); zeigen(p, k, text, l);

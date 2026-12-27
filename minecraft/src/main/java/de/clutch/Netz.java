@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /** Nachrichten zwischen Spieler und Server. */
 public final class Netz {
-	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11, ANTWORT = 12, AUTO = 13, AUSSTEIGEN = 14, HUPE = 15, TEST = 16, LAMPE = 17, AUFSATZ = 18;      // Aktion
+	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11, ANTWORT = 12, AUTO = 13, AUSSTEIGEN = 14, HUPE = 15, TEST = 16, LAMPE = 17, AUFSATZ = 18, TUER = 19, MODUS = 20, SEITE = 21, KAUFEN = 22, SPIELEN = 23;      // Aktion
 	public static final int MENUE = 0, TREFFER = 1, KOPF = 2, AUS = 3, SELFIE = 4, BLEND = 100;                                                                    // Zeichen
 
 	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> typ(String n) { return new CustomPacketPayload.Type<>(Clutch.id(n)); }
@@ -44,7 +44,7 @@ public final class Netz {
 		@Override public Type<Ende> type() { return TYP; }
 	}
 	/** Plätze in Profil.mehr. */
-	public static final int TEILE = 0, MEHR = 24;
+	public static final int TEILE = 0, SEITE_NR = 1, GEFASST = 2, RUF = 3, WOHNUNG = 4, VIERTEL = 5, AUSBAU = 6, FARBEN = 17, CLUB = 20, MEHR = 24;
 	public record Profil(int waffe, int zweit, int skin, int uhr, int geld, int klappen, int autos, int[] lack, int[] best, int[] aufsatz, int[] mehr) implements CustomPacketPayload {
 		public static final Type<Profil> TYP = typ("profil");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Profil> CODEC = CustomPacketPayload.codec((p, b) -> { b.writeVarInt(p.waffe); b.writeVarInt(p.zweit); b.writeVarInt(p.skin); b.writeVarInt(p.uhr); b.writeVarInt(p.geld); b.writeVarInt(p.klappen); b.writeVarInt(p.autos); b.writeVarIntArray(p.lack); b.writeVarIntArray(p.best); b.writeVarIntArray(p.aufsatz); b.writeVarIntArray(p.mehr); },
@@ -85,6 +85,18 @@ public final class Netz {
 		public static final Type<Pruefung> TYP = typ("pruefung");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Pruefung> CODEC = StreamCodec.composite(ByteBufCodecs.INT, Pruefung::an, Pruefung::new);
 		@Override public Type<Pruefung> type() { return TYP; }
+	}
+	/** Ergebnis eines Spiels im Casino. */
+	public record Spiel(int art, int[] werte) implements CustomPacketPayload {
+		public static final Type<Spiel> TYP = typ("spiel");
+		public static final StreamCodec<RegistryFriendlyByteBuf, Spiel> CODEC = CustomPacketPayload.codec((s, b) -> { b.writeVarInt(s.art); b.writeVarIntArray(s.werte); }, b -> new Spiel(b.readVarInt(), b.readVarIntArray(64)));
+		@Override public Type<Spiel> type() { return TYP; }
+	}
+	/** Missionseditor: Befehl an den Server oder Stand zurück als Text. */
+	public record Editor(int was, String text) implements CustomPacketPayload {
+		public static final Type<Editor> TYP = typ("editor");
+		public static final StreamCodec<RegistryFriendlyByteBuf, Editor> CODEC = CustomPacketPayload.codec((s, b) -> { b.writeVarInt(s.was); b.writeUtf(s.text, 262144); }, b -> new Editor(b.readVarInt(), b.readUtf(262144)));
+		@Override public Type<Editor> type() { return TYP; }
 	}
 	/** Setzt dem Spieler einen Wegpunkt. */
 	public record Punkt(int x, int z) implements CustomPacketPayload {

@@ -25,7 +25,7 @@ import java.util.zip.Inflater;
 /** Die fertige Stadt: Blöcke je Chunk und alle Plätze, erzeugt von werkzeug/welt.py. */
 public final class Stadt {
 	/** Erhöhen, wenn sich die Stadt ändert: dann wird die gespeicherte Welt beim Start neu aufgebaut. */
-	public static final int FASSUNG = 4;
+	public static final int FASSUNG = 5;
 
 	public record Eingang(String name, String info, int[] ort, float yaw) { }
 	public record Plan(String id, String art, boolean nacht, List<Eingang> eingaenge, int[] sammeln, List<String> raeume, List<String> ruhig, int taeter, int geduld, int sollzeit, Map<String, List<int[]>> plaetze, int[] mitte) { }
@@ -35,7 +35,17 @@ public final class Stadt {
 	public record Laden(double x, double z, float yaw, int art) { }
 	/** Straße zwischen zwei Kreuzungen, Punkte in Zehntelblöcken. */
 	public record Strasse(String a, String b, List<int[]> p) { }
-	public record Alles(int[] groesse, int y0, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte, List<Laden> laeden, List<double[]> baenke, List<int[]> klappen, List<Strasse> strassen, List<double[]> autos) { }
+	/** Haus, in dem sich jemand versteckt; Türen sind Öffnungen von zwei mal zwei Blöcken, f zeigt nach innen. */
+	public record Tuer(int x, int z, boolean quer, String f) { }
+	public record Versteck(String karte, int[] kasten, List<Tuer> tueren, List<int[]> plaetze) { }
+	/** Plätze: x, Höhe über Y0, z und bei Figuren Blickrichtung, dahinter eine Art. kasten: x0, z0, x1, z1, unten, oben. */
+	public record Wohnung(String name, int preis, int[] kasten, int[] tuer, int yaw, int[] schild, int[] tisch, int[] bett, List<int[]> wand, List<int[]> pokale, int[] garage, String innen, String boden) { }
+	public record Casino(List<int[]> automaten, List<int[]> roulette, List<int[]> karten, List<int[]> personal, List<int[]> gaeste, int[] bar, int[] tuer) { }
+	public record Club(List<double[]> personal, List<int[]> gaeste, List<int[]> tanz, List<int[]> buehne, List<double[]> pool, int[] dj, int[] pult, int[] bar, int[] vip, int[] tuer) { }
+	public record Juwelier(int[] tuer, boolean quer, String facing, List<int[]> vitrinen, int[] tresor, int[] alarm, List<int[]> wachen, int[] verkauf, int[] vor, int[] kasten) { }
+	/** Viertel im Gebietskampf mit Fahne und freien Bauplätzen. */
+	public record Viertel(String id, String name, int[] posten, List<int[]> klein, List<int[]> gross) { }
+	public record Alles(int[] groesse, int y0, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte, List<Laden> laeden, List<double[]> baenke, List<int[]> klappen, List<Strasse> strassen, List<double[]> autos, List<Versteck> verstecke, List<Wohnung> wohnungen, Casino casino, Club club, Juwelier juwelier, List<Viertel> viertel) { }
 	public static final Alles A = lesen();
 	public static final int SX = A.groesse[0], SY = A.groesse[1], SZ = A.groesse[2], Y0 = A.y0;
 

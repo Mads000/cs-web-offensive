@@ -8,6 +8,7 @@ import numpy as np
 import bau
 from bau import *
 from moebel import moebel
+import neubau
 T0 = time.time(); HIER = os.path.dirname(os.path.abspath(__file__)); ZIEL = os.path.join(HIER, '../src/main/resources/karten')
 D = json.load(gzip.open(os.path.join(HIER, 'stadt.json.gz'))); C = D['C']; bx = lambda c: M + int(round(c * 2)); W2 = lambda p: (M + p[0] * 2, M + p[1] * 2)
 rn = np.random.default_rng(4); O = D['orte']; K_ = D['karten']
@@ -306,7 +307,7 @@ def ort(k):
         for q_ in (m.get('laternen') or []):
             if ch(lo, q_[1], q_[0]) in '.KTAB' and leer(X(q_[1]), EG, Z(q_[0])) and leer(X(q_[1]), EG + 6, Z(q_[0])): laterne(X(q_[1]), Z(q_[0]))
     if k in ('de_bad', 'de_klinik', 'de_wald', 'de_lager'): verfall(k, H, X, Z, K, r)
-    ORTE[k] = dict(zn=zn, lo=lo, hi=hi, X=X, Z=Z, N=N, K=K)
+    ORTE[k] = dict(H=H, HN=HN, zn=zn, lo=lo, hi=hi, X=X, Z=Z, N=N, K=K)
 def wahrzeichen(k):
     """Eigene Gesichter für die großen Einsatzorte: Säulen und Kuppel, Uhrenturm, Schornsteine, Glasgewölbe, Leuchtschrift"""
     K, o = K_[k], O[k]; h = next(h for h in K['haus'] if not h[4]); X = lambda c: bx(o['c'] + c); Z = lambda c: bx(o['r'] + c); x0, z0, x1, z1 = X(h[0]), Z(h[1]), X(h[2]) + 1, Z(h[3]) + 1; S_ = STIL[k][0]
@@ -418,11 +419,13 @@ def fest(x0, z0, x1, z1): return (V[EG, max(0, z0):z1 + 1, max(0, x0):x1 + 1] !=
 # ── Straßenhäuser ──
 WP = [(W2(q), w['art']) for w in D['wege'] if w['art'] != 'pfad' for q in w['p']]; WN = np.array([p for p, _ in WP])
 am = np.array([W2((O['de_altstadt']['c'] + 25, O['de_altstadt']['r'] + 25))])[0]
+EIGEN = {82: 'wohnung', 133: 'loft', 126: 'juwelier'}; NEU = {}                    # Grundstücke, auf denen neubau.py baut
 def haeuser():
     for i, h in enumerate(D['haeuser']):
         r = random.Random(i * 31 + 5); x0, z0, x1, z1 = bx(h[0]), bx(h[1]), bx(h[2]) + 1, bx(h[3]) + 1; m = np.array([(x0 + x1) / 2, (z0 + z1) / 2]); d = WN - m; hb, ht = (x1 - x0) / 2, (z1 - z0) / 2; e = np.maximum(abs(d[:, 0]) - hb, 0) + np.maximum(abs(d[:, 1]) - ht, 0); j = int(e.argmin()); dx, dz = d[j]
         f = ('east' if dx > 0 else 'west') if abs(dx) - hb > abs(dz) - ht else ('south' if dz > 0 else 'north'); typ = h[9]
         x0 += 1; z0 += 1; x1 -= 1; z1 -= 1                                      # Platz für Gesims und Vordach
+        if i in EIGEN: NEU[EIGEN[i]] = (f, x0, z0, x1, z1); continue
         if np.hypot(*(m - am)) < 125 and typ in (1, 3, 5): fachwerk(x0, z0, x1, z1, h[4] if typ == 1 else 4 + r.random() * 4, f, r)
         elif typ == 1: pagode(x0, z0, x1, z1, h[4], f, r)
         elif typ == 2: hochhaus(x0, z0, x1, z1, h[4], f, r)
@@ -624,9 +627,22 @@ def huegel():
         if h > 1 and leer(x, B0 + h + 1, z) and leer(x + 1, B0 + h + 2, z) and leer(x, B0 + h + 2, z + 1): baum(x, z, r.choice(['fichte', 'fichte', 'fichte', 'birke', 'eiche']), r, B0 + h + 1)
     V[:, 0, :][1:] = np.where(V[:, 0, :][1:] == 0, nr('barrier'), V[:, 0, :][1:]); V[1:, -1, :] = np.where(V[1:, -1, :] == 0, nr('barrier'), V[1:, -1, :]); V[1:, :, 0] = np.where(V[1:, :, 0] == 0, nr('barrier'), V[1:, :, 0]); V[1:, :, -1] = np.where(V[1:, :, -1] == 0, nr('barrier'), V[1:, :, -1])
 
+NAMEN = dict(de_altstadt='Altstadt', de_wald='Eulengrund', de_klinik='Alte Klinik', de_bad='Hallenbad', de_villa='Villa', park='Stadtpark', de_lager='Lagerhalle', de_labor='Wäscherei', sender='CLUTCH TV', de_bahnhof='Hauptbahnhof', de_bank='Stadtbank', de_wohn='Wohnviertel')
 for k in K_:
     if k != 'sender': ort(k); k in ('de_bank', 'de_bahnhof', 'de_labor', 'de_klinik', 'de_bad', 'de_lager') and wahrzeichen(k); sagen(k)
-haeuser(); sagen('Straßenhäuser'); zentrale(); sagen('Zentrale'); park(); bahn(); strassen(); schiessstand(); platz(); ubahn_zu(); sagen('Straßen und Park'); natur(); huegel(); sagen('Natur'); verbinden(); sagen('Verbinden')
+PLAENE = neubau.plaene(); haeuser(); sagen('Straßenhäuser')
+WOHNUNGEN = [neubau.wohnung(0, *NEU['wohnung'], 600, 'altstadt'), neubau.wohnung(1, *NEU['loft'], 3500, 'loft'), neubau.wohnung(2, 'north', 690, 613, 716, 635, 9000, 'villa')]
+CASINO = neubau.casino(612, 612, 649, 637); CLUB = neubau.club(612, 694, 645, 725, 672); JUWEL = neubau.juwelier(*NEU['juwelier']); sagen('Neubauten')
+zentrale(); sagen('Zentrale'); park(); bahn(); strassen(); schiessstand(); platz(); ubahn_zu(); sagen('Straßen und Park')
+VIERTEL = neubau.grundstuecke([(k, n, *(int(v) for v in W2((O[k]['x0'] + O[k]['b'] / 2, O[k]['y0'] + O[k]['b'] / 2)))) for k, n in NAMEN.items() if k != 'sender'], insel | (np.hypot(gx - 674, gz - 672) < 30), stra, geh)
+for v in VIERTEL:                                                               # Bauplätze freihalten, bis die Bäume stehen
+    for g_, l_ in ((11, v['klein']), (15, v['gross'])):
+        for x, z in l_: q(x - 1, EG, z - 1, x + g_, EG, z + g_, 'barrier')
+natur(); huegel()
+for v in VIERTEL:
+    for g_, l_ in ((11, v['klein']), (15, v['gross'])):
+        for x, z in l_: q(x - 1, EG, z - 1, x + g_, EG, z + g_, None); [s(x + i * (g_ - 1), EG, z + j * (g_ - 1), 'clutch:pylon[facing=north]') for i in (0, 1) for j in (0, 1)]
+sagen('Natur'); verbinden(); sagen('Verbinden')
 
 # ── Begehbare Plätze ──
 FREI = np.array([b == 'air' or any(n in b for n in ('carpet', 'short_grass', 'fern', 'poppy', 'dandelion', 'daisy', 'cornflower', 'bluet', 'allium', 'petals', 'vine', 'tulip', 'lily', 'mushroom[', 'cobweb', 'clutch:teppich', 'clutch:kabel', 'clutch:gully', 'clutch:oelfleck', 'clutch:bild_', 'clutch:deckenlampe', 'clutch:haengelampe', 'clutch:wandlampe')) and 'potted' not in b and 'mushroom_' not in b for b in PAL]); VOLL = np.array([voll(b) or b.startswith('dirt_path') for b in PAL]); PLATTE = np.array(['slab[type=bottom]' in b for b in PAL]); GEFAHR = np.array(['campfire' in b or 'water' in b for b in PAL])
@@ -675,15 +691,28 @@ for mk in AUSWAHL:
     st = D['story'].get(mk) or {}
     MIS.append(dict(id=mk, art=ART[mk], nacht=bool(m.get('nacht')), eingaenge=ein, sammeln=[p[0], p[1] // 2, p[2]], raeume=hs, ruhig=m.get('ruhig') or ['Ladehof'], taeter=m['taeter'] or 11, geduld=max(m.get('geduld') or 90, 60) * 2, sollzeit=300, plaetze=zs, mitte=[X(N / 2), Z(N / 2)]))
     print(mk, len(ok), 'Eingänge', len(ein), 'Räume', len(hs), 'von', len(m['haeuser']), 'fehlt', [n for n in m['haeuser'] if n not in hs])
+VERSTECKE = []                                                                  # Häuser mit Türen, in denen sich Gesuchte verkriechen
+for k, ok in wege_ok.items():
+    o = ORTE[k]; X, Z = o['X'], o['Z']
+    for nr_, h in enumerate(o['H']):
+        x0, z0, x1, z1 = X(h[0]), Z(h[1]), X(h[2]) + 1, Z(h[3]) + 1; t_ = []
+        for y in range(h[1], h[3] + 1):
+            for x in range(h[0], h[2] + 1):
+                if ch(o['lo'], x, y) != 'D' or not (x in (h[0], h[2]) or y in (h[1], h[3])): continue
+                quer = y in (h[1], h[3]) and ch(o['lo'], x, y - 1) in '._ABf,:;' or ch(o['lo'], x, y + 1) not in '#WD' and ch(o['lo'], x, y - 1) not in '#WD'
+                f_ = ('south' if y == h[1] else 'north') if quer else ('east' if x == h[0] else 'west'); t_.append([X(x), Z(y), int(quer), f_])
+        in_ = [p for p in ok if x0 + 3 <= p[0] <= x1 - 3 and z0 + 3 <= p[2] <= z1 - 3 and p[1] in (2 * EG, 2 * OG) and all((p[0] + a_, p[1], p[2] + b_) in ok for a_ in (-1, 0, 1) for b_ in (-1, 0, 1))]; zf = random.Random(nr_); zf.shuffle(in_)
+        if len(in_) > 25 and 0 < len(t_) < 9: VERSTECKE.append(dict(karte=k[3:], kasten=[x0, z0, x1, z1], tueren=[dict(x=a_, z=b_, quer=bool(c_), f=d_) for a_, b_, c_, d_ in t_], plaetze=[[p[0], p[1] // 2, p[2]] for p in in_[:40]]))
+print(len(VERSTECKE), 'Verstecke', [(v['karte'], len(v['tueren'])) for v in VERSTECKE])
 geh_frei = [(int(x), int(z)) for z, x in zip(*np.nonzero(geh & ~stra)) if FREI[V[EG, z, x]] and FREI[V[EG + 1, z, x]] and (x + z * 3) % 13 == 0]
-NAMEN = dict(de_altstadt='Altstadt', de_wald='Eulengrund', de_klinik='Alte Klinik', de_bad='Hallenbad', de_villa='Villa', park='Stadtpark', de_lager='Lagerhalle', de_labor='Wäscherei', sender='CLUTCH TV', de_bahnhof='Hauptbahnhof', de_bank='Stadtbank', de_wohn='Wohnviertel')
 LADEN = [dict(x=x + .5, z=z + .5, yaw=w, art=i % 4) for i, (x, z, w) in enumerate(LAEDEN) if FREI[V[EG, z, x]] and FREI[V[EG + 1, z, x]]]
 BANK = [[x + .5, EG + .3, z + .5, (w + 180) % 360] for x, z, w in BAENKE if 'bank_holz' in PAL[V[EG, z, x]] and FREI[V[EG + 1, z, x]]]
 _l = [(x, EG, z) for x, z in geh_frei]; KLAPPEN = [list(m['plaetze'][m['raeume'][-1]][5]) for m in MIS]                  # Filmklappen: eine je großem Haus, der Rest weit verteilt
 while len(KLAPPEN) < 24: KLAPPEN.append(list(max(_l, key=lambda p: min(math.hypot(p[0] - k[0], p[2] - k[2]) for k in KLAPPEN))))
 STRASSEN = [dict(a=w['a'], b=w['b'], p=[[round(v * 10) for v in W2(p)] for i, p in enumerate(w['p']) if i % 2 == 0 or i == len(w['p']) - 1]) for w in D['wege'] if w['art'] == 'str' and len(w['p']) > 3]
 print(len(STRASSEN), 'Straßen', len(AUTOS), 'Parkplätze', len(LADEN), 'Läden', len(BANK), 'Bänke')
-json.dump(dict(groesse=[SX, SY, SZ], y0=Y0, missionen=MIS, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], laeden=LADEN, baenke=BANK, klappen=KLAPPEN, strassen=STRASSEN, autos=AUTOS, schiessstand=STAND, orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(PLAENE, open(ZIEL + '/plaene.json', 'w'), separators=(',', ':'))
+json.dump(dict(groesse=[SX, SY, SZ], y0=Y0, missionen=MIS, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], laeden=LADEN, baenke=BANK, klappen=KLAPPEN, strassen=STRASSEN, autos=AUTOS, schiessstand=STAND, verstecke=VERSTECKE, wohnungen=WOHNUNGEN, casino=CASINO, club=CLUB, juwelier=JUWEL, viertel=VIERTEL, orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()] + [dict(name='Casino', x=630, z=607), dict(name='Nachtclub', x=608, z=710), dict(name='Juwelier', x=int(JUWEL['vor'][0]), z=int(JUWEL['vor'][2]))]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 # ── Speichern: je Chunk ein gepacktes Stück ──
 benutzt = np.unique(V); neu = np.zeros(len(PAL), np.uint16); neu[benutzt] = np.arange(len(benutzt)); pal = [PAL[i] for i in benutzt]; Q = neu[V]; assert benutzt[0] == 0
 teile = []; 
@@ -698,7 +727,7 @@ with open(ZIEL + '/stadt.blk', 'wb') as f:
 sagen(f'{os.path.getsize(ZIEL + "/stadt.blk") / 1e6:.1f} MB, {len(pal)} Blockarten, {(V > 0).sum() / 1e6:.1f} Mio Blöcke')
 
 # ── Lichtraum für den Shader: Himmelslicht und farbiges Lampenlicht, halbe Auflösung ──
-MOEBEL = {b['name']: b for b in json.load(open(ZIEL + '/bloecke.json'))}; LAMPEN = [*[(f'clutch:{n}[', tuple(int(c * (.35 + .65 * b['licht'] / 15)) for c in ((215, 235, 255) if n in ('monitor', 'laptop', 'kamerawand', 'server_rack', 'fernseher', 'lagekarte', 'lagetisch', 'roentgenbild', 'oplampe', 'deckenlampe_kalt', 'kuehlschrank', 'spiegel', 'getraenke_oben', 'snack_oben') else (255, 195, 110)))) for n, b in MOEBEL.items() if b['licht']], ('ochre_froglight', (255, 190, 90)), ('verdant_froglight', (120, 255, 140)), ('pearlescent_froglight', (255, 215, 235)), ('shroomlight', (255, 160, 80)), ('glowstone', (255, 190, 100)), ('sea_lantern', (215, 235, 255)), ('redstone_lamp[lit=true]', (255, 180, 100)), ('lantern', (255, 175, 85)), ('campfire[', (255, 130, 45)), ('torch', (255, 165, 75)), ('candle', (210, 140, 70)), ('smoker[', (120, 70, 30)), ('furnace[', (120, 70, 30)), ('end_rod', (240, 230, 255))]
+MOEBEL = {b['name']: b for b in json.load(open(ZIEL + '/bloecke.json'))}; LAMPEN = [('clutch:tanzboden[', (255, 90, 190)), ('clutch:discokugel[', (150, 170, 255)), ('clutch:mischpult[', (90, 220, 255)), *[(f'clutch:{n}[', tuple(int(c * (.35 + .65 * b['licht'] / 15)) for c in ((215, 235, 255) if n in ('monitor', 'laptop', 'kamerawand', 'server_rack', 'fernseher', 'lagekarte', 'lagetisch', 'roentgenbild', 'oplampe', 'deckenlampe_kalt', 'kuehlschrank', 'spiegel', 'getraenke_oben', 'snack_oben') else (255, 195, 110)))) for n, b in MOEBEL.items() if b['licht']], ('ochre_froglight', (255, 190, 90)), ('verdant_froglight', (120, 255, 140)), ('pearlescent_froglight', (255, 215, 235)), ('shroomlight', (255, 160, 80)), ('glowstone', (255, 190, 100)), ('sea_lantern', (215, 235, 255)), ('redstone_lamp[lit=true]', (255, 180, 100)), ('lantern', (255, 175, 85)), ('campfire[', (255, 130, 45)), ('torch', (255, 165, 75)), ('candle', (210, 140, 70)), ('smoker[', (120, 70, 30)), ('furnace[', (120, 70, 30)), ('end_rod', (240, 230, 255))]
 def lichtraum():
     dicht = np.array([voll(b) or 'stairs' in b or 'slab' in b for b in PAL]); dicht &= np.array([not any(n in b for n in ('glass', 'lantern', 'light', 'leaves', 'lamp')) for b in PAL]); offen = ~dicht[V]; aus = []
     def fluten(F, n):

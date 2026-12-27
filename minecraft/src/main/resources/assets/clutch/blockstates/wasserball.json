@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/wasserball"},"facing=east":{"model":"clutch:block/wasserball","y":90},"facing=south":{"model":"clutch:block/wasserball","y":180},"facing=west":{"model":"clutch:block/wasserball","y":270}}}

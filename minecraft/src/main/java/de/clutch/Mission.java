@@ -37,7 +37,7 @@ public class Mission {
 
 	// ── Ablauf ──
 	static void starten(ServerPlayer p, int nr, int eingang) {
-		if (an != null) { sagen(p, "clutch.laeuft", ChatFormatting.RED); return; }
+		if (an != null || Editor.im(p)) { sagen(p, "clutch.laeuft", ChatFormatting.RED); return; }
 		if (!Stadt.ist(p.level())) { sagen(p, "clutch.keinewelt", ChatFormatting.RED); return; }
 		if (p.isPassenger()) p.stopRiding();
 		if (p.isSleeping() || !p.isAlive()) return;
@@ -178,9 +178,12 @@ public class Mission {
 	static void festgenommen(Taeter t) {
 		if (an == null) return;
 		an.fest++; an.punkte += 200; sagen(an.wer, t.boss ? "clutch.boss.fest" : "clutch.festgenommen", ChatFormatting.AQUA);
+		if (t.gesucht && an.treffpunkt().y > 0) t.mitkommen();
 		if (t.boss) { an.punkte += 700; if (an.k.art().equals("zugriff")) an.sicher = 1; }
 		if (an.k.art().equals("bombe")) an.dinge.stream().filter(d -> d.art() == Ding.KOFFER && !d.echt).findFirst().ifPresent(d -> { d.art(Ding.LEER); an.frei++; sagen(an.wer, "clutch.bombe.verrat", ChatFormatting.AQUA); });
 	}
+	/** Ein Flüchtender hat sein Ziel erreicht. */
+	static void entkommen(Taeter t) { if (an != null && an.ende < 0) an.verloren("clutch.verloren.entkommen"); }
 	static void leise(ServerPlayer p) { if (im(p)) { an.punkte += 60; sagen(p, "clutch.messer.leise", ChatFormatting.AQUA); } }
 	static void bossGibtAuf() { if (an != null) sagen(an.wer, "clutch.boss.gibtauf", ChatFormatting.AQUA); }
 	static void befreit() { if (an != null) { an.frei++; sagen(an.wer, "clutch.befreit", ChatFormatting.GREEN); } }
@@ -224,7 +227,7 @@ public class Mission {
 	/** Spielt der Auftrag auf den Straßen, sodass der Verkehr weiterläuft? */
 	boolean unterwegs() { return false; }
 	boolean hat(Entity e) { return taeter.contains(e) || geiseln.contains(e) || dinge.contains(e); }
-	static boolean gehoert(Entity e) { return an != null && an.hat(e); }
+	static boolean gehoert(Entity e) { return an != null && an.hat(e) || Editor.kennt(e); }
 	static ServerPlayer spieler() { return an == null || an.ende >= 0 ? null : an.wer; }
 	static int uebrig() { return an == null ? 0 : (int) an.taeter.stream().filter(Taeter::frei).count(); }
 	static boolean mutlos() { return an != null && uebrig() <= 3; }

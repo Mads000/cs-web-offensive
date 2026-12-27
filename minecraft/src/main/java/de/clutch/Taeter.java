@@ -18,17 +18,20 @@ import net.minecraft.world.phys.Vec3;
 
 /** Bewaffneter Täter: steht Wache oder läuft Streife, schießt nach kurzer Reaktion, kann sich ergeben. */
 public class Taeter extends Figur {
-	public static final int RUHIG = 0, ALARM = 1, ERGEBEN = 2, GEFESSELT = 3;
+	public static final int RUHIG = 0, ALARM = 1, ERGEBEN = 2, GEFESSELT = 3, KOMMT_MIT = 4;
 	boolean wache;                       // bewacht eine Geisel und verlässt den Raum nicht
 	boolean leise;                       // von hinten mit dem Messer erwischt, macht keinen Lärm
 	boolean boss;                        // gibt angeschlagen auf, statt umzufallen
+	boolean gesucht;                     // wird gesucht: lebend abführen zählt mehr
+	Vec3 flieht;                         // läuft vor dem Zugriff davon, dorthin
+	Vec3 zieht;                          // greift einen Ort an, statt Streife zu gehen
 	private Vec3 spur;                   // zuletzt gesehen oder gehört
 	private static final EntityDataAccessor<Boolean> BLIND = SynchedEntityData.defineId(Taeter.class, EntityDataSerializers.BOOLEAN);
 	private int blind, gesehen, pause, salve, warten = 40, gerufen;
 
 	public Taeter(EntityType<? extends Taeter> t, Level w) { super(t, w); }
 	@Override public boolean ergeben() { return lage() == ERGEBEN; }
-	@Override public boolean gefesselt() { return lage() == GEFESSELT; }
+	@Override public boolean gefesselt() { return lage() >= GEFESSELT; }
 	@Override public String hinweis() { return lage() == ERGEBEN ? "clutch.taste.festnehmen" : null; }
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(BLIND, false); }
 	/** Von einer Blendgranate getroffen: hält sich die Augen zu. */
@@ -37,6 +40,12 @@ public class Taeter extends Figur {
 	public boolean frei() { return isAlive() && lage() < ERGEBEN; }
 	void bewaffnen(Waffe w) { ItemStack s = new ItemStack(w); s.set(Clutch.LACK, 6); setItemSlot(EquipmentSlot.MAINHAND, s); setDropChance(EquipmentSlot.MAINHAND, 0); }
 
+	/** Wird nach der Festnahme zum Einsatzwagen gebracht. */
+	void mitkommen() { entityData.set(LAGE, KOMMT_MIT); setNoAi(false); }
+	private void abfuehren() {
+		ServerPlayer p = Mission.spieler(); if (p == null || tickCount % 8 != 0) return; double d = distanceToSqr(p);
+		if (d > 7) getNavigation().moveTo(p, d > 64 ? 1.3 : 1); else getNavigation().stop(); if (d > 26 * 26 && p.onGround()) teleportTo(p.getX(), p.getY(), p.getZ());
+	}
 	/** Hat etwas gehört oder gesehen und geht hin. */
 	void alarm(Vec3 ort) { if (frei()) { entityData.set(LAGE, ALARM); spur = ort; } }
 
@@ -52,7 +61,7 @@ public class Taeter extends Figur {
 		if (random.nextFloat() >= mut) { alarm(p.position()); return false; }
 		aufgeben(); return true;
 	}
-	private void aufgeben() { entityData.set(LAGE, ERGEBEN); entityData.set(BLIND, false); setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY); getNavigation().stop(); }
+	private void aufgeben() { flieht = null; entityData.set(LAGE, ERGEBEN); entityData.set(BLIND, false); setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY); getNavigation().stop(); }
 
 	@Override protected InteractionResult mobInteract(Player p, InteractionHand h) {
 		if (lage() != ERGEBEN || h != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
@@ -71,9 +80,11 @@ public class Taeter extends Figur {
 	@Override protected void customServerAiStep() {
 		super.customServerAiStep();
 		if (!Mission.gehoert(this)) { discard(); return; }                   // Rest aus einem abgebrochenen Einsatz
+		if (lage() == KOMMT_MIT) { abfuehren(); return; }
 		if (!frei() || Testmodus.an(Testmodus.STARR)) { getNavigation().stop(); return; }
 		if (blind > 0) { if (--blind == 0) entityData.set(BLIND, false); gesehen = 0; if (blind % 14 == 0) { setYRot(getYRot() + random.nextInt(121) - 60); setYHeadRot(getYRot()); } return; }
 		ServerPlayer p = Mission.spieler(); if (pause > 0) pause--;
+		if (flieht != null) { if (position().distanceToSqr(flieht) < 9) { Mission.entkommen(this); return; } if (tickCount % 10 == 0) laufe(flieht, 1.2); return; }
 		if (sieht(p)) {
 			getLookControl().setLookAt(p, 40, 40); spur = p.position(); gesehen++;
 			int reaktion = lage() == ALARM ? 14 : 22;
@@ -88,6 +99,7 @@ public class Taeter extends Figur {
 			if (position().distanceToSqr(spur) < 6 || (getNavigation().isDone() && !laufe(spur, 1.15))) spur = null;
 			return;
 		}
+		if (zieht != null) { if (position().distanceToSqr(zieht) < 36) zieht = null; else if (tickCount % 20 == 0) laufe(zieht, 1.1); return; }
 		if (--warten > 0) return;
 		warten = 80 + random.nextInt(140);
 		if (wache) { setYHeadRot(getYHeadRot() + random.nextInt(181) - 90); yBodyRot = getYHeadRot(); setYRot(getYHeadRot()); }
@@ -113,6 +125,7 @@ public class Taeter extends Figur {
 
 	@Override public boolean hurt(DamageSource q, float m) {
 		if (boss && !level().isClientSide && getHealth() - m < 6) { if (frei()) { aufgeben(); setHealth(6); Mission.bossGibtAuf(); } return false; }
+		if (gesucht && !level().isClientSide && frei() && getHealth() - m < 6 && random.nextInt(5) > 1) { flieht = null; aufgeben(); setHealth(6); Mission.sagen(Mission.spieler(), "clutch.ergibt", net.minecraft.ChatFormatting.AQUA); return false; }
 		boolean r = super.hurt(q, m); if (leise) return r;
 		if (r && !level().isClientSide && q.getEntity() != null) alarm(q.getEntity().position());
 		return r;

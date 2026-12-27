@@ -101,6 +101,18 @@
    "clutch:klappe"
   ]
  },
+ "club": {
+  "subtitle": "subtitles.clutch.club",
+  "sounds": [
+   "clutch:club"
+  ]
+ },
+ "walze": {
+  "subtitle": "subtitles.clutch.walze",
+  "sounds": [
+   "clutch:walze"
+  ]
+ },
  "motor": {
   "subtitle": "subtitles.clutch.motor",
   "sounds": [

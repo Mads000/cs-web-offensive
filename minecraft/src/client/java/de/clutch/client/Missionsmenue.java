@@ -13,6 +13,7 @@ class Missionsmenue extends Screen {
 	private static Stadt.Plan plan() { return Stadt.A.missionen().get(wahl); }
 
 	@Override protected void init() {
+		Planung.reiter(this, -1, k -> addRenderableWidget(k));
 		b = Math.min(width - 20, 560); h = Math.min(height - 16, 330); x = (width - b) / 2; y = (height - h) / 2; zeile = Math.min(30, (h - 34) / Stadt.A.missionen().size()); int bl = Math.min(190, b * 36 / 100); xr = x + bl + 12; br = b - bl - 12;
 		for (int i = 0; i < Stadt.A.missionen().size(); i++) { int k = i; addRenderableWidget(new Eintrag(i, x, y + 28 + i * zeile, bl, zeile - 3, () -> { wahl = k; eingang = 0; rebuildWidgets(); })); }
 		int n = plan().eingaenge().size(), be = (br - (n - 1) * 4) / n;
