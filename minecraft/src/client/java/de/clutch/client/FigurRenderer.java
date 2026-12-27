@@ -3,6 +3,7 @@ package de.clutch.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.clutch.Clutch;
 import de.clutch.Figur;
+import de.clutch.Passant;
 import de.clutch.Puppe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -20,18 +21,41 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 	FigurRenderer(EntityRendererProvider.Context k, String art) { super(k, new Koerper<>(k), 0.5f); for (int i = 0; i < 16; i++) haeute[i] = Clutch.id("textures/entity/" + art + "/" + i + ".png"); }
 	@Override public ResourceLocation getTextureLocation(T e) { return e instanceof Puppe && e.haut() == 0 ? ClutchClient.haut(0, Minecraft.getInstance().player) : haeute[e.haut() & 15]; }
 	@Override public void render(T e, float yaw, float t, PoseStack p, MultiBufferSource b, int licht) {
-		model.crouching = e.ergeben() || e.gefesselt(); model.rightArmPose = e.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.CROSSBOW_HOLD;
+		model.crouching = e.ergeben() || e.gefesselt(); int hh = e.haltung(); if (hh == Figur.SITZT) p.translate(0, -0.55, 0); else if (hh == Figur.TANZT) p.translate(0, Math.abs(net.minecraft.util.Mth.sin((e.tickCount + t) * 0.32f)) * 0.12, 0); model.rightArmPose = e.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.CROSSBOW_HOLD;
 		super.render(e, yaw, t, p, b, licht);
+		if (hh == Figur.MUSIK) gitarre(e, t, p, b, licht);
+		if (e instanceof Passant k && (k.rolle() == Passant.GEBER || k.rolle() == Passant.PERSON) && ClutchClient.stand.phase() == 0 | k.rolle() == Passant.PERSON) {      // Ausrufezeichen über Leuten, die etwas wollen
+			p.pushPose(); p.translate(0, 2.55 + net.minecraft.util.Mth.sin((e.tickCount + t) * 0.12f) * 0.08, 0); p.mulPose(entityRenderDispatcher.cameraOrientation()); p.scale(0.08f, -0.08f, 0.08f); var f = getFont(); f.drawInBatch("!", -f.width("!") / 2f, -8, 0xFFFFC94A, false, p.last().pose(), b, net.minecraft.client.gui.Font.DisplayMode.NORMAL, 0xB0101418, 0xF000F0); p.popPose();
+		}
+	}
+	/** Gitarre aus kleinen Blöcken quer vor dem Bauch. */
+	private void gitarre(T e, float t, PoseStack p, MultiBufferSource b, int licht) {
+		p.pushPose(); p.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-net.minecraft.util.Mth.rotLerp(t, e.yBodyRotO, e.yBodyRot))); p.translate(0.05, 0.98, 0.26); p.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(22)); var d = Minecraft.getInstance().getBlockRenderer();
+		float[][] teile = { { -.26f, -.17f, .3f, .34f }, { -.02f, -.13f, .2f, .26f }, { .16f, -.035f, .52f, .07f }, { .66f, -.055f, .14f, .11f }, { -.14f, -.05f, .1f, .1f } }; var art = new net.minecraft.world.level.block.Block[] { net.minecraft.world.level.block.Blocks.STRIPPED_ACACIA_WOOD, net.minecraft.world.level.block.Blocks.STRIPPED_ACACIA_WOOD, net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS, net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS, net.minecraft.world.level.block.Blocks.BLACK_CONCRETE };
+		for (int i = 0; i < teile.length; i++) { float[] q = teile[i]; p.pushPose(); p.translate(q[0], q[1], i == 4 ? 0.005 : 0); p.scale(q[2], q[3], 0.1f); d.renderSingleBlock(art[i].defaultBlockState(), p, b, licht, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY); p.popPose(); } p.popPose();
 	}
 
 	private static class Koerper<T extends Figur> extends PlayerModel<T> {
 		Koerper(EntityRendererProvider.Context k) { super(k.bakeLayer(ModelLayers.PLAYER), false); }
 		@Override public void setupAnim(T e, float gang, float weite, float alter, float kopfY, float kopfX) {
-			super.setupAnim(e, gang, weite, alter, kopfY, kopfX);
+			riding = e.haltung() == Figur.SITZT; super.setupAnim(e, gang, weite, alter, kopfY, kopfX);
 			if (e.ergeben()) { rightArm.xRot = leftArm.xRot = -2.9f; rightArm.zRot = 0.35f; leftArm.zRot = -0.35f; rightArm.yRot = leftArm.yRot = 0; }
 			else if (e instanceof de.clutch.Taeter t && t.geblendet()) { rightArm.xRot = leftArm.xRot = -2.1f; rightArm.yRot = -0.5f; leftArm.yRot = 0.5f; rightArm.zRot = leftArm.zRot = 0; head.xRot = body.xRot + 0.35f; hat.copyFrom(head); }
 			else if (e.gefesselt()) { rightArm.xRot = leftArm.xRot = 0.75f; rightArm.zRot = -0.35f; leftArm.zRot = 0.35f; rightArm.yRot = leftArm.yRot = 0; }
-			rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm);
+			else haltung(e.haltung(), alter);
+			rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm); rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
+		}
+		private void haltung(int h, float a) {
+			float s = net.minecraft.util.Mth.sin(a * 0.3f), c = net.minecraft.util.Mth.sin(a * 0.17f);
+			switch (h) {
+				case Figur.REDET -> { rightArm.xRot = -0.9f - s * 0.25f; rightArm.yRot = -0.25f; leftArm.xRot = -0.5f + c * 0.35f; leftArm.yRot = 0.2f; }
+				case Figur.WINKT -> { rightArm.xRot = -2.9f; rightArm.zRot = 0.15f + net.minecraft.util.Mth.sin(a * 0.55f) * 0.35f; rightArm.yRot = 0; }
+				case Figur.TANZT -> { rightArm.xRot = -1.9f + s * 0.8f; leftArm.xRot = -1.9f - s * 0.8f; rightArm.zRot = 0.25f; leftArm.zRot = -0.25f; rightLeg.xRot = s * 0.45f; leftLeg.xRot = -s * 0.45f; head.zRot = s * 0.12f; hat.copyFrom(head); }
+				case Figur.HANDY -> { rightArm.xRot = -1.35f; rightArm.yRot = -0.35f; head.xRot = 0.42f; hat.copyFrom(head); }
+				case Figur.MUSIK -> { rightArm.xRot = -0.75f + net.minecraft.util.Mth.sin(a * 1.2f) * 0.12f; rightArm.yRot = -0.55f; leftArm.xRot = -1.05f; leftArm.yRot = 0.75f; head.xRot = 0.2f + s * 0.08f; hat.copyFrom(head); }
+				case Figur.HOCH -> { rightArm.xRot = leftArm.xRot = -2.9f; rightArm.zRot = 0.3f; leftArm.zRot = -0.3f; }
+				default -> { }
+			}
 		}
 	}
 }

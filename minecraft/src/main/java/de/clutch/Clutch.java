@@ -70,6 +70,7 @@ public class Clutch implements ModInitializer {
 	public static final EntityType<Geisel> GEISEL = figur("geisel", Geisel::new);
 	public static final EntityType<Passant> PASSANT = figur("passant", Passant::new);
 	public static final EntityType<Puppe> PUPPE = figur("puppe", Puppe::new);
+	public static final EntityType<Scheibe> SCHEIBE = figur("scheibe", Scheibe::new);
 	public static final EntityType<Ding> DING = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("ding"), EntityType.Builder.of(Ding::new, MobCategory.MISC).sized(0.8f, 0.6f).noSave().clientTrackingRange(8).build("ding"));
 
 	public static final EntityType<Wurf> WURF = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("wurf"), EntityType.Builder.of(Wurf::new, MobCategory.MISC).sized(0.2f, 0.2f).noSave().clientTrackingRange(8).updateInterval(2).build("wurf"));
@@ -89,7 +90,7 @@ public class Clutch implements ModInitializer {
 	public void onInitialize() {
 		Bloecke.anmelden();
 		FabricDefaultAttributeRegistry.register(TAETER, Figur.werte(20, 0.28)); FabricDefaultAttributeRegistry.register(GEISEL, Figur.werte(20, 0.32));
-		FabricDefaultAttributeRegistry.register(PASSANT, Figur.werte(20, 0.27)); FabricDefaultAttributeRegistry.register(PUPPE, Figur.werte(20, 0));
+		FabricDefaultAttributeRegistry.register(PASSANT, Figur.werte(20, 0.27)); FabricDefaultAttributeRegistry.register(PUPPE, Figur.werte(20, 0)); FabricDefaultAttributeRegistry.register(SCHEIBE, Figur.werte(20, 0));
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("stadt"), StadtGenerator.CODEC);
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("clutch"), FabricItemGroup.builder().title(Component.translatable("itemGroup.clutch"))
 			.icon(() -> new ItemStack(RAPTOR)).displayItems((p, aus) -> { AUSWAHL.forEach(aus::accept); ZWEIT.forEach(aus::accept); GRANATEN.forEach(aus::accept); aus.accept(MESSER); }).build());
@@ -101,6 +102,10 @@ public class Clutch implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(Netz.Profil.TYP, Netz.Profil.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Haut.TYP, Netz.Haut.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Zeichen.TYP, Netz.Zeichen.CODEC);
+		PayloadTypeRegistry.playS2C().register(Netz.Lage.TYP, Netz.Lage.CODEC);
+		PayloadTypeRegistry.playS2C().register(Netz.Funk.TYP, Netz.Funk.CODEC);
+		PayloadTypeRegistry.playS2C().register(Netz.Gespraech.TYP, Netz.Gespraech.CODEC);
+		PayloadTypeRegistry.playS2C().register(Netz.Punkt.TYP, Netz.Punkt.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Schuss.TYP, (n, k) -> Schuetze.schuss(k.player(), n));
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Aktion.TYP, (n, k) -> aktion(k.player(), n));
 
@@ -109,7 +114,7 @@ public class Clutch implements ModInitializer {
 		ServerPlayConnectionEvents.JOIN.register((h, aus, s) -> {
 			if (Stadt.ist(s.overworld())) { Leben.willkommen(h.player); Sicherung.melden(h.player); } else h.player.sendSystemMessage(Component.translatable("clutch.willkommen"));
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> Mission.verlassen(h.player));
+		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { Mission.verlassen(h.player); Rede.vergessen(h.player); });
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, quelle, menge) -> !(e instanceof ServerPlayer p && Mission.umgefallen(p)));
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, quelle) -> Mission.gestorben(e));
 		// In der Stadt öffnen sich keine Fässer, Öfen, Türen aus Eisen oder Betten; Holztüren gehen auf.
@@ -128,7 +133,8 @@ public class Clutch implements ModInitializer {
 			case Netz.MESSER -> { Messer.stechen(p); return; }
 			case Netz.WURF -> { Wurf.werfen(p); return; }
 			case Netz.RUFEN -> { Mission.rufen(p); return; }
-			case Netz.START -> { Mission.starten(p, n.a(), n.b()); return; }
+			case Netz.START -> { if (n.a() >= 0) Mission.starten(p, n.a(), n.b()); else if (Netz.zuletzt != null) Auftrag.starten(p, Netz.zuletzt); return; }
+			case Netz.ANTWORT -> { Rede.antwort(p, n.a(), n.b()); return; }
 			case Netz.ABBRUCH -> { Mission.abbrechen(p); return; }
 			default -> { }
 		}

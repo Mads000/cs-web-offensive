@@ -48,7 +48,8 @@ final class Anzeige {
 			int x = b / 2, y = h / 2, c = ClutchClient.trefferArt == Netz.AUS ? 0xFFFF4040 : ClutchClient.trefferArt == Netz.KOPF ? Stil.GELB : 0xFFFFFFFF;
 			for (int i = 3; i < 7; i++) { g.fill(x - i - 1, y - i - 1, x - i, y - i, c); g.fill(x + i - 1, y - i - 1, x + i, y - i, c); g.fill(x - i - 1, y + i - 1, x - i, y + i, c); g.fill(x + i - 1, y + i - 1, x + i, y + i, c); }
 		}
-		if (ClutchClient.stand.phase() == 1) auftrag(g, f, ClutchClient.stand, b, h);
+		if (ClutchClient.stand.phase() == 1) { if (ClutchClient.stand.mission() < 0) werk(g, f, ClutchClient.stand, b, h); else auftrag(g, f, ClutchClient.stand, b, h); }
+		if (stadt) { geld(g, f, b); funk(g, f, b, h); }
 	}
 	private static void waffe(GuiGraphics g, Font f, LocalPlayer p, ItemStack st, Waffe w, int b, int h) {
 		boolean laedt = p.getCooldowns().isOnCooldown(w); int m = Waffe.magazin(st), x = b - 124, y = h - 52; Stil.kasten(g, x, y, 116, 32, 0xA0101418); g.fill(x, y, x + 2, y + 32, Stil.AKZENT);
@@ -90,7 +91,7 @@ final class Anzeige {
 	private record Ziel(double x, double z, Component name, int farbe) { }
 	private static List<Ziel> ziele() {
 		List<Ziel> l = new ArrayList<>(); var t = Stadt.A.zentrale().mission(); Netz.Stand s = ClutchClient.stand;
-		if (s.phase() == 1) l.add(new Ziel(s.x() + 0.5, s.z() + 0.5, Stil.t("wagen"), Stil.GRUEN)); else l.add(new Ziel(t[0], t[2], Stil.t("zentrale"), Stil.AKZENT));
+		if (s.phase() == 1 && s.mission() < 0) { if (ClutchClient.lage != null) for (int[] o : ClutchClient.lage.orte()) l.add(new Ziel(o[0] + 0.5, o[2] + 0.5, Stil.t("ziel.name"), Stil.GRUEN)); } else if (s.phase() == 1) l.add(new Ziel(s.x() + 0.5, s.z() + 0.5, Stil.t("wagen"), Stil.GRUEN)); else l.add(new Ziel(t[0], t[2], Stil.t("zentrale"), Stil.AKZENT));
 		if (ClutchClient.wegpunkt != null) l.add(new Ziel(ClutchClient.wegpunkt[0], ClutchClient.wegpunkt[1], Stil.t("wegpunkt"), Stil.GELB)); return l;
 	}
 	private static void kompass(GuiGraphics g, Font f, LocalPlayer p, int b) {
@@ -107,7 +108,24 @@ final class Anzeige {
 		Stil.kasten(g, 8, 8, br, hh, 0xA0101418); g.fill(8, 8, 10, 8 + hh, Stil.AKZENT); g.drawString(f, String.format("BODYCAM %02d:%02d", s.zeit() / 60, s.zeit() % 60), 16, 13, Stil.MATT); if (s.zeit() % 2 == 0) g.fill(br - 4, 14, br + 2, 20, 0xFFFF3030);
 		g.drawString(f, Stil.t("m." + p.id()), 16, 25, Stil.GELB); g.drawString(f, ziel, 16, 38, Stil.TEXT); Component u = Stil.t("anzeige.taeter", s.taeter()); if (s.folgen() > 0) u = Stil.t("ziel.folgen", s.folgen()); g.drawString(f, u, 16, 50, Stil.MATT);
 		if (s.frist() >= 0) g.drawString(f, Stil.t("anzeige.frist", s.frist()), 16, 63, s.frist() < 30 && s.zeit() % 2 == 0 ? 0xFFFFFFFF : 0xFFFF6040);
+		arbeit(g, f, s, b, h);
+	}
+	private static void arbeit(GuiGraphics g, Font f, Netz.Stand s, int b, int h) {
 		if (s.arbeit() > 0) { int x = b / 2 - 60, y = h / 2 + 24; g.drawCenteredString(f, Stil.t("entschaerfen"), b / 2, y, Stil.GELB); g.fill(x, y + 12, x + 120, y + 17, Stil.GRUND); g.fill(x + 1, y + 13, x + 1 + 118 * s.arbeit() / 100, y + 16, Stil.GELB); }
+	}
+	/** Nebenauftrag oder eigene Mission: Titel und der nächste Schritt. */
+	private static void werk(GuiGraphics g, Font f, Netz.Stand s, int b, int h) {
+		var l = ClutchClient.lage; if (l == null) return; Component titel = Stil.roh(l.titel()), ziel = Stil.roh(l.ziel()); var z = f.split(ziel, 170); int br = 190, hh = 34 + z.size() * 10 + (s.gesamt() > 1 ? 11 : 0) + (s.frist() >= 0 ? 12 : 0), y = 38;
+		Stil.kasten(g, 8, 8, br, hh, 0xA0101418); g.fill(8, 8, 10, 8 + hh, l.neben() ? Stil.GELB : Stil.AKZENT); g.drawString(f, l.neben() ? Stil.t("werk.neben") : Component.literal(String.format("BODYCAM %02d:%02d", s.zeit() / 60, s.zeit() % 60)), 16, 13, Stil.MATT); g.drawString(f, titel, 16, 25, Stil.GELB);
+		for (var q : z) { g.drawString(f, q, 16, y, Stil.TEXT); y += 10; } if (s.gesamt() > 1) { g.drawString(f, s.fertig() + " / " + s.gesamt(), 16, y + 1, Stil.MATT); y += 11; }
+		if (s.frist() >= 0) g.drawString(f, Stil.t("anzeige.frist", s.frist()), 16, y + 1, s.frist() < 15 && s.zeit() % 2 == 0 ? 0xFFFFFFFF : 0xFFFF6040); arbeit(g, f, s, b, h);
+	}
+	private static void geld(GuiGraphics g, Font f, int b) { Component c = Stil.t("geld", ClutchClient.profil.geld()); Stil.kasten(g, b - 84, 90, 76, 16, 0xA0101418); g.drawString(f, c, b - 14 - f.width(c), 94, Stil.GELB); g.fill(b - 79, 94, b - 72, 101, Stil.GELB); g.fill(b - 77, 96, b - 74, 99, 0xFF8A6A1A); }
+	/** Funkspruch in der Mitte unten, schreibt sich von selbst. */
+	private static void funk(GuiGraphics g, Font f, int b, int h) {
+		var n = ClutchClient.funk; if (n == null) return; String t = Stil.roh(n.text()).getString(); int da = (90 + t.length() * 2 - ClutchClient.funkZeit) * 2; var z = f.split(Component.literal(t.substring(0, Math.min(t.length(), da))), 250); int br = 270, hh = 20 + z.size() * 10, x = (b - br) / 2, y = h - 78 - hh;
+		Stil.kasten(g, x, y, br, hh, 0xD0101418); g.fill(x, y, x + 3, y + hh, Stil.GRUEN); g.drawString(f, Stil.roh(n.name()), x + 10, y + 5, Stil.GRUEN); for (int i = 0; i < 9; i++) { int k = da < t.length() ? 1 + Math.abs(Mth.floor(Mth.sin((ClutchClient.funkZeit + i * 7) * 0.9f) * 5)) : 1; g.fill(x + br - 40 + i * 3, y + 9 - k / 2, x + br - 38 + i * 3, y + 10 + k / 2, Stil.GRUEN); }
+		for (int i = 0; i < z.size(); i++) g.drawString(f, z.get(i), x + 10, y + 17 + i * 10, Stil.TEXT);
 	}
 	private static Component name(KeyMapping k) { return k == Minecraft.getInstance().options.keyAttack ? Stil.t("maus.links") : k == Minecraft.getInstance().options.keyUse ? Stil.t("maus.rechts") : k.getTranslatedKeyMessage(); }
 	/** Unten im Bild: was gerade mit welcher Taste geht. */

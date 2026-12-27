@@ -20,6 +20,8 @@ final class Stil {
 	static ResourceLocation missionsbild(String id) { return Clutch.id("textures/gui/mission/" + id + ".png"); }
 	static net.minecraft.network.chat.MutableComponent t(String s, Object... a) { return Component.translatable("clutch." + s, a); }
 
+	/** Text, der ein Schlüssel oder von einem Spieler geschrieben sein kann. */
+	static net.minecraft.network.chat.MutableComponent roh(String s) { return s.startsWith("clutch.") ? Component.translatable(s) : Component.literal(s); }
 	/** Kasten mit angeschnittener Ecke unten rechts. */
 	static void kasten(GuiGraphics g, int x, int y, int b, int h, int farbe) { int e = Math.min(6, h / 3); g.fill(x, y, x + b, y + h - e, farbe); for (int i = 0; i < e; i++) g.fill(x, y + h - e + i, x + b - i - 1, y + h - e + i + 1, farbe); }
 	static void rahmen(GuiGraphics g, int x, int y, int b, int h, int farbe) { g.fill(x, y, x + b, y + 1, farbe); g.fill(x, y + h - 1, x + b, y + h, farbe); g.fill(x, y, x + 1, y + h, farbe); g.fill(x + b - 1, y, x + b, y + h, farbe); }

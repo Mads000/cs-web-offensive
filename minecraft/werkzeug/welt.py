@@ -585,6 +585,13 @@ def platz():
     for i in range(26):
         X_, Z_ = r.randint(x - 55, x + 55), r.randint(z - 55, z + 55)
         if frei_gruen(X_, Z_, 4): baum(X_, Z_, r.choice(['gross', 'eiche', 'birke']), r)
+STAND = [0, 0]
+def schiessstand():
+    """Schießstand auf dem freien Grundstück: offene Bahn mit Kugelfang"""
+    o = O['frei']; x, z = [int(v) for v in W2((o['x0'] + 24, o['y0'] + 22))]; STAND[:] = [x, z]; q(x - 1, EG, z - 1, x + 24, EG + 12, z + 26, None); q(x - 1, B0, z - 1, x + 24, B0, z + 14, mix('sand', 'sand', 'smooth_sandstone')); q(x - 1, B0, z + 15, x + 24, B0, z + 26, mix('smooth_stone', 'smooth_stone', 'polished_andesite'))
+    q(x - 1, EG, z - 1, x + 24, EG + 3, z, mix('stripped_spruce_log[axis=x]', 'spruce_planks')); [q(X_, EG, z - 1, X_, EG + 2, z + 14, mix('stripped_spruce_log[axis=z]', 'spruce_planks')) for X_ in (x - 1, x + 24)]
+    for X_ in range(x, x + 24): s(X_, EG, z + 15, 'spruce_slab[type=top]') if X_ % 6 else q(X_, EG, z + 15, X_, EG + 3, z + 15, 'stripped_spruce_log')
+    q(x - 1, EG + 4, z + 14, x + 24, EG + 4, z + 20, mix('waxed_exposed_cut_copper_slab[type=bottom]', 'waxed_cut_copper_slab[type=bottom]')); [q(X_, EG, z + 20, X_, EG + 3, z + 20, 'stripped_spruce_log') for X_ in (x - 1, x + 7, x + 16, x + 24)]; [s(X_, EG + 3, z + 17, 'lantern[hanging=true]') for X_ in (x + 3, x + 11, x + 19)]
 def ubahn_zu():
     """U-Bahn-Ausgänge: Treppenhäuschen, vorerst mit Bauzaun geschlossen"""
     for e in D['ub']['aus']:
@@ -619,7 +626,7 @@ def huegel():
 
 for k in K_:
     if k != 'sender': ort(k); k in ('de_bank', 'de_bahnhof', 'de_labor', 'de_klinik', 'de_bad', 'de_lager') and wahrzeichen(k); sagen(k)
-haeuser(); sagen('Straßenhäuser'); zentrale(); sagen('Zentrale'); park(); bahn(); strassen(); platz(); ubahn_zu(); sagen('Straßen und Park'); natur(); huegel(); sagen('Natur'); verbinden(); sagen('Verbinden')
+haeuser(); sagen('Straßenhäuser'); zentrale(); sagen('Zentrale'); park(); bahn(); strassen(); schiessstand(); platz(); ubahn_zu(); sagen('Straßen und Park'); natur(); huegel(); sagen('Natur'); verbinden(); sagen('Verbinden')
 
 # ── Begehbare Plätze ──
 FREI = np.array([b == 'air' or any(n in b for n in ('carpet', 'short_grass', 'fern', 'poppy', 'dandelion', 'daisy', 'cornflower', 'bluet', 'allium', 'petals', 'vine', 'tulip', 'lily', 'mushroom[', 'cobweb', 'clutch:teppich', 'clutch:kabel', 'clutch:gully', 'clutch:oelfleck', 'clutch:bild_', 'clutch:deckenlampe', 'clutch:haengelampe', 'clutch:wandlampe')) and 'potted' not in b and 'mushroom_' not in b for b in PAL]); VOLL = np.array([voll(b) or b.startswith('dirt_path') for b in PAL]); PLATTE = np.array(['slab[type=bottom]' in b for b in PAL]); GEFAHR = np.array(['campfire' in b or 'water' in b for b in PAL])
@@ -670,8 +677,12 @@ for mk in AUSWAHL:
     print(mk, len(ok), 'Eingänge', len(ein), 'Räume', len(hs), 'von', len(m['haeuser']), 'fehlt', [n for n in m['haeuser'] if n not in hs])
 geh_frei = [(int(x), int(z)) for z, x in zip(*np.nonzero(geh & ~stra)) if FREI[V[EG, z, x]] and FREI[V[EG + 1, z, x]] and (x + z * 3) % 13 == 0]
 NAMEN = dict(de_altstadt='Altstadt', de_wald='Eulengrund', de_klinik='Alte Klinik', de_bad='Hallenbad', de_villa='Villa', park='Stadtpark', de_lager='Lagerhalle', de_labor='Wäscherei', sender='CLUTCH TV', de_bahnhof='Hauptbahnhof', de_bank='Stadtbank', de_wohn='Wohnviertel')
-def weltwerte(v): return v
-json.dump(dict(groesse=[SX, SY, SZ], y0=Y0, missionen=MIS, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+LADEN = [dict(x=x + .5, z=z + .5, yaw=w, art=i % 4) for i, (x, z, w) in enumerate(LAEDEN) if FREI[V[EG, z, x]] and FREI[V[EG + 1, z, x]]]
+BANK = [[x + .5, EG + .3, z + .5, w] for x, z, w in BAENKE if 'bank_holz' in PAL[V[EG, z, x]] and FREI[V[EG + 1, z, x]]]
+_l = [(x, EG, z) for x, z in geh_frei]; KLAPPEN = [list(m['plaetze'][m['raeume'][-1]][5]) for m in MIS]                  # Filmklappen: eine je großem Haus, der Rest weit verteilt
+while len(KLAPPEN) < 24: KLAPPEN.append(list(max(_l, key=lambda p: min(math.hypot(p[0] - k[0], p[2] - k[2]) for k in KLAPPEN))))
+print(len(LADEN), 'Läden', len(BANK), 'Bänke')
+json.dump(dict(groesse=[SX, SY, SZ], y0=Y0, missionen=MIS, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], laeden=LADEN, baenke=BANK, klappen=KLAPPEN, schiessstand=STAND, orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 # ── Speichern: je Chunk ein gepacktes Stück ──
 benutzt = np.unique(V); neu = np.zeros(len(PAL), np.uint16); neu[benutzt] = np.arange(len(benutzt)); pal = [PAL[i] for i in benutzt]; Q = neu[V]; assert benutzt[0] == 0
 teile = []; 

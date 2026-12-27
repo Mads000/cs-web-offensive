@@ -19,8 +19,10 @@ class Stadtkarte extends Screen {
 			float s = Math.min(1, k / 420f); g.pose().pushPose(); g.pose().translate(ox, oy, 0); g.pose().scale(s, s, 1);
 			g.fill(-l / 2 - 3, -6, l / 2 + 3, 6, z ? Stil.AKZENT : 0xC0101418); g.drawString(font, Stil.t("ort." + i), -l / 2, -4, Stil.TEXT, false); g.pose().popPose();
 		}
+		var pr = Stil.t("klappen", ClutchClient.profil.klappen(), Stadt.A.klappen().size()); g.drawString(font, pr, x + 6, y + k - 14, Stil.GELB);
 		if (ClutchClient.wegpunkt != null) Anzeige.punkt(g, x + px(ClutchClient.wegpunkt[0]), y + px(ClutchClient.wegpunkt[1]), Stil.GELB);
-		if (ClutchClient.stand.phase() == 1) Anzeige.punkt(g, x + px(ClutchClient.stand.x()), y + px(ClutchClient.stand.z()), Stil.GRUEN);
+		if (ClutchClient.lage != null) for (int[] o : ClutchClient.lage.orte()) Anzeige.punkt(g, x + px(o[0]), y + px(o[2]), Stil.GRUEN);
+		if (ClutchClient.stand.phase() == 1 && ClutchClient.stand.mission() >= 0) Anzeige.punkt(g, x + px(ClutchClient.stand.x()), y + px(ClutchClient.stand.z()), Stil.GRUEN);
 		pfeil(g, x + px(minecraft.player.getX()), y + px(minecraft.player.getZ()), minecraft.player.getYRot(), 1.3f);
 	}
 	static void pfeil(GuiGraphics g, float x, float y, float yaw, float s) {

@@ -34,7 +34,7 @@ public class Taeter extends Figur {
 	/** Von einer Blendgranate getroffen: hält sich die Augen zu. */
 	public boolean geblendet() { return entityData.get(BLIND); }
 	void blenden(int takte) { if (frei()) { blind = Math.max(blind, takte); entityData.set(BLIND, true); getNavigation().stop(); } }
-	boolean frei() { return isAlive() && lage() < ERGEBEN; }
+	public boolean frei() { return isAlive() && lage() < ERGEBEN; }
 	void bewaffnen(Waffe w) { setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(w)); setDropChance(EquipmentSlot.MAINHAND, 0); }
 
 	/** Hat etwas gehört oder gesehen und geht hin. */
@@ -91,7 +91,7 @@ public class Taeter extends Figur {
 		if (--warten > 0) return;
 		warten = 80 + random.nextInt(140);
 		if (wache) { setYHeadRot(getYHeadRot() + random.nextInt(181) - 90); yBodyRot = getYHeadRot(); setYRot(getYHeadRot()); }
-		else laufe(Vec3.atBottomCenterOf(Mission.streife(random)), 0.65);
+		else laufe(Vec3.atBottomCenterOf(Mission.streife(this)), 0.65);
 	}
 	private boolean laufe(Vec3 o, double tempo) { return getNavigation().moveTo(o.x, o.y, o.z, tempo); }
 

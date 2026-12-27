@@ -1,16 +1,20 @@
 package de.clutch;
 
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
+import java.util.List;
 import java.util.UUID;
 
 /** Nachrichten zwischen Spieler und Server. */
 public final class Netz {
-	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11;      // Aktion
-	public static final int MENUE = 0, TREFFER = 1, KOPF = 2, AUS = 3, BLEND = 100;                                                                    // Zeichen
+	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11, ANTWORT = 12;      // Aktion
+	public static final int MENUE = 0, TREFFER = 1, KOPF = 2, AUS = 3, SELFIE = 4, BLEND = 100;                                                                    // Zeichen
 
 	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> typ(String n) { return new CustomPacketPayload.Type<>(Clutch.id(n)); }
 
@@ -32,17 +36,17 @@ public final class Netz {
 			b -> { int[] i = b.readVarIntArray(11); return new Stand(i[0], i[1], i[2], i[3], i[4], i[5], i[6], i[7], i[8], i[9], i[10]); });
 		@Override public Type<Stand> type() { return TYP; }
 	}
-	public record Ende(int mission, boolean geschafft, String grund, int punkte, String note, int fest, int aus, int zeit, boolean leise, boolean rekord) implements CustomPacketPayload {
+	public record Ende(int mission, String name, boolean geschafft, String grund, int punkte, String note, int fest, int aus, int zeit, boolean leise, boolean rekord) implements CustomPacketPayload {
 		public static final Type<Ende> TYP = typ("ende");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Ende> CODEC = CustomPacketPayload.codec(
-			(e, b) -> { b.writeVarInt(e.mission); b.writeBoolean(e.geschafft); b.writeUtf(e.grund); b.writeInt(e.punkte); b.writeUtf(e.note); b.writeVarInt(e.fest); b.writeVarInt(e.aus); b.writeVarInt(e.zeit); b.writeBoolean(e.leise); b.writeBoolean(e.rekord); },
-			b -> new Ende(b.readVarInt(), b.readBoolean(), b.readUtf(), b.readInt(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readBoolean()));
+			(e, b) -> { b.writeVarInt(e.mission); b.writeUtf(e.name); b.writeBoolean(e.geschafft); b.writeUtf(e.grund); b.writeInt(e.punkte); b.writeUtf(e.note); b.writeVarInt(e.fest); b.writeVarInt(e.aus); b.writeVarInt(e.zeit); b.writeBoolean(e.leise); b.writeBoolean(e.rekord); },
+			b -> new Ende(b.readVarInt(), b.readUtf(), b.readBoolean(), b.readUtf(), b.readInt(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readBoolean()));
 		@Override public Type<Ende> type() { return TYP; }
 	}
-	public record Profil(int waffe, int zweit, int skin, int uhr, int[] lack, int[] best) implements CustomPacketPayload {
+	public record Profil(int waffe, int zweit, int skin, int uhr, int geld, int klappen, int[] lack, int[] best) implements CustomPacketPayload {
 		public static final Type<Profil> TYP = typ("profil");
-		public static final StreamCodec<RegistryFriendlyByteBuf, Profil> CODEC = CustomPacketPayload.codec((p, b) -> { b.writeVarInt(p.waffe); b.writeVarInt(p.zweit); b.writeVarInt(p.skin); b.writeVarInt(p.uhr); b.writeVarIntArray(p.lack); b.writeVarIntArray(p.best); },
-			b -> new Profil(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarIntArray(64), b.readVarIntArray(64)));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Profil> CODEC = CustomPacketPayload.codec((p, b) -> { b.writeVarInt(p.waffe); b.writeVarInt(p.zweit); b.writeVarInt(p.skin); b.writeVarInt(p.uhr); b.writeVarInt(p.geld); b.writeVarInt(p.klappen); b.writeVarIntArray(p.lack); b.writeVarIntArray(p.best); },
+			b -> new Profil(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarIntArray(64), b.readVarIntArray(64)));
 		@Override public Type<Profil> type() { return TYP; }
 	}
 	public record Haut(UUID wer, int skin) implements CustomPacketPayload {
@@ -55,5 +59,32 @@ public final class Netz {
 		public static final StreamCodec<RegistryFriendlyByteBuf, Zeichen> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Zeichen::art, Zeichen::new);
 		@Override public Type<Zeichen> type() { return TYP; }
 	}
+	/** Lage eines Auftrags aus einem Bauplan: Titel, was zu tun ist und die Orte dafür. */
+	public record Lage(String titel, String ziel, boolean neben, List<int[]> orte) implements CustomPacketPayload {
+		public static final Type<Lage> TYP = typ("lage");
+		public static final StreamCodec<RegistryFriendlyByteBuf, Lage> CODEC = CustomPacketPayload.codec((l, b) -> { b.writeUtf(l.titel); b.writeUtf(l.ziel); b.writeBoolean(l.neben); b.writeCollection(l.orte, FriendlyByteBuf::writeVarIntArray); },
+			b -> new Lage(b.readUtf(), b.readUtf(), b.readBoolean(), b.readList(c -> c.readVarIntArray(3))));
+		@Override public Type<Lage> type() { return TYP; }
+	}
+	/** Funkspruch, unten im Bild. */
+	public record Funk(String name, String text) implements CustomPacketPayload {
+		public static final Type<Funk> TYP = typ("funk");
+		public static final StreamCodec<RegistryFriendlyByteBuf, Funk> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Funk::name, ByteBufCodecs.STRING_UTF8, Funk::text, Funk::new);
+		@Override public Type<Funk> type() { return TYP; }
+	}
+	/** Jemand spricht mit dem Spieler; ohne Text endet das Gespräch. */
+	public record Gespraech(int figur, Component name, Component text, List<Component> wahl) implements CustomPacketPayload {
+		public static final Type<Gespraech> TYP = typ("gespraech");
+		public static final StreamCodec<RegistryFriendlyByteBuf, Gespraech> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Gespraech::figur, ComponentSerialization.STREAM_CODEC, Gespraech::name, ComponentSerialization.STREAM_CODEC, Gespraech::text, ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list()), Gespraech::wahl, Gespraech::new);
+		@Override public Type<Gespraech> type() { return TYP; }
+	}
+	/** Setzt dem Spieler einen Wegpunkt. */
+	public record Punkt(int x, int z) implements CustomPacketPayload {
+		public static final Type<Punkt> TYP = typ("punkt");
+		public static final StreamCodec<RegistryFriendlyByteBuf, Punkt> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Punkt::x, ByteBufCodecs.VAR_INT, Punkt::z, Punkt::new);
+		@Override public Type<Punkt> type() { return TYP; }
+	}
+	/** Zuletzt gespielter eigener Auftrag, für „Nochmal“. */
+	static Werk zuletzt;
 	private Netz() { }
 }

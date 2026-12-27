@@ -221,6 +221,10 @@ for k, m in MI.items():
     T[f'clutch.m.{k}'] = m['n']; T[f'clutch.m.{k}.folge'] = m['folge']; T[f'clutch.m.{k}.ort'] = m['ort']; T[f'clutch.m.{k}.lage'] = m['lage']
     for i in range(3):
         if f'e{i}' in m: a, b, c, d = m[f'e{i}']; T[f'clutch.m.{k}.e{i}'] = (a, b); T[f'clutch.m.{k}.e{i}.info'] = (c, d)
+_s = Image.new('RGBA', (32, 64)); _d = ImageDraw.Draw(_s); _d.rectangle((14, 52, 17, 63), fill=(92, 66, 42)); _d.rounded_rectangle((3, 18, 28, 56), 5, fill=(238, 232, 214), outline=(40, 40, 44)); _d.ellipse((9, 2, 22, 18), fill=(238, 232, 214), outline=(40, 40, 44))
+for _r, _f in ((9, (200, 60, 44)), (6, (238, 232, 214)), (3, (200, 60, 44))): _d.ellipse((15.5 - _r, 34 - _r, 15.5 + _r, 34 + _r), fill=_f)
+_d.ellipse((13, 8, 18, 13), fill=(200, 60, 44)); _s.save(os.path.join(A, 'textures/entity/scheibe.png'))
+import auftraege; T.update(auftraege.TEXTE)                                    # Gespräche und Nebenaufträge
 for k in ('clutch.folge', 'clutch.ort', 'clutch.lage', 'clutch.auftrag1', 'clutch.auftrag2', 'clutch.auftrag3', 'clutch.neubau', 'clutch.wertung', 'clutch.anzeige.geiseln', 'clutch.menue.waffe'): T.pop(k, None)
 js('lang/de_de.json', {k: v[0] for k, v in T.items()}); js('lang/en_us.json', {k: v[1] for k, v in T.items()})
 i = Image.open(os.path.join(A, '../../../../../../public/icon-512.png')).convert('RGBA').resize((128, 128)); i.save(A + '/icon.png')

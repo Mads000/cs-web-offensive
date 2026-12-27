@@ -35,9 +35,11 @@ import java.util.Map;
 import java.util.UUID;
 
 public class ClutchClient implements ClientModInitializer {
-	private static final Netz.Profil LEER = new Netz.Profil(0, 0, 0, 0, new int[Clutch.AUSWAHL.size() + Clutch.ZWEIT.size()], new int[Stadt.A.missionen().size()]);
+	private static final Netz.Profil LEER = new Netz.Profil(0, 0, 0, 0, 0, 0, new int[Clutch.AUSWAHL.size() + Clutch.ZWEIT.size()], new int[Stadt.A.missionen().size()]);
 	static Netz.Stand stand = Netz.Stand.KEINER; static Netz.Profil profil = LEER; private static final Map<UUID, Integer> haeute = new HashMap<>();
 	static KeyMapping laden, rufen, menue, karte, messer;
+	/** Auftrag aus einem Bauplan (stand.mission = -1) oder null; letzter Funkspruch mit Restzeit. */
+	static Netz.Lage lage; static Netz.Funk funk; static int funkZeit, selfie;
 	static int takt, treffer, trefferArt;
 	/** Wie stark eine Blendgranate noch blendet, in Takten. */
 	static float blende;
@@ -74,7 +76,7 @@ public class ClutchClient implements ClientModInitializer {
 		for (var b : de.clutch.Bloecke.ALLE) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(b, net.minecraft.client.renderer.RenderType.cutoutMipped());
 		laden = taste("laden", GLFW.GLFW_KEY_R); rufen = taste("rufen", GLFW.GLFW_KEY_G); menue = taste("menue", GLFW.GLFW_KEY_K); karte = taste("karte", GLFW.GLFW_KEY_M); messer = taste("messer", GLFW.GLFW_KEY_V); Einstellungen.laden();
 		EntityRendererRegistry.register(Clutch.TAETER, k -> new FigurRenderer<>(k, "taeter")); EntityRendererRegistry.register(Clutch.GEISEL, k -> new FigurRenderer<>(k, "skin"));
-		EntityRendererRegistry.register(Clutch.PASSANT, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.PUPPE, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.DING, DingRenderer::new); EntityRendererRegistry.register(Clutch.WURF, WurfRenderer::new);
+		EntityRendererRegistry.register(Clutch.PASSANT, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.PUPPE, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.DING, DingRenderer::new); EntityRendererRegistry.register(Clutch.WURF, WurfRenderer::new); EntityRendererRegistry.register(Clutch.SCHEIBE, ScheibeRenderer::new);
 		for (var l : java.util.List.of(Clutch.AUSWAHL, Clutch.ZWEIT)) for (Waffe w : l) ItemProperties.register(w, Clutch.id("lack"), (s, welt, wer, n) -> s.getOrDefault(Clutch.LACK, 0) / 10f);
 
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> { if (mc.player != null && stadt() && !mc.player.isCreative() && mc.screen == null) tasten(mc); });
@@ -82,6 +84,8 @@ public class ClutchClient implements ClientModInitializer {
 			if (takt > 0) takt--;
 			if (treffer > 0) treffer--;
 			if (blende > 0) blende--;
+			if (funkZeit > 0 && --funkZeit == 0) funk = null;
+			if (selfie > 0) { if (selfie-- == 60) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); else if (selfie == 25 && mc.player != null) { blende = 8; mc.player.playSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE, 1, 1.6f); } else if (selfie == 0) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); }
 			if (mc.player == null) return;
 			Hand.takt(mc.player);
 			while (laden.consumeClick()) senden(Netz.LADEN, 0, 0);
@@ -92,12 +96,16 @@ public class ClutchClient implements ClientModInitializer {
 			if (wegpunkt != null && Math.hypot(wegpunkt[0] - mc.player.getX(), wegpunkt[1] - mc.player.getZ()) < 5) wegpunkt = null;
 		});
 		ClientPreAttackCallback.EVENT.register(ClutchClient::abzug);
-		ClientPlayNetworking.registerGlobalReceiver(Netz.Stand.TYP, (n, k) -> stand = n);
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Stand.TYP, (n, k) -> { stand = n; if (n.phase() == 0) lage = null; });
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Lage.TYP, (n, k) -> lage = n);
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Funk.TYP, (n, k) -> { funk = n; funkZeit = 90 + Stil.roh(n.text()).getString().length() * 2; k.player().playSound(Clutch.TON_LEER, 0.3f, 1.8f); });
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Punkt.TYP, (n, k) -> wegpunkt = new double[] { n.x(), n.z() });
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Gespraech.TYP, (n, k) -> { if (n.wahl().isEmpty()) { if (k.client().screen instanceof Gespraech) k.client().setScreen(null); } else k.client().setScreen(new Gespraech(n)); });
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Ende.TYP, (n, k) -> k.client().setScreen(new Ergebnis(n)));
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Profil.TYP, (n, k) -> profil = n);
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Haut.TYP, (n, k) -> haeute.put(n.wer(), n.skin()));
-		ClientPlayNetworking.registerGlobalReceiver(Netz.Zeichen.TYP, (n, k) -> { if (n.art() == Netz.MENUE) menue(k.client()); else if (n.art() >= Netz.BLEND) blende = Math.max(blende, n.art() - Netz.BLEND + 20); else { treffer = 5; trefferArt = n.art(); } });
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { stand = Netz.Stand.KEINER; profil = LEER; haeute.clear(); wegpunkt = null; hinweis = null; });
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Zeichen.TYP, (n, k) -> { if (n.art() == Netz.MENUE) menue(k.client()); else if (n.art() == Netz.SELFIE) { k.client().setScreen(null); selfie = 60; } else if (n.art() >= Netz.BLEND) blende = Math.max(blende, n.art() - Netz.BLEND + 20); else { treffer = 5; trefferArt = n.art(); } });
+		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { stand = Netz.Stand.KEINER; profil = LEER; haeute.clear(); wegpunkt = null; hinweis = null; lage = null; funk = null; });
 		HudRenderCallback.EVENT.register((g, z) -> Anzeige.malen(g));
 		WorldRenderEvents.LAST.register(Licht::welt);
 	}

@@ -25,13 +25,15 @@ import java.util.zip.Inflater;
 /** Die fertige Stadt: Blöcke je Chunk und alle Plätze, erzeugt von werkzeug/welt.py. */
 public final class Stadt {
 	/** Erhöhen, wenn sich die Stadt ändert: dann wird die gespeicherte Welt beim Start neu aufgebaut. */
-	public static final int FASSUNG = 3;
+	public static final int FASSUNG = 4;
 
 	public record Eingang(String name, String info, int[] ort, float yaw) { }
 	public record Plan(String id, String art, boolean nacht, List<Eingang> eingaenge, int[] sammeln, List<String> raeume, List<String> ruhig, int taeter, int geduld, int sollzeit, Map<String, List<int[]>> plaetze, int[] mitte) { }
 	public record Zentrale(double[] start, double[] mission, List<double[]> skins, List<int[]> waffen, int[] kammer, int[] tuer) { }
 	public record Ort(String name, int x, int z) { }
-	public record Alles(int[] groesse, int y0, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte) { }
+	/** Verkäufer hinter seiner Theke; art 0 Café, 1 Imbiss, 2 Kiosk, 3 Ausrüster. */
+	public record Laden(double x, double z, float yaw, int art) { }
+	public record Alles(int[] groesse, int y0, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte, List<Laden> laeden, List<double[]> baenke, List<int[]> klappen) { }
 	public static final Alles A = lesen();
 	public static final int SX = A.groesse[0], SY = A.groesse[1], SZ = A.groesse[2], Y0 = A.y0;
 
@@ -63,6 +65,14 @@ public final class Stadt {
 		byte[] roh = new byte[SY * 512]; Inflater i = new Inflater(); i.setInput(teile[z * cx + x]);
 		try { int n = 0; while (n < roh.length && !i.finished()) n += i.inflate(roh, n, roh.length - n); } catch (DataFormatException e) { throw new IllegalStateException("Stadt ist beschädigt", e); } finally { i.end(); }
 		short[] r = new short[SY * 256]; ByteBuffer.wrap(roh).order(ByteOrder.BIG_ENDIAN).asShortBuffer().get(r); return r;
+	}
+
+	private static final java.util.LinkedHashMap<Long, short[]> GEMERKT = new java.util.LinkedHashMap<>();
+	/** Der Block, wie ihn die Stadt an dieser Stelle vorsieht. */
+	static synchronized BlockState urzustand(BlockPos p) {
+		int y = p.getY() - Y0; if (y < 0 || y >= SY) return Blocks.AIR.defaultBlockState(); int x = p.getX() >> 4, z = p.getZ() >> 4; long k = net.minecraft.world.level.ChunkPos.asLong(x, z);
+		short[] c = GEMERKT.get(k); if (c == null) { c = chunk(x, z); if (c == null) return Blocks.AIR.defaultBlockState(); if (GEMERKT.size() > 40) GEMERKT.remove(GEMERKT.keySet().iterator().next()); GEMERKT.put(k, c); }
+		return palette()[c[y << 8 | (p.getZ() & 15) << 4 | p.getX() & 15] & 0xFFFF];
 	}
 
 	/** Ist das die Clutch-Stadt (und nicht irgendeine andere Minecraft-Welt)? */

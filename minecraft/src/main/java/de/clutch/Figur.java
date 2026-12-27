@@ -12,10 +12,14 @@ import net.minecraft.world.level.Level;
 
 /** Gemeinsames aller Menschen in der Stadt: Lage (stehend, ergeben ...) und Aussehen. */
 public abstract class Figur extends PathfinderMob {
-	protected static final EntityDataAccessor<Integer> LAGE = SynchedEntityData.defineId(Figur.class, EntityDataSerializers.INT), HAUT = SynchedEntityData.defineId(Figur.class, EntityDataSerializers.INT);
+	protected static final EntityDataAccessor<Integer> LAGE = SynchedEntityData.defineId(Figur.class, EntityDataSerializers.INT), HALTUNG = SynchedEntityData.defineId(Figur.class, EntityDataSerializers.INT), HAUT = SynchedEntityData.defineId(Figur.class, EntityDataSerializers.INT);
 	protected Figur(EntityType<? extends Figur> t, Level w) { super(t, w); setPersistenceRequired(); }
 	static AttributeSupplier.Builder werte(double leben, double tempo) { return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, leben).add(Attributes.MOVEMENT_SPEED, tempo).add(Attributes.FOLLOW_RANGE, 72).add(Attributes.STEP_HEIGHT, 1.0); }
-	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(LAGE, 0); b.define(HAUT, 0); }
+	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(LAGE, 0); b.define(HAUT, 0); b.define(HALTUNG, STEHT); }
+	/** Was die Figur gerade mit ihrem Körper tut. */
+	public static final int STEHT = 0, SITZT = 1, REDET = 2, WINKT = 3, TANZT = 4, HANDY = 5, MUSIK = 6, HOCH = 7;
+	public int haltung() { return entityData.get(HALTUNG); }
+	void haltung(int h) { if (haltung() != h) entityData.set(HALTUNG, h); }
 	public int lage() { return entityData.get(LAGE); }
 	public int haut() { return entityData.get(HAUT); }
 	void haut(int h) { entityData.set(HAUT, h); }

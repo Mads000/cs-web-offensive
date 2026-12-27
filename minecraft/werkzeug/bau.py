@@ -300,6 +300,8 @@ def pagode(x0, z0, x1, z1, h, vorne, r):
         for cx, cz, dx, dz in ((x, z, -1, -1), (X, z, 1, -1), (x, Z, -1, 1), (X, Z, 1, 1)): s(cx, y, cz, f'{d}_slab[type=top]'); s(cx + dx, y + 1, cz + dz, f'{d}_slab[type=bottom]'); a(cx, y - 1, cz, 'lantern[hanging=true]')
         y += 2
 
+LAEDEN, BAENKE = [], []                                                         # feste Plätze für die Leute der Stadt
+YAW = dict(south=0, west=90, north=180, east=270)
 def markt(x0, z0, x1, z1, vorne, r):
     """offener Laden zum Reingehen mit Blechdach"""
     w = r.choice(['orange_terracotta', 'white_terracotta', 'yellow_terracotta', 'cyan_terracotta', 'mud_bricks', 'light_blue_terracotta', 'bricks', 'green_terracotta']); farbe = r.choice(WOLLE); cu = r.choice(['waxed_cut_copper', 'waxed_exposed_cut_copper', 'waxed_weathered_cut_copper', 'waxed_oxidized_cut_copper'])
@@ -308,6 +310,7 @@ def markt(x0, z0, x1, z1, vorne, r):
     for S in seiten(x0, z0, x1, z1):
         n = S.n
         if S.f == vorne:
+            px, pz = S.p(n // 2 + 3 if n > 9 else n // 2 + 2, 3); LAEDEN.append((px, pz, YAW[S.f]))
             for t in range(1, n - 1):
                 if t % 5 == 0: [S.s(t, 0, EG + k, 'stripped_spruce_log') for k in range(4)]; continue
                 for k in range(3): S.s(t, 0, EG + k, None)
@@ -435,7 +438,7 @@ def auto(x, z, quer, r, farbe=None):
     for b in (0, 2): X, Z = P(5, b); s(X, EG, Z, 'ochre_froglight'); X, Z = P(0, b); s(X, EG, Z, 'red_nether_bricks')
     return True
 def bank(x, z, f):
-    dx, dz = (1, 0) if f in ('north', 'south') else (0, 1)
+    dx, dz = (1, 0) if f in ('north', 'south') else (0, 1); BAENKE.append((x + dx, z + dz, YAW[f]))
     for k in range(3): a(x + dx * k, EG, z + dz * k, f'clutch:bank_holz[facing={GEG[f]}]')
 
 def verbinden():

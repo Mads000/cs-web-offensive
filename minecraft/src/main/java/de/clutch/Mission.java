@@ -10,7 +10,6 @@ import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -24,16 +23,17 @@ import java.util.List;
 import java.util.Random;
 
 /** Ein Einsatz an einem Ort der Stadt, für einen Spieler. Art und Plätze stehen in karten/stadt.json. */
-public final class Mission {
-	private static final int ZUENDER = 300, KURZ = 120, ENTSCHAERFEN = 100;    // Sekunden, Sekunden nach Alarm, Takte
-	private static Mission an;
+public class Mission {
+	static final int ZUENDER = 300, KURZ = 120, ENTSCHAERFEN = 100;    // Sekunden, Sekunden nach Alarm, Takte
+	static Mission an;
 
-	private final ServerLevel welt; private final ServerPlayer wer; private final int nr; private final Stadt.Plan k;
-	private final List<Taeter> taeter = new ArrayList<>(); private final List<Geisel> geiseln = new ArrayList<>(); private final List<Ding> dinge = new ArrayList<>(); private final List<int[]> wege = new ArrayList<>();
-	private Taeter boss; private Ding arbeit; private int gearbeitet;
-	private int zeit, alarm = -1, ende = -1, rufPause, punkte, fest, aus, frei, sicher, gesamt, fristBis = -1;
+	final ServerLevel welt; final ServerPlayer wer; private final int nr; final Stadt.Plan k;
+	final List<Taeter> taeter = new ArrayList<>(); final List<Geisel> geiseln = new ArrayList<>(); final List<Ding> dinge = new ArrayList<>(); private final List<int[]> wege = new ArrayList<>();
+	private Taeter boss; Ding arbeit; int gearbeitet;
+	int zeit, alarm = -1, ende = -1, rufPause, punkte, fest, aus, frei, sicher, gesamt, fristBis = -1;
 
-	private Mission(ServerPlayer p, int nr) { wer = p; welt = p.server.overworld(); this.nr = nr; k = Stadt.A.missionen().get(nr); }
+	private Mission(ServerPlayer p, int nr) { this(p, nr, Stadt.A.missionen().get(nr)); }
+	Mission(ServerPlayer p, int nr, Stadt.Plan k) { wer = p; welt = p.server.overworld(); this.nr = nr; this.k = k; }
 
 	// ── Ablauf ──
 	static void starten(ServerPlayer p, int nr, int eingang) {
@@ -52,7 +52,7 @@ public final class Mission {
 	}
 
 	/** Hält den Einsatzort geladen, damit alle Figuren auch weit weg weiterlaufen. */
-	private void halten(boolean ja) {
+	void halten(boolean ja) {
 		int cx = k.mitte()[0] >> 4, cz = k.mitte()[1] >> 4;
 		for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) welt.setChunkForced(cx + x, cz + z, ja);
 	}
@@ -83,7 +83,7 @@ public final class Mission {
 		if (k.art().equals("bombe")) fristBis = ZUENDER * 20;
 		taeter.forEach(welt::addFreshEntity); geiseln.forEach(welt::addFreshEntity); dinge.forEach(welt::addFreshEntity);
 	}
-	private static final Waffe[] W = { Clutch.STRIKER, Clutch.STRIKER, Clutch.PHANTOM, Clutch.BREACHER, Clutch.REAPER, Clutch.GOLIATH };
+	static final Waffe[] W = { Clutch.STRIKER, Clutch.STRIKER, Clutch.PHANTOM, Clutch.BREACHER, Clutch.REAPER, Clutch.GOLIATH };
 	private Taeter neu(int[] o, Random z) { Taeter t = setzen(Clutch.TAETER.create(welt), o, z); t.haut(z.nextInt(3)); t.bewaffnen(W[taeter.size() % W.length]); taeter.add(t); return t; }
 	private void chef(int[] o, Random z) { boss = neu(o, z); boss.boss = boss.wache = true; boss.haut(3); boss.bewaffnen(Clutch.REAPER); boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(50); boss.setHealth(50); }
 	private static <T extends Mob> T setzen(T m, int[] o, Random z) {
@@ -91,14 +91,17 @@ public final class Mission {
 	}
 
 	static void takt() { if (an != null) an.schritt(); }
-	private void schritt() {
-		if (wer.hasDisconnected()) { schliessen(false); return; }
-		if (ende >= 0) { if (--ende < 0) schliessen(true); return; }
+	/** Was in jedem Auftrag je Takt gleich ist; false, wenn gerade nichts weiter zu prüfen ist. */
+	boolean laeuft() {
+		if (wer.hasDisconnected()) { schliessen(false); return false; }
+		if (ende >= 0) { if (--ende < 0) schliessen(true); return false; }
 		zeit++; if (rufPause > 0) rufPause--;
-		wer.getFoodData().setFoodLevel(17);                                    // rennen geht, von selbst heilen nicht
+		wer.getFoodData().setFoodLevel(17); entschaerfen(); return true;       // rennen geht, von selbst heilen nicht
+	}
+	void schritt() {
+		if (!laeuft()) return;
 		if (wer.getY() < Stadt.Y0 - 6) { Vec3 w = wagen(); wer.teleportTo(w.x, w.y, w.z); wer.resetFallDistance(); }
 		if (Math.hypot(wer.getX() - k.mitte()[0], wer.getZ() - k.mitte()[1]) > 130) { verloren("clutch.verloren.weg"); return; }
-		entschaerfen();
 		if (fristBis >= 0 && zeit > fristBis && !abgelaufen()) return;
 		boolean durch = switch (k.art()) {
 			case "geiseln" -> sicher >= gesamt; case "razzia" -> uebrig() == 0; case "beweise" -> frei >= gesamt && wer.position().distanceToSqr(wagen()) < 64; default -> sicher >= 1;
@@ -122,24 +125,27 @@ public final class Mission {
 		if (++gearbeitet % 12 == 0) welt.playSound(null, arbeit.blockPosition(), Clutch.TON_LEER, SoundSource.PLAYERS, 0.5f, 1.6f);
 		if (gearbeitet >= ENTSCHAERFEN) { arbeit.art(Ding.LEER); arbeit = null; gearbeitet = 0; sicher = 1; punkte += 800; }
 	}
-	private void stand(int phase) {
+	void stand(int phase) {
 		int f = fristBis < 0 ? -1 : Math.max(0, (fristBis - zeit) / 20); boolean geisel = k.art().equals("geiseln");
 		int fertig = switch (k.art()) { case "geiseln", "zugriff" -> sicher; case "razzia" -> gesamt - uebrig(); default -> frei; };
 		ServerPlayNetworking.send(wer, new Netz.Stand(phase, nr, fertig, gesamt, geisel ? frei - sicher : 0, uebrig(), zeit / 20, f, gearbeitet * 100 / ENTSCHAERFEN, k.sammeln()[0], k.sammeln()[2]));
 	}
-	private void gewonnen() {
+	void gewonnen() {
 		punkte += Math.max(0, k.sollzeit() - zeit / 20) * 2 + 400; if (alarm < 0) punkte += 500;
 		String note = punkte >= 2900 ? "S" : punkte >= 2300 ? "A" : punkte >= 1700 ? "B" : "C"; Sicherung.Profil f = Sicherung.profil(wer); boolean rekord = punkte > f.best[nr];
-		if (rekord) f.best[nr] = punkte; Sicherung.melden(wer); fertig(true, "clutch.gewonnen.info", note, rekord);
+		if (rekord) f.best[nr] = punkte; f.geld += punkte / 10; Sicherung.melden(wer); fertig(true, "clutch.gewonnen.info", note, rekord);
 	}
-	private void verloren(String grund) { if (ende < 0) fertig(false, grund, "-", false); }
+	void verloren(String grund) { if (ende < 0) fertig(false, grund, "-", false); }
 	private void fertig(boolean ja, String grund, String note, boolean rekord) {
 		titel(Component.translatable(ja ? "clutch.gewonnen" : "clutch.verloren"), Component.translatable(grund), ja ? ChatFormatting.GREEN : ChatFormatting.RED); stand(2); ende = 60;
-		letztes = new Netz.Ende(nr, ja, grund, Math.max(0, punkte), note, fest, aus, zeit / 20, alarm < 0, rekord);
+		letztes = new Netz.Ende(nr, "", ja, grund, Math.max(0, punkte), note, fest, aus, zeit / 20, alarm < 0, rekord);
 	}
-	private Netz.Ende letztes;
-	private void schliessen(boolean heim) {
+	Netz.Ende letztes;
+	void schliessen(boolean heim) {
 		taeter.forEach(Entity::discard); geiseln.forEach(Entity::discard); dinge.forEach(Entity::discard); halten(false); an = null; Leben.uhr(welt, Sicherung.von(welt.getServer()).uhr);
+		zuletzt(heim);
+	}
+	void zuletzt(boolean heim) {
 		if (!heim) return;
 		ServerPlayNetworking.send(wer, Netz.Stand.KEINER); Leben.heim(wer); if (letztes != null) ServerPlayNetworking.send(wer, letztes);
 	}
@@ -163,22 +169,25 @@ public final class Mission {
 	static void festgenommen(Taeter t) {
 		if (an == null) return;
 		an.fest++; an.punkte += 200; sagen(an.wer, t.boss ? "clutch.boss.fest" : "clutch.festgenommen", ChatFormatting.AQUA);
-		if (t == an.boss) { an.punkte += 700; if (an.k.art().equals("zugriff")) an.sicher = 1; }
+		if (t.boss) { an.punkte += 700; if (an.k.art().equals("zugriff")) an.sicher = 1; }
 		if (an.k.art().equals("bombe")) an.dinge.stream().filter(d -> d.art() == Ding.KOFFER && !d.echt).findFirst().ifPresent(d -> { d.art(Ding.LEER); an.frei++; sagen(an.wer, "clutch.bombe.verrat", ChatFormatting.AQUA); });
 	}
 	static void leise(ServerPlayer p) { if (im(p)) { an.punkte += 60; sagen(p, "clutch.messer.leise", ChatFormatting.AQUA); } }
 	static void bossGibtAuf() { if (an != null) sagen(an.wer, "clutch.boss.gibtauf", ChatFormatting.AQUA); }
 	static void befreit() { if (an != null) { an.frei++; sagen(an.wer, "clutch.befreit", ChatFormatting.GREEN); } }
 	static void gerettet() { if (an != null) { an.sicher++; an.punkte += 400; sagen(an.wer, "clutch.gerettet", ChatFormatting.GREEN); } }
-	static void ding(Ding d) {
-		if (an == null || an.ende >= 0 || !an.dinge.contains(d)) return;
-		if (d.art() == Ding.BEWEIS) { an.dinge.remove(d); d.discard(); an.frei++; an.punkte += 300; an.welt.playSound(null, d.blockPosition(), Clutch.TON_LADEN, SoundSource.PLAYERS, 0.5f, 1.4f); sagen(an.wer, an.frei >= an.gesamt ? "clutch.beweise.alle" : "clutch.beweis", ChatFormatting.GREEN); }
-		else if (d.echt) { if (an.arbeit == null) { an.arbeit = d; an.gearbeitet = 0; sagen(an.wer, "clutch.bombe.echt", ChatFormatting.GOLD); } }
-		else { d.art(Ding.LEER); an.frei++; an.punkte += 50; sagen(an.wer, "clutch.bombe.falsch", ChatFormatting.GRAY); }
+	static void ding(Ding d) { if (d.art() == Ding.KLAPPE) return; if (an != null && an.ende < 0 && an.dinge.contains(d)) an.fund(d); }
+	void fund(Ding d) {
+		if (d.art() == Ding.BEWEIS) { nehmen(d); sagen(wer, frei >= gesamt ? "clutch.beweise.alle" : "clutch.beweis", ChatFormatting.GREEN); } else koffer(d);
 	}
-
+	void nehmen(Ding d) { dinge.remove(d); d.discard(); frei++; punkte += 300; welt.playSound(null, d.blockPosition(), Clutch.TON_LADEN, SoundSource.PLAYERS, 0.5f, 1.4f); }
+	void koffer(Ding d) {
+		if (d.echt) { if (arbeit == null) { arbeit = d; gearbeitet = 0; sagen(wer, "clutch.bombe.echt", ChatFormatting.GOLD); } }
+		else { d.art(Ding.LEER); frei++; punkte += 50; sagen(wer, "clutch.bombe.falsch", ChatFormatting.GRAY); }
+	}
 	static void rufen(ServerPlayer p) {
-		if (!im(p) || an.ende >= 0 || an.rufPause > 0) return;
+		if (!im(p)) { if (Stadt.ist(p.level()) && !p.getCooldowns().isOnCooldown(Clutch.MESSER)) { p.getCooldowns().addCooldown(Clutch.MESSER, 40); sagen(p, "clutch.ruf", ChatFormatting.WHITE); Leben.haendeHoch(p); } return; }
+		if (an.ende >= 0 || an.rufPause > 0) return;
 		an.rufPause = 40; sagen(p, "clutch.ruf", ChatFormatting.WHITE);
 		p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.PILLAGER_CELEBRATE, SoundSource.PLAYERS, 0.8f, 1.1f);
 		boolean ja = false;
@@ -194,21 +203,28 @@ public final class Mission {
 	static void alarm(Taeter t) {
 		if (an == null || an.alarm >= 0) return;
 		an.alarm = an.zeit; an.welt.playSound(null, an.wer.blockPosition(), Clutch.TON_ALARM, SoundSource.AMBIENT, 0.8f, 1); sagen(an.wer, "clutch.alarm", ChatFormatting.RED);
-		if (an.k.art().equals("bombe")) an.fristBis = Math.min(an.fristBis, an.zeit + KURZ * 20); else if (!an.k.art().equals("razzia")) an.fristBis = an.zeit + an.k.geduld() * 20;
+		an.alarmiert();
 	}
+	void alarmiert() { if (k.art().equals("bombe")) fristBis = Math.min(fristBis, zeit + KURZ * 20); else if (!k.art().equals("razzia")) fristBis = zeit + k.geduld() * 20; }
 
 	// ── Auskunft für die Figuren ──
 	static boolean im(ServerPlayer p) { return an != null && an.wer == p; }
-	static boolean gehoert(Entity e) { return an != null && (an.taeter.contains(e) || an.geiseln.contains(e) || an.dinge.contains(e)); }
+	/** Nicht in der lebendigen Stadt, sondern in einem Einsatz, für den Passanten und Zentrale ruhen. */
+	static boolean fern(ServerPlayer p) { return im(p) && !an.nebenbei(); }
+	boolean nebenbei() { return false; }
+	boolean hat(Entity e) { return taeter.contains(e) || geiseln.contains(e) || dinge.contains(e); }
+	static boolean gehoert(Entity e) { return an != null && an.hat(e); }
 	static ServerPlayer spieler() { return an == null || an.ende >= 0 ? null : an.wer; }
 	static int uebrig() { return an == null ? 0 : (int) an.taeter.stream().filter(Taeter::frei).count(); }
 	static boolean mutlos() { return an != null && uebrig() <= 3; }
-	static BlockPos streife(RandomSource z) { return Stadt.platz(an.wege.get(z.nextInt(an.wege.size()))); }
-	static Vec3 wagen() { return Vec3.atBottomCenterOf(Stadt.platz(an.k.sammeln())); }
+	static BlockPos streife(Taeter t) { return an.weg(t); }
+	BlockPos weg(Taeter t) { return Stadt.platz(wege.get(t.getRandom().nextInt(wege.size()))); }
+	static Vec3 wagen() { return an.treffpunkt(); }
+	Vec3 treffpunkt() { return Vec3.atBottomCenterOf(Stadt.platz(k.sammeln())); }
 
-	private void titel(Component oben, Component unten, ChatFormatting f) {
+	void titel(Component oben, Component unten, ChatFormatting f) {
 		wer.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 16));
 		wer.connection.send(new ClientboundSetSubtitleTextPacket(unten)); wer.connection.send(new ClientboundSetTitleTextPacket(oben.copy().withStyle(f)));
 	}
-	private static void sagen(ServerPlayer p, String s, ChatFormatting f) { p.sendSystemMessage(Component.translatable(s).withStyle(f)); }
+	static void sagen(ServerPlayer p, String s, ChatFormatting f) { p.sendSystemMessage(Component.translatable(s).withStyle(f)); }
 }
