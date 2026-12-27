@@ -35,7 +35,7 @@ public class Fahrzeug extends Entity {
 	private static final EntityDataAccessor<Integer> ART = SynchedEntityData.defineId(Fahrzeug.class, EntityDataSerializers.INT), FARBE = SynchedEntityData.defineId(Fahrzeug.class, EntityDataSerializers.INT), LEBEN = SynchedEntityData.defineId(Fahrzeug.class, EntityDataSerializers.INT);
 	/** Leertaste des Spielers, vom Client gesetzt. */
 	public static boolean handbremse;
-	public float tempo, lenkung, rad, radAlt, neigung; public boolean ton;
+	private float mitdrehen; public float tempo, lenkung, rad, radAlt, neigung; public boolean ton;
 	private int lerpSchritte, stoss, stockt; private double lx, ly, lz; private float lyaw;
 	/** Strecke eines Fahrers aus der Stadt. */
 	Verkehr.Fahrt fahrt; int parkplatz = -1; ServerPlayer besitzer; boolean flucht;
@@ -65,6 +65,7 @@ public class Fahrzeug extends Entity {
 	@Override protected void positionRider(Entity e, MoveFunction f) {
 		int i = getPassengers().indexOf(e); if (i < 0) return; boolean m = motorrad(); double x = m ? 0 : i % 2 == 0 ? 0.42 : -0.42, z = m ? -0.12 - i * 0.55 : art() == TRANSPORTER ? 0.95 : i < 2 ? 0.05 : -0.85;
 		Vec3 o = new Vec3(x, m ? 0.18 : art() == JEEP || art() == TRANSPORTER ? -0.08 : -0.26, z).yRot(-getYRot() * Mth.DEG_TO_RAD); f.accept(e, getX() + o.x, getY() + o.y, getZ() + o.z);
+		if (mitdrehen != 0 && e == getControllingPassenger()) { e.setYRot(e.getYRot() + mitdrehen); e.setYHeadRot(e.getYHeadRot() + mitdrehen); mitdrehen = 0; }     // erst hier, damit der Blick zwischen zwei Takten weich mitdreht
 		if (e instanceof LivingEntity l && !(e instanceof Player)) { l.setYRot(getYRot()); l.yBodyRot = l.yBodyRotO = getYRot(); l.setYHeadRot(getYRot()); } else if (e instanceof LivingEntity l) l.yBodyRot = getYRot();
 	}
 	@Override public Vec3 getDismountLocationForPassenger(LivingEntity e) {
@@ -102,7 +103,7 @@ public class Fahrzeug extends Entity {
 		if (gas > 0.01f) tempo += t.zug * (tempo < 0 ? 2.4f : 1 - Math.max(0, tempo) / t.spitze); else if (gas < -0.01f) tempo -= tempo > 0.02f ? 0.06f : t.zug * (1 + tempo / 0.35f); else rolle = 0.972f;
 		if (hand) rolle = 0.93f; tempo = Mth.clamp(tempo * rolle, -0.35f, t.spitze); if (Math.abs(tempo) < 0.004f) tempo = 0;
 		lenkung += (-Math.signum(Math.abs(seite) < 0.01f ? 0 : seite) - lenkung) * 0.24f; float dreh = lenkung * t.wende * Mth.clamp(tempo * 3.4f, -1, 1) * (1 - 0.42f * Math.abs(tempo) / t.spitze) * (hand ? 1.45f : 1);
-		setYRot(getYRot() + dreh); p.setYRot(p.getYRot() + dreh); p.yRotO += dreh; p.setYHeadRot(p.getYRot());
+		setYRot(getYRot() + dreh); mitdrehen = dreh;
 		float w = getYRot() * Mth.DEG_TO_RAD, halt = !onGround() ? 0.02f : hand ? 0.09f : motorrad() ? 0.5f : 0.34f; Vec3 v = getDeltaMovement(); double zx = -Mth.sin(w) * tempo, zz = Mth.cos(w) * tempo;
 		setDeltaMovement(v.x + (zx - v.x) * halt, onGround() ? -0.05 : v.y - 0.06, v.z + (zz - v.z) * halt); Vec3 vorher = position(), will = getDeltaMovement(); move(MoverType.SELF, will);
 		double kam = position().subtract(vorher).horizontalDistance(), soll = will.horizontalDistance();
