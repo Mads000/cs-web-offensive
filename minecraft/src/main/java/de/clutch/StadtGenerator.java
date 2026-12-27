@@ -34,7 +34,7 @@ public class StadtGenerator extends ChunkGenerator {
 		if (d == null) return CompletableFuture.completedFuture(c);
 		BlockState[] pal = Stadt.palette(); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int y = 0; y < Stadt.SY; y++) {
-			int h = y + Stadt.Y0; LevelChunkSection t = c.getSection(c.getSectionIndex(h));
+			int h = y + Stadt.UNTEN; LevelChunkSection t = c.getSection(c.getSectionIndex(h));
 			for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
 				BlockState b1 = pal[d[y << 8 | z << 4 | x] & 0xFFFF]; if (b1.isAir()) continue;
 				if (b1.hasBlockEntity()) c.setBlockState(p.set(c.getPos().getMinBlockX() + x, h, c.getPos().getMinBlockZ() + z), b1, false);

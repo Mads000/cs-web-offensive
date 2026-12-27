@@ -45,9 +45,12 @@ public final class Stadt {
 	public record Juwelier(int[] tuer, boolean quer, String facing, List<int[]> vitrinen, int[] tresor, int[] alarm, List<int[]> wachen, int[] verkauf, int[] vor, int[] kasten) { }
 	/** Viertel im Gebietskampf mit Fahne und freien Bauplätzen. */
 	public record Viertel(String id, String name, int[] posten, List<int[]> klein, List<int[]> gross) { }
-	public record Alles(int[] groesse, int y0, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte, List<Laden> laeden, List<double[]> baenke, List<int[]> klappen, List<Strasse> strassen, List<double[]> autos, List<Versteck> verstecke, List<Wohnung> wohnungen, Casino casino, Club club, Juwelier juwelier, List<Viertel> viertel) { }
+	/** U-Bahn: Haltestellen mit Bahnsteig von x0 bis x1, Betriebsraum und Treppen nach oben; Höhen über Y0. */
+	public record Halt(String k, String name, int farbe, int x0, int x1, int mitte, int[] raum, List<int[]> aus) { }
+	public record Bahnlinie(List<Halt> stationen, int von, int bis, int gleis, int steig, double mitte, int kante) { }
+	public record Alles(int[] groesse, int y0, int tief, Bahnlinie bahn, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte, List<Laden> laeden, List<double[]> baenke, List<int[]> klappen, List<Strasse> strassen, List<double[]> autos, List<Versteck> verstecke, List<Wohnung> wohnungen, Casino casino, Club club, Juwelier juwelier, List<Viertel> viertel) { }
 	public static final Alles A = lesen();
-	public static final int SX = A.groesse[0], SY = A.groesse[1], SZ = A.groesse[2], Y0 = A.y0;
+	public static final int SX = A.groesse[0], SY = A.groesse[1], SZ = A.groesse[2], Y0 = A.y0; /** Unterste Schicht, unter der Stadt liegt die U-Bahn. */ public static final int UNTEN = A.y0 - A.tief;
 
 	private static int cx, cz; private static BlockState[] palette; private static byte[][] teile;
 
@@ -82,7 +85,7 @@ public final class Stadt {
 	private static final java.util.LinkedHashMap<Long, short[]> GEMERKT = new java.util.LinkedHashMap<>();
 	/** Der Block, wie ihn die Stadt an dieser Stelle vorsieht. */
 	static synchronized BlockState urzustand(BlockPos p) {
-		int y = p.getY() - Y0; if (y < 0 || y >= SY) return Blocks.AIR.defaultBlockState(); int x = p.getX() >> 4, z = p.getZ() >> 4; long k = net.minecraft.world.level.ChunkPos.asLong(x, z);
+		int y = p.getY() - UNTEN; if (y < 0 || y >= SY) return Blocks.AIR.defaultBlockState(); int x = p.getX() >> 4, z = p.getZ() >> 4; long k = net.minecraft.world.level.ChunkPos.asLong(x, z);
 		short[] c = GEMERKT.get(k); if (c == null) { c = chunk(x, z); if (c == null) return Blocks.AIR.defaultBlockState(); if (GEMERKT.size() > 40) GEMERKT.remove(GEMERKT.keySet().iterator().next()); GEMERKT.put(k, c); }
 		return palette()[c[y << 8 | (p.getZ() & 15) << 4 | p.getX() & 15] & 0xFFFF];
 	}

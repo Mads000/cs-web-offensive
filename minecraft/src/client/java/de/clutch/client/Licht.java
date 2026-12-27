@@ -88,7 +88,7 @@ public final class Licht {
 			GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, z.frameBufferId); GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, fbo[0]);
 			nutzen(welt); bild(0, "bild", z.getColorTextureId()); bild(1, "tiefe", z.getDepthTextureId()); bild(2, "saeulen", texSaeulen); raum(3, "raum", texRaum); bild(4, "schatten", texSchatten);
 			try (var st = org.lwjgl.system.MemoryStack.stackPush()) { GL20.glUniformMatrix4fv(ort("inv"), false, inv.get(st.mallocFloat(16))); }
-			GL20.glUniform3f(ort("kamera"), (float) c.x, (float) (c.y - Stadt.Y0), (float) c.z); GL20.glUniform3f(ort("sonne"), lx, ly, lz); GL20.glUniform1f(ort("tag"), tag);
+			GL20.glUniform3f(ort("kamera"), (float) c.x, (float) (c.y - Stadt.UNTEN), (float) c.z); GL20.glUniform3f(ort("sonne"), lx, ly, lz); GL20.glUniform1f(ort("tag"), tag);
 			GL20.glUniform1f(ort("abend"), Math.clamp(1 - (hoch - 0.05f) / 0.5f, 0, 1) * tag); GL20.glUniform1f(ort("zeit"), (k.world().getGameTime() % 24000 + t) / 20f); GL20.glUniform1i(ort("stufe"), stufe); lampen(k, c, t); GL20.glUniform2f(ort("pixel"), 1f / breite, 1f / hoehe);
 			ziel(0, breite, hoehe); malen(); zurueckkopieren(z, 0); gerechnet = true;
 		} catch (Throwable e) { kaputt = true; Clutch.LOG.error("Lichteffekte laufen hier nicht und sind jetzt aus", e); }

@@ -42,6 +42,7 @@ final class Leben {
 		for (int[] o : d.tanz()) l.add(new Fest(Passant.TAENZER, "", 4 + i++ * 7 % 12, o[0] + 0.5, o[1] + Stadt.Y0, o[2] + 0.5, o[3], 0, null));
 		for (int[] o : d.buehne()) l.add(new Fest(Passant.TRUPPE, "", 16 + o[4], o[0] + 0.5, o[1] + Stadt.Y0, o[2] + 0.5, o[3], 0, null));
 		for (double[] o : d.pool()) l.add(new Fest(Passant.GAST, "", 21 + i++ % 8, o[0], o[1] + Stadt.Y0, o[2], (float) o[3], o[4] == 0 ? 0 : (int) o[4] + 1, null));
+		for (Stadt.Halt h : Stadt.A.bahn().stationen()) if (!h.k().equals("geist")) for (int k = 0; k < 5; k++) l.add(new Fest(Passant.WARTET, "", 4 + i++ * 5 % 12, h.x0() + 6.5 + k * 11, Bahn.steig(), 664.5 + k * 7 % 4, 180, 0, null));
 		feste = l; da.values().forEach(net.minecraft.world.entity.Entity::discard); da.clear();
 	}
 	static boolean kennt(net.minecraft.world.entity.Entity e) { return da.containsValue(e) || klappen.contains(e); }
@@ -70,7 +71,7 @@ final class Leben {
 	}
 	static void haendeHoch(ServerPlayer p) { for (Passant k : p.level().getEntitiesOfClass(Passant.class, p.getBoundingBox().inflate(9))) if (k.hasLineOfSight(p)) k.haendeHoch(p.position()); }
 
-	static void leeren() { Gebiet.leeren(); Verkehr.leeren(); da.clear(); klappen.clear(); feste = List.of(); passanten.clear(); java.util.Arrays.fill(puppen, null); }
+	static void leeren() { Bahn.an = null; Gebiet.leeren(); Verkehr.leeren(); da.clear(); klappen.clear(); feste = List.of(); passanten.clear(); java.util.Arrays.fill(puppen, null); }
 
 	static void willkommen(ServerPlayer p) {
 		ServerLevel w = p.serverLevel(); GameRules r = w.getGameRules(); MinecraftServer s = p.server;
@@ -99,13 +100,13 @@ final class Leben {
 
 	static void takt(MinecraftServer s) {
 		ServerLevel w = s.overworld(); if (!Stadt.ist(w)) return;
-		int t = s.getTickCount();
+		int t = s.getTickCount(); if (t % 10 == 0) Bahn.takt(w);
 		for (ServerPlayer p : s.getPlayerList().getPlayers()) {
 			if (p.level() != w || p.isSpectator() || Mission.im(p)) continue;
 			if (t % 20 == 0) { Gebiet.takt(p, t / 20); if (t % 1200 == 0 && Sicherung.profil(p).mehr[Netz.CLUB] == 1) { Sicherung.profil(p).geld += CLUBGELD; Sicherung.melden(p); } p.getFoodData().setFoodLevel(20); if (p.getHealth() < p.getMaxHealth()) p.heal(2); }
 			if (t % 40 == 0) for (int i = 0; i < 3; i++) if (p.getInventory().getItem(i).getItem() instanceof Waffe wa) p.getInventory().getItem(i).set(Clutch.RESERVE, wa.w.reserve());
 			if (t % 40 == 0 && !p.isCreative()) for (Granate g : Clutch.GRANATEN) if (p.getInventory().getItem(3 + g.art).getCount() < g.vorrat && !p.getCooldowns().isOnCooldown(g)) p.getInventory().setItem(3 + g.art, new ItemStack(g, g.vorrat));
-			if (p.getY() < Stadt.Y0 - 6 || p.getX() < 0 || p.getZ() < 0 || p.getX() > Stadt.SX || p.getZ() > Stadt.SZ) heim(p);
+			if (p.getY() < Stadt.UNTEN - 2 || p.getX() < 0 || p.getZ() < 0 || p.getX() > Stadt.SX || p.getZ() > Stadt.SZ) heim(p);
 		}
 		if (t % 10 != 0 || s.getPlayerList().getPlayerCount() == 0) return;
 		passanten.removeIf(k -> { if (k.isRemoved()) return true; ServerPlayer n = naechster(w, k.position()); if (n == null || n.distanceToSqr(k) > 90 * 90 || Mission.fern(n)) { k.discard(); return true; } return false; });

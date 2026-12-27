@@ -113,6 +113,12 @@
    "clutch:walze"
   ]
  },
+ "bahn": {
+  "subtitle": "subtitles.clutch.bahn",
+  "sounds": [
+   "clutch:bahn"
+  ]
+ },
  "motor": {
   "subtitle": "subtitles.clutch.motor",
   "sounds": [

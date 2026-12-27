@@ -8,7 +8,7 @@ import numpy as np
 import bau
 from bau import *
 from moebel import moebel
-import neubau
+import neubau, bahn as untergrund
 T0 = time.time(); HIER = os.path.dirname(os.path.abspath(__file__)); ZIEL = os.path.join(HIER, '../src/main/resources/karten')
 D = json.load(gzip.open(os.path.join(HIER, 'stadt.json.gz'))); C = D['C']; bx = lambda c: M + int(round(c * 2)); W2 = lambda p: (M + p[0] * 2, M + p[1] * 2)
 rn = np.random.default_rng(4); O = D['orte']; K_ = D['karten']
@@ -37,7 +37,7 @@ for k, o in O.items():
     if o['N'] and k not in ('de_wald', 'de_wohn', 'de_klinik', 'de_bad', 'de_villa'): plz.feld(o['c'] - .5, o['r'] - .5, o['c'] + o['N'] + .5, o['r'] + o['N'] + .5)
 stra, geh, gas, pfa, plz, wald, insel = [m.np() for m in (stra, geh, gas, pfa, plz, wald, insel)]
 def wahl(m, bl): V[B0][m] = np.array([nr(b) for b in bl], np.uint16)[rn.integers(0, len(bl), int(m.sum()))]
-V[:B0] = nr('stone'); V[B0 - 1] = nr('dirt'); V[0] = nr('bedrock'); alles = np.ones((SZ, SX), bool); wahl(alles, ['grass_block'] * 14 + ['moss_block'])
+V[:B0] = nr('stone'); V[B0 - 1] = nr('dirt'); alles = np.ones((SZ, SX), bool); wahl(alles, ['grass_block'] * 14 + ['moss_block'])
 rauh = np.kron(rn.random((SZ // 8 + 1, SX // 8 + 1)), np.ones((8, 8)))[:SZ, :SX] + rn.random((SZ, SX)) * .5
 wahl(wald & (rauh > .8), ['podzol', 'podzol', 'coarse_dirt', 'grass_block', 'rooted_dirt']); wahl(plz, ['stone_bricks', 'andesite', 'stone_bricks', 'polished_andesite', 'stone_bricks', 'cobblestone', 'gravel'])
 wahl(pfa & ~geh, ['dirt_path', 'dirt_path', 'packed_mud', 'gravel', 'coarse_dirt']); wahl(gas & ~stra, ['cobblestone', 'stone_bricks', 'andesite', 'stone_bricks', 'cracked_stone_bricks', 'mossy_stone_bricks', 'tuff_bricks'])
@@ -595,15 +595,10 @@ def schiessstand():
     q(x - 1, EG, z - 1, x + 24, EG + 3, z, mix('stripped_spruce_log[axis=x]', 'spruce_planks')); [q(X_, EG, z - 1, X_, EG + 2, z + 14, mix('stripped_spruce_log[axis=z]', 'spruce_planks')) for X_ in (x - 1, x + 24)]
     for X_ in range(x, x + 24): s(X_, EG, z + 15, 'spruce_slab[type=top]') if X_ % 6 else q(X_, EG, z + 15, X_, EG + 3, z + 15, 'stripped_spruce_log')
     q(x - 1, EG + 4, z + 14, x + 24, EG + 4, z + 20, mix('waxed_exposed_cut_copper_slab[type=bottom]', 'waxed_cut_copper_slab[type=bottom]')); [q(X_, EG, z + 20, X_, EG + 3, z + 20, 'stripped_spruce_log') for X_ in (x - 1, x + 7, x + 16, x + 24)]; [s(X_, EG + 3, z + 17, 'lantern[hanging=true]') for X_ in (x + 3, x + 11, x + 19)]
-def ubahn_zu():
-    """U-Bahn-Ausgänge: Treppenhäuschen, vorerst mit Bauzaun geschlossen"""
-    for e in D['ub']['aus']:
-        if not e: continue
-        x, z = W2(e['oben']); x, z = int(x) - 1, int(z) - 1
-        if (V[EG:EG + 4, z:z + 5, x:x + 5] != 0).any() or stra[z:z + 5, x:x + 5].any(): continue
-        q(x, B0, z, x + 4, B0, z + 4, 'polished_andesite'); huelle(x, EG, z, x + 4, EG + 1, z + 4, 'light_blue_stained_glass'); q(x + 1, EG, z + 4, x + 3, EG + 1, z + 4, 'iron_bars'); q(x + 1, EG, z + 3, x + 3, EG, z + 3, 'red_concrete'); q(x, EG + 2, z, x + 4, EG + 2, z + 4, 'blue_concrete')
-        for i, zeile in enumerate(['#.#', '#.#', '###']): [s(x + 1 + j, EG + 6 - i, z + 4, 'sea_lantern' if c == '#' else 'blue_concrete') for j, c in enumerate(zeile)]
-        q(x + 2, EG + 3, z + 4, x + 2, EG + 3, z + 4, 'iron_bars')
+def bahn_platz(x0, z0, x1, z1):
+    """Ist oben Platz für einen U-Bahn-Eingang? Kleinkram wird weggeräumt."""
+    if stra[z0:z1 + 1, x0:x1 + 1].any() or (V[EG + 9, z0:z1 + 1, x0:x1 + 1] != 0).any() or (V[EG, z0:z1 + 1, x0:x1 + 1] != 0).mean() > .25: return False
+    V[EG:EG + 9, z0:z1 + 1, x0:x1 + 1] = 0; return True
 def natur():
     r = random.Random(21)
     for _ in range(5200):
@@ -633,7 +628,7 @@ for k in K_:
 PLAENE = neubau.plaene(); haeuser(); sagen('Straßenhäuser')
 WOHNUNGEN = [neubau.wohnung(0, *NEU['wohnung'], 600, 'altstadt'), neubau.wohnung(1, *NEU['loft'], 3500, 'loft'), neubau.wohnung(2, 'north', 690, 613, 716, 635, 9000, 'villa')]
 CASINO = neubau.casino(612, 612, 649, 637); CLUB = neubau.club(612, 694, 645, 725, 672); JUWEL = neubau.juwelier(*NEU['juwelier']); sagen('Neubauten')
-zentrale(); sagen('Zentrale'); park(); bahn(); strassen(); schiessstand(); platz(); ubahn_zu(); sagen('Straßen und Park')
+zentrale(); sagen('Zentrale'); park(); bahn(); strassen(); schiessstand(); platz(); BAHN = untergrund.bauen(D, bahn_platz); sagen('Straßen und Park')
 VIERTEL = neubau.grundstuecke([(k, n, *(int(v) for v in W2((O[k]['x0'] + O[k]['b'] / 2, O[k]['y0'] + O[k]['b'] / 2)))) for k, n in NAMEN.items() if k != 'sender'], insel | (np.hypot(gx - 674, gz - 672) < 30), stra, geh)
 for v in VIERTEL:                                                               # Bauplätze freihalten, bis die Bäume stehen
     for g_, l_ in ((11, v['klein']), (15, v['gross'])):
@@ -667,8 +662,8 @@ def laufen(start, x0, z0, x1, z1):
                 if abs(h2 - h) <= 2 and p not in ok: ok.add(p); L.append(p)
     return ok
 MIS = []; AUSWAHL = ['geisel', 'labor', 'bombe', 'bank', 'bad', 'lager', 'klinik', 'villa', 'wohn']; ART = dict(geisel='geiseln', labor='beweise', bombe='bombe', bank='geiseln', bad='razzia', lager='razzia', klinik='geiseln', villa='zugriff', wohn='beweise')
-wege_ok = {}
-for mk in AUSWAHL:
+wege_ok = {}; WALD = {}                                                        # Eulengrund: nur Plätze, der Ablauf steht in auftraege.py
+for mk in AUSWAHL + ['jagd']:
     m = D['miss'][mk]; k = m['map']; o = ORTE[k]; X, Z, N = o['X'], o['Z'], o['N']; box = (X(0) - 10, Z(0) - 10, X(N) + 10, Z(N) + 10)
     ok = wege_ok.get(k)
     if ok is None:
@@ -689,10 +684,12 @@ for mk in AUSWAHL:
         if p: ein.append(dict(name=e['n'], info=e['d'], ort=[p[0], p[1] // 2, p[2]], yaw=round((180 - e['yaw'] * 180 / math.pi) % 360, 1)))
     p = nah(*m['sammeln'], 0); hs = [n for n in (m['haeuser'] or [z for z in zs if z not in ('Ladehof',)]) if len(zs.get(n, [])) > 3]
     st = D['story'].get(mk) or {}
+    if mk == 'jagd': WALD = zs; print('Eulengrund', {n: len(l) for n, l in zs.items()}); continue
     MIS.append(dict(id=mk, art=ART[mk], nacht=bool(m.get('nacht')), eingaenge=ein, sammeln=[p[0], p[1] // 2, p[2]], raeume=hs, ruhig=m.get('ruhig') or ['Ladehof'], taeter=m['taeter'] or 11, geduld=max(m.get('geduld') or 90, 60) * 2, sollzeit=300, plaetze=zs, mitte=[X(N / 2), Z(N / 2)]))
     print(mk, len(ok), 'Eingänge', len(ein), 'Räume', len(hs), 'von', len(m['haeuser']), 'fehlt', [n for n in m['haeuser'] if n not in hs])
 VERSTECKE = []                                                                  # Häuser mit Türen, in denen sich Gesuchte verkriechen
 for k, ok in wege_ok.items():
+    if k == 'de_wald': continue
     o = ORTE[k]; X, Z = o['X'], o['Z']
     for nr_, h in enumerate(o['H']):
         x0, z0, x1, z1 = X(h[0]), Z(h[1]), X(h[2]) + 1, Z(h[3]) + 1; t_ = []
@@ -712,15 +709,16 @@ while len(KLAPPEN) < 24: KLAPPEN.append(list(max(_l, key=lambda p: min(math.hypo
 STRASSEN = [dict(a=w['a'], b=w['b'], p=[[round(v * 10) for v in W2(p)] for i, p in enumerate(w['p']) if i % 2 == 0 or i == len(w['p']) - 1]) for w in D['wege'] if w['art'] == 'str' and len(w['p']) > 3]
 print(len(STRASSEN), 'Straßen', len(AUTOS), 'Parkplätze', len(LADEN), 'Läden', len(BANK), 'Bänke')
 json.dump(PLAENE, open(ZIEL + '/plaene.json', 'w'), separators=(',', ':'))
-json.dump(dict(groesse=[SX, SY, SZ], y0=Y0, missionen=MIS, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], laeden=LADEN, baenke=BANK, klappen=KLAPPEN, strassen=STRASSEN, autos=AUTOS, schiessstand=STAND, verstecke=VERSTECKE, wohnungen=WOHNUNGEN, casino=CASINO, club=CLUB, juwelier=JUWEL, viertel=VIERTEL, orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()] + [dict(name='Casino', x=630, z=607), dict(name='Nachtclub', x=608, z=710), dict(name='Juwelier', x=int(JUWEL['vor'][0]), z=int(JUWEL['vor'][2]))]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(dict(groesse=[SX, SY + untergrund.TIEF, SZ], y0=Y0, missionen=MIS, wald=WALD, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], laeden=LADEN, baenke=BANK, klappen=KLAPPEN, tief=untergrund.TIEF, bahn=BAHN, strassen=STRASSEN, autos=AUTOS, schiessstand=STAND, verstecke=VERSTECKE, wohnungen=WOHNUNGEN, casino=CASINO, club=CLUB, juwelier=JUWEL, viertel=VIERTEL, orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()] + [dict(name='Casino', x=630, z=607), dict(name='Nachtclub', x=608, z=710), dict(name='Juwelier', x=int(JUWEL['vor'][0]), z=int(JUWEL['vor'][2]))]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 # ── Speichern: je Chunk ein gepacktes Stück ──
+OBEN = V; V = np.concatenate([untergrund.U, V]); SYG = SY + untergrund.TIEF      # der Untergrund liegt darunter
 benutzt = np.unique(V); neu = np.zeros(len(PAL), np.uint16); neu[benutzt] = np.arange(len(benutzt)); pal = [PAL[i] for i in benutzt]; Q = neu[V]; assert benutzt[0] == 0
 teile = []; 
 for cz in range((SZ + 15) // 16):
     for cx in range((SX + 15) // 16):
-        q_ = np.zeros((SY, 16, 16), '>u2'); t = Q[:, cz * 16:cz * 16 + 16, cx * 16:cx * 16 + 16]; q_[:, :t.shape[1], :t.shape[2]] = t; teile.append(zlib.compress(q_.tobytes(), 9))
+        q_ = np.zeros((SYG, 16, 16), '>u2'); t = Q[:, cz * 16:cz * 16 + 16, cx * 16:cx * 16 + 16]; q_[:, :t.shape[1], :t.shape[2]] = t; teile.append(zlib.compress(q_.tobytes(), 9))
 with open(ZIEL + '/stadt.blk', 'wb') as f:
-    f.write(struct.pack('>iiiii', (SX + 15) // 16, (SZ + 15) // 16, SY, Y0, len(pal)))
+    f.write(struct.pack('>iiiii', (SX + 15) // 16, (SZ + 15) // 16, SYG, Y0 - untergrund.TIEF, len(pal)))
     for b in pal: t = (b if ':' in b else 'minecraft:' + b).encode(); f.write(struct.pack('>H', len(t)) + t)
     for t in teile: f.write(struct.pack('>i', len(t)))
     for t in teile: f.write(t)
@@ -750,6 +748,7 @@ if '--ohne-licht' not in sys.argv:
     sagen(f'Lichtraum {os.path.getsize(ZIEL + "/licht.bin.gz") / 1e6:.1f} MB')
 
 # ── Stadtkarte von oben (auch fürs Menü und die Minimap) ──
+V = OBEN
 FA = json.load(open(os.path.join(HIER, 'farben.json')))
 MOEBELFARBE = {}
 def farbe(b):

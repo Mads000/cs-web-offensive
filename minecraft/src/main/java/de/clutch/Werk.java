@@ -46,11 +46,17 @@ public final class Werk {
 	public double[] start, wagen; public Teil geber; public List<Teil> teile = new ArrayList<>(); public List<String> schritte = new ArrayList<>(); public List<Stein> steine = new ArrayList<>();
 	/** Liegt als Datei im Spielordner und darf bearbeitet werden. */
 	public transient boolean eigen;
+	/** Nummer in den Folgen der Geschichte, sonst -1. */
+	public transient int folge = -1;
 
 	private static final Gson G = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 	public static Path ordner() { return FabricLoader.getInstance().getGameDir().resolve("clutch").resolve("missionen"); }
-	public static List<Werk> stadt() {
-		try (InputStreamReader r = new InputStreamReader(Stadt.datei("auftraege.json"), StandardCharsets.UTF_8)) { Werk[] l = G.fromJson(r, Werk[].class); for (Werk w : l) w.pruefen(); return List.of(l); }
+	public static List<Werk> stadt() { return mitgeliefert("auftraege.json"); }
+	private static List<Werk> folgen;
+	/** Folgen und Zugaben, die über Bauplan statt über einen Einsatzort laufen. */
+	public static List<Werk> folgen() { if (folgen == null) { folgen = mitgeliefert("folgen.json"); for (int i = 0; i < folgen.size(); i++) folgen.get(i).folge = i; } return folgen; }
+	private static List<Werk> mitgeliefert(String datei) {
+		try (InputStreamReader r = new InputStreamReader(Stadt.datei(datei), StandardCharsets.UTF_8)) { Werk[] l = G.fromJson(r, Werk[].class); for (Werk w : l) w.pruefen(); return List.of(l); }
 		catch (IOException e) { throw new IllegalStateException("Aufträge fehlen", e); }
 	}
 	/** Alle eigenen Missionen; kaputte Dateien werden übersprungen. */

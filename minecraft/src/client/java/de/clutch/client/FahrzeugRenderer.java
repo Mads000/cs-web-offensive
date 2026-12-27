@@ -76,14 +76,14 @@ class FahrzeugRenderer extends EntityRenderer<Fahrzeug> {
 	private static void balken(PoseStack p, VertexConsumer c, int l, int f, float x0, float y0, float z0, float x1, float y1, float z1, float d) {
 		Vector3f[] a = { v(x0 - d, y0, z0 - d), v(x0 + d, y0, z0 - d), v(x0 + d, y0, z0 + d), v(x0 - d, y0, z0 + d) }, b = { v(x1 - d, y1, z1 - d), v(x1 + d, y1, z1 - d), v(x1 + d, y1, z1 + d), v(x1 - d, y1, z1 + d) }; for (int i = 0; i < 4; i++) viereck(p, c, l, 0xFF000000 | f, a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]);
 	}
-	private static void k(PoseStack p, VertexConsumer c, int l, int f, float x0, float y0, float z0, float x1, float y1, float z1) { s(p, c, l, f, x0, y0, z0, x1, y1, z1, 0, 0, 0, 0, f); }
+	static void k(PoseStack p, VertexConsumer c, int l, int f, float x0, float y0, float z0, float x1, float y1, float z1) { s(p, c, l, f, x0, y0, z0, x1, y1, z1, 0, 0, 0, 0, f); }
 	/** Kasten, dessen Oberseite seitlich (sx) und vorn abfällt (vorn um vy tiefer, um vz kürzer); oben = Farbe der Oberseite. */
 	private static void s(PoseStack p, VertexConsumer c, int l, int f, float x0, float y0, float z0, float x1, float y1, float z1, float sx, float hy, float vz, float vy, int oben) {
 		Vector3f a = v(x0, y0, z0), b = v(x1, y0, z0), d = v(x1, y0, z1), e = v(x0, y0, z1), A = v(x0 + sx, y1 - hy, z0), B = v(x1 - sx, y1 - hy, z0), D = v(x1 - sx, y1 - vy, z1 - vz * .2f), E = v(x0 + sx, y1 - vy, z1 - vz * .2f); int F = 0xFF000000 | f, O = 0xFF000000 | oben;
 		viereck(p, c, l, F, b, a, A, B); viereck(p, c, l, F, e, d, D, E); viereck(p, c, l, F, a, e, E, A); viereck(p, c, l, F, d, b, B, D); viereck(p, c, l, O, A, E, D, B); viereck(p, c, l, F, a, b, d, e);
 	}
-	private static Vector3f v(float x, float y, float z) { return new Vector3f(x, y, z); }
-	private static void viereck(PoseStack p, VertexConsumer c, int l, int f, Vector3f a, Vector3f b, Vector3f d, Vector3f e) {
+	static Vector3f v(float x, float y, float z) { return new Vector3f(x, y, z); }
+	static void viereck(PoseStack p, VertexConsumer c, int l, int f, Vector3f a, Vector3f b, Vector3f d, Vector3f e) {
 		Vector3f n = new Vector3f(b).sub(a).cross(new Vector3f(d).sub(a)); if (n.lengthSquared() < 1e-9f) n = new Vector3f(e).sub(a).cross(new Vector3f(d).sub(a)); n.normalize(); var q = p.last(); Vector3f[] w = { a, b, d, e };
 		for (int i = 0; i < 4; i++) c.addVertex(q, w[i].x, w[i].y, w[i].z).setColor(f).setUv(i == 0 || i == 3 ? 0.02f : 0.98f, i < 2 ? 0.98f : 0.02f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(l).setNormal(q, n.x, n.y, n.z);
 	}

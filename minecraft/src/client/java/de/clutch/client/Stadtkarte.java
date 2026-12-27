@@ -19,6 +19,7 @@ class Stadtkarte extends Screen {
 			float s = Math.min(1, k / 420f); g.pose().pushPose(); g.pose().translate(ox, oy, 0); g.pose().scale(s, s, 1);
 			g.fill(-l / 2 - 3, -6, l / 2 + 3, 6, z ? Stil.AKZENT : 0xC0101418); g.drawString(font, Stil.t("ort." + i), -l / 2, -4, Stil.TEXT, false); g.pose().popPose();
 		}
+		for (var h : Stadt.A.bahn().stationen()) for (int[] o : h.aus()) { int ox = x + Math.round(px(o[0])), oy = y + Math.round(px(o[1])); g.fill(ox - 5, oy - 5, ox + 5, oy + 5, 0xFF1F5FA8); g.drawString(font, "U", ox - 2, oy - 4, Stil.TEXT, false); }
 		var pr = Stil.t("klappen", ClutchClient.profil.klappen(), Stadt.A.klappen().size()); g.drawString(font, pr, x + 6, y + k - 14, Stil.GELB);
 		if (ClutchClient.wegpunkt != null) Anzeige.punkt(g, x + px(ClutchClient.wegpunkt[0]), y + px(ClutchClient.wegpunkt[1]), Stil.GELB);
 		if (ClutchClient.lage != null) for (int[] o : ClutchClient.lage.orte()) Anzeige.punkt(g, x + px(o[0]), y + px(o[2]), Stil.GRUEN);

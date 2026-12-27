@@ -48,8 +48,10 @@ public class Mission {
 		m.welt.setDayTime(m.k.nacht() ? 18000 : 9000);
 		m.besetzen(o);
 		m.titel(Component.translatable("clutch.m." + m.k.id()), Component.translatable("clutch.auftrag." + m.k.art()), ChatFormatting.GOLD);
-		m.stand(1);
+		m.stand(1); m.funk("funk");
 	}
+	/** Mara und Falko reden bei den Folgen der Geschichte mit; im Finale begrüßt dich Falko selbst. */
+	private void funk(String was) { if (nr >= 0 && !k.id().equals("wohn")) Auftrag.funk(wer, was.equals("alarm") || k.id().equals("villa") ? "Falko" : "Mara", "clutch.m." + k.id() + "." + was); }
 
 	/** Hält den Einsatzort geladen, damit alle Figuren auch weit weg weiterlaufen. */
 	void halten(boolean ja) {
@@ -207,6 +209,7 @@ public class Mission {
 		if (ja) sagen(p, "clutch.ergibt", ChatFormatting.AQUA);
 	}
 	static void geraeusch(ServerPlayer p, int weit) {
+		if (Bahn.laut(p)) weit /= 3;                                             // der Zug übertönt fast alles
 		if (!im(p)) { Leben.schreck(p.position(), weit); return; } if (Testmodus.an(Testmodus.UNSICHTBAR)) return;
 		Taeter wer = null;
 		for (Taeter t : an.taeter) if (t.frei() && t.distanceToSqr(p) < weit * weit) { t.alarm(p.position()); wer = t; }
@@ -215,7 +218,7 @@ public class Mission {
 	static void alarm(Taeter t) {
 		if (an == null || an.alarm >= 0) return;
 		an.alarm = an.zeit; an.welt.playSound(null, an.wer.blockPosition(), Clutch.TON_ALARM, SoundSource.AMBIENT, 0.8f, 1); sagen(an.wer, "clutch.alarm", ChatFormatting.RED);
-		an.alarmiert();
+		an.funk("alarm"); an.alarmiert();
 	}
 	void alarmiert() { if (k.art().equals("bombe")) fristBis = Math.min(fristBis, zeit + KURZ * 20); else if (!k.art().equals("razzia")) fristBis = zeit + k.geduld() * 20; }
 

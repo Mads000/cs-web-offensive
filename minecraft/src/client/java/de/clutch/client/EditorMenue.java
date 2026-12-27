@@ -58,7 +58,8 @@ class EditorMenue extends Screen {
 			default -> { for (int i = 0; i < Werk.SCHRITTE; i++) { int k = i; feld("" + (i + 1), i < stand.werk.schritte.size() ? stand.werk.schritte.get(i) : "", 90, v -> wert("schritt" + k, v)); } }
 		}
 	}
-	private int oben() { return y + 28 + zeile++ * 24; }
+	private int oben() { return y + 28 + zeile++ * hoch(); }
+	private int hoch() { return reiter == 3 ? Math.min(24, (h - 62) / 9) : 24; }
 	private void feld(String n, String v, int lang, java.util.function.Consumer<String> los) {
 		int yy = oben(); boolean kurz = n.length() == 1; EditBox e = new EditBox(font, x + (kurz ? 136 : 176), yy + 1, b - (kurz ? 140 : 180) - (reiter == 1 && zeile == 1 ? 108 : 0), 18, Component.literal(n)); e.setMaxLength(lang); e.setValue(v.startsWith("clutch.") ? Component.translatable(v).getString() : v); e.moveCursorToStart(false); e.setResponder(los); addRenderableWidget(e);
 	}
@@ -70,7 +71,7 @@ class EditorMenue extends Screen {
 		if (reiter == 0) { g.drawString(font, Stil.t("editor.schritt"), xx, y + 34, Stil.MATT); g.drawWordWrap(font, Stil.t("editor.hilfe.setzen"), xx, y + 58 + 5 * 24 + 6, b - 120, Stil.MATT); }
 		if (reiter == 1) { Werk.Teil k = gewaehlt(); if (stand.wahl < 0) g.drawWordWrap(font, Stil.t("editor.hilfe.teil"), xx, y + 32, b - 120, Stil.TEXT); else if (k == null) g.drawString(font, name(stand.wahl == stand.werk.teile.size() ? Editor.START : Editor.WAGEN), xx, y + 34, Stil.GELB); else { g.drawString(font, Stil.t("editor.name"), xx, y + 34, Stil.MATT); g.drawString(font, Stil.t("editor.text"), xx, y + 58, Stil.MATT); Component a = name(stand.wahl > stand.werk.teile.size() ? Editor.GEBER : k.art); g.drawString(font, a, x + b - 4 - font.width(a), y + 86, Stil.GELB); } }
 		if (reiter == 2) { g.drawString(font, Stil.t("editor.name"), xx, y + 34, Stil.MATT); g.drawString(font, Stil.t("editor.text"), xx, y + 58, Stil.MATT); }
-		if (reiter == 3) for (int i = 0; i < Werk.SCHRITTE; i++) g.drawString(font, "" + (i + 1), xx + 6, y + 34 + i * 24, stand.ab == i + 1 ? Stil.GELB : Stil.MATT);
+		if (reiter == 3) for (int i = 0; i < Werk.SCHRITTE; i++) g.drawString(font, "" + (i + 1), xx + 6, y + 34 + i * hoch(), stand.ab == i + 1 ? Stil.GELB : Stil.MATT);
 		g.drawWordWrap(font, Stil.t("editor.zahlen", stand.werk.teile.size(), stand.bloecke), x, y + 28 + 4 * 27 + 6, 104, Stil.MATT);
 	}
 	/** Kasten oben links, solange gebaut wird. */

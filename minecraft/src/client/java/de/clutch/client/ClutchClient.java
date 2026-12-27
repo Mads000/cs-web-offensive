@@ -75,7 +75,7 @@ public class ClutchClient implements ClientModInitializer {
 		for (var b : de.clutch.Bloecke.ALLE) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(b, net.minecraft.client.renderer.RenderType.cutoutMipped());
 		laden = taste("laden", GLFW.GLFW_KEY_R); rufen = taste("rufen", GLFW.GLFW_KEY_G); menue = taste("menue", GLFW.GLFW_KEY_K); karte = taste("karte", GLFW.GLFW_KEY_M); messer = taste("messer", GLFW.GLFW_KEY_V); garage = taste("garage", GLFW.GLFW_KEY_H); lampe = taste("lampe", GLFW.GLFW_KEY_L); testen = taste("test", GLFW.GLFW_KEY_J); Einstellungen.laden();
 		EntityRendererRegistry.register(Clutch.TAETER, k -> new FigurRenderer<>(k, "taeter")); EntityRendererRegistry.register(Clutch.KOLLEGE, k -> new FigurRenderer<>(k, "taeter")); EntityRendererRegistry.register(Clutch.GEISEL, k -> new FigurRenderer<>(k, "skin"));
-		EntityRendererRegistry.register(Clutch.PASSANT, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.PUPPE, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.DING, DingRenderer::new); EntityRendererRegistry.register(Clutch.WURF, WurfRenderer::new); EntityRendererRegistry.register(Clutch.FAHRZEUG, FahrzeugRenderer::new); EntityRendererRegistry.register(Clutch.SCHEIBE, ScheibeRenderer::new);
+		EntityRendererRegistry.register(Clutch.PASSANT, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.PUPPE, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.DING, DingRenderer::new); EntityRendererRegistry.register(Clutch.WURF, WurfRenderer::new); EntityRendererRegistry.register(Clutch.FAHRZEUG, FahrzeugRenderer::new); EntityRendererRegistry.register(Clutch.BAHN, BahnRenderer::new); EntityRendererRegistry.register(Clutch.SCHEIBE, ScheibeRenderer::new);
 		for (var l : java.util.List.of(Clutch.AUSWAHL, Clutch.ZWEIT)) for (Waffe w : l) net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(w, (st, art, pose, bilder, licht, decke) -> Hand.ganz(st, pose, bilder, licht));
 
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> { if (mc.player != null && stadt() && !mc.player.isCreative() && mc.screen == null) tasten(mc); });
@@ -115,7 +115,7 @@ public class ClutchClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Zeichen.TYP, (n, k) -> { if (n.art() == Netz.MENUE) menue(k.client()); else if (n.art() == Netz.SELFIE) { k.client().setScreen(null); selfie = 60; } else if (n.art() >= Netz.BLEND) blende = Math.max(blende, n.art() - Netz.BLEND + 20); else { treffer = 5; trefferArt = n.art(); } });
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { stand = Netz.Stand.KEINER; profil = LEER; haeute.clear(); wegpunkt = null; hinweis = null; lage = null; funk = null; test = -1; EditorMenue.stand = null; });
 		HudRenderCallback.EVENT.register((g, z) -> Anzeige.malen(g));
-		WorldRenderEvents.LAST.register(Licht::welt); WorldRenderEvents.AFTER_ENTITIES.register(Einrichten::malen);
+		WorldRenderEvents.LAST.register(Licht::welt); WorldRenderEvents.AFTER_ENTITIES.register(Einrichten::malen); WorldRenderEvents.AFTER_ENTITIES.register(BahnRenderer::schilder);
 	}
 	private static float blick; private static int umsehen;
 	/** Beim Fahren dreht sich der Blick von selbst wieder nach vorn, wenn die Maus ruht. */
@@ -129,6 +129,7 @@ public class ClutchClient implements ClientModInitializer {
 	private static void tasten(Minecraft mc) {
 		LocalPlayer p = mc.player; var z = Stadt.A.zentrale(); hinweis = null; Runnable los = null; if (Einrichten.tasten(mc)) return;
 		if (p.getVehicle() instanceof de.clutch.Fahrzeug) { while (mc.options.keyInventory.consumeClick()) senden(Netz.AUSSTEIGEN, 0, 0); while (mc.options.keyDrop.consumeClick()) { } while (mc.options.keySwapOffhand.consumeClick()) { } return; }
+		if (p.getVehicle() instanceof de.clutch.Bahn b) { if (b.halt() >= 0) hinweis = "taste.aussteigen"; while (mc.options.keyInventory.consumeClick()) senden(Netz.AUSSTEIGEN, 0, 0); while (mc.options.keyDrop.consumeClick()) { } while (mc.options.keySwapOffhand.consumeClick()) { } return; }
 		if (mc.hitResult instanceof EntityHitResult t) {
 			Entity e = t.getEntity(); String h = e instanceof Figur f ? f.hinweis() : e instanceof Ding d ? d.hinweis() : e instanceof de.clutch.Fahrzeug a ? a.hinweis() : null;
 			if (h == null && e instanceof de.clutch.Taeter t2 && de.clutch.Messer.dahinter(p, t2)) { hinweis = "taste.messer"; los = () -> Hand.stechen(p); }
@@ -141,6 +142,9 @@ public class ClutchClient implements ClientModInitializer {
 			else if (p.distanceToSqr(k[0], k[1] + Stadt.Y0, k[2]) < 120) { hinweis = "taste.waffen"; los = () -> mc.setScreen(new Ausruestung(1, null)); }
 			else if (p.getX() < z.skins().get(9)[0] + 5 && p.getX() > z.skins().get(0)[0] - 4 && p.getZ() > z.skins().get(0)[2] - 3 && p.getZ() < z.skins().get(1)[2] + 3 && p.getY() < Stadt.Y0 + 12) { hinweis = "taste.umkleide"; los = () -> mc.setScreen(new Ausruestung(0, null)); }
 			else los = haeuser(mc, p);
+		}
+		if (los == null && de.clutch.Bahn.station(p.getX(), p.getY(), p.getZ()) >= 0 && p.getZ() < 667) {
+			var l = mc.level.getEntitiesOfClass(de.clutch.Bahn.class, p.getBoundingBox().inflate(40, 6, 12)); boolean da = !l.isEmpty() && l.get(0).halt() >= 0 && Math.abs(l.get(0).getX() - p.getX()) < 22 && p.getZ() < 664; if (da || l.isEmpty()) { hinweis = da ? "taste.einsteigen" : "taste.zug"; los = () -> senden(Netz.BAHN, da ? de.clutch.Bahn.EINSTEIGEN : de.clutch.Bahn.RUFEN, 0); }
 		}
 		boolean e = false; while (mc.options.keyInventory.consumeClick()) e = true; while (mc.options.keyDrop.consumeClick()) { } while (mc.options.keySwapOffhand.consumeClick()) { }
 		if (e && los != null) los.run();

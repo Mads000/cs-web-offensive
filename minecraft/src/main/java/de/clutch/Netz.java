@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /** Nachrichten zwischen Spieler und Server. */
 public final class Netz {
-	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11, ANTWORT = 12, AUTO = 13, AUSSTEIGEN = 14, HUPE = 15, TEST = 16, LAMPE = 17, AUFSATZ = 18, TUER = 19, MODUS = 20, SEITE = 21, KAUFEN = 22, SPIELEN = 23;      // Aktion
+	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11, ANTWORT = 12, AUTO = 13, AUSSTEIGEN = 14, HUPE = 15, TEST = 16, LAMPE = 17, AUFSATZ = 18, TUER = 19, MODUS = 20, SEITE = 21, KAUFEN = 22, SPIELEN = 23, BAHN = 24;      // Aktion
 	public static final int MENUE = 0, TREFFER = 1, KOPF = 2, AUS = 3, SELFIE = 4, BLEND = 100;                                                                    // Zeichen
 
 	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> typ(String n) { return new CustomPacketPayload.Type<>(Clutch.id(n)); }
@@ -44,7 +44,7 @@ public final class Netz {
 		@Override public Type<Ende> type() { return TYP; }
 	}
 	/** Plätze in Profil.mehr. */
-	public static final int TEILE = 0, SEITE_NR = 1, GEFASST = 2, RUF = 3, WOHNUNG = 4, VIERTEL = 5, AUSBAU = 6, FARBEN = 17, CLUB = 20, MEHR = 24;
+	public static final int TEILE = 0, SEITE_NR = 1, GEFASST = 2, RUF = 3, WOHNUNG = 4, VIERTEL = 5, AUSBAU = 6, FARBEN = 17, CLUB = 20, FOLGEN = 24, MEHR = 32;
 	public record Profil(int waffe, int zweit, int skin, int uhr, int geld, int klappen, int autos, int[] lack, int[] best, int[] aufsatz, int[] mehr) implements CustomPacketPayload {
 		public static final Type<Profil> TYP = typ("profil");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Profil> CODEC = CustomPacketPayload.codec((p, b) -> { b.writeVarInt(p.waffe); b.writeVarInt(p.zweit); b.writeVarInt(p.skin); b.writeVarInt(p.uhr); b.writeVarInt(p.geld); b.writeVarInt(p.klappen); b.writeVarInt(p.autos); b.writeVarIntArray(p.lack); b.writeVarIntArray(p.best); b.writeVarIntArray(p.aufsatz); b.writeVarIntArray(p.mehr); },

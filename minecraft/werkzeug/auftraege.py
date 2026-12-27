@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Nebenaufträge der Stadt und alle Gespräche (Deutsch, Englisch). Nach welt.py ausführen: schreibt karten/auftraege.json; dateien.py übernimmt TEXTE."""
-import json, math, os
+import json, math, os, random
 TEXTE = {}; WERKE = []
 def t(k, de, en): TEXTE['clutch.' + k] = (de, en); return 'clutch.' + k
 HIER = os.path.dirname(os.path.abspath(__file__)); KARTEN = HIER + '/../src/main/resources/karten/'
@@ -81,5 +81,45 @@ def bauen():
     f = S['schiessstand']; X, Z = f; y = Y0 + 5
     W('schiessen', ('Schießstand', 'Shooting range'), ('Zwanzig Scheiben, fünf Runden, eine Minute. Der Rekord liegt bei 41 Sekunden. Traust du dich?', 'Twenty targets, five rounds, one minute. The record is 41 seconds. Do you dare?'), [X + 11.5, y, Z + 22.5], 'Toni', 14, 50,
       [T('scheibe', [X + 3 + ((i * 7 + k * 5) % 19) + .5, y, Z + 3 + (i * 3 + k * 2) % 9 + .5], k + 1) for k in range(5) for i in range(4)], [(f'Runde {k + 1} von 5', f'Round {k + 1} of 5') for k in range(5)], frist=60, yaw=180)
+    # ── Folgen und Zugaben, die über mehrere Orte oder von der anderen Seite laufen ──
+    FOLGEN = []; z = random.Random(8)
+    def F(id, start, schritte, teile, seite=0, team=2, uhr=2, lohn=400, wagen=None, yaw=0):
+        FOLGEN.append(dict(id='f_' + id, name='clutch.m.' + id, uhr=uhr, lohn=lohn, team=team, seite=seite, start=[*start, yaw], wagen=wagen, teile=teile, schritte=[t(f'm.{id}.z{i}', *q) for i, q in enumerate(schritte)]))
+    def TS(o, ab=1, haut=0, alarm=False, wache=False, zieht=False): return dict(T('taeter', o, ab, z.randrange(360), haut + z.randrange(3), z.choice((7, 1, 7, 2, 3, 1)), wache=wache), alarm=alarm, zeit=int(zieht))
+    def H(o, ab, zeit, name='', text=''): return dict(T('halten', o, ab, name=name, text=text), zeit=zeit)
+    def rundum(x, z_, r0, r1, n): l = [g for g in geh if r0 < math.hypot(g[0] - x, g[2] - z_) < r1]; z.shuffle(l); return [[g[0] + .5, g[1] + Y0, g[2] + .5] for g in l[:n]]
+    def coup(id, m, raeume, start, treff, weg_, texte, wert):
+        """Rollentausch: Taschen holen, Platz halten, wegkommen; das Einsatzkommando ist schon da und bekommt nach dem Alarm Verstärkung"""
+        k = MIS[m]['mitte']; l = [T('funk', start, name='Mara', text=f'clutch.m.{id}.funk')]
+        for i, n in enumerate(raeume): l += [dict(T('beute', raum(m, n, i)), zeit=wert)] + ([TS(raum(m, n, i + 9), haut=4, wache=True)] if i % 2 == 0 else [])
+        l += [TS(raum(m, n, 5), haut=4) for n in MIS[m]['ruhig'][:3] if MIS[m]['plaetze'].get(n)] + [TS(o, haut=4, alarm=True) for o in rundum(*k, 40, 80, 4)]
+        l += [H(treff, 2, 25)] + [TS(o, 2, 4, zieht=True) for o in rundum(treff[0], treff[2], 28, 60, 5)] + [T('funk', start, 2, name='Mara', text=x_(id, 'b'))]
+        l += [T('funk', start, 3, name='Mara', text=x_(id, 'c')), T('ziel', weg_, 3)] + ([dict(T('fahrzeug', weg(treff[0], treff[2]), 3, waffe=6), haut=3)] if id != 'seite3' else [])
+        F(id, start, texte, l, seite=1, lohn=150)
+    x_ = lambda id, k: f'clutch.m.{id}.{k}'
+    for id, d, e in (('seite.lage', 'Rekonstruktion: Die Show stellt einen Coup nach, alles nur gespielt mit Platzpatronen. Diesmal führst du die Crew. In den Häusern der Altstadt liegen sechs Taschen Beute, und das Einsatzkommando ist schon unterwegs.', "Re-enactment: the show stages a heist, all acted with blanks. This time you lead the crew. Six bags of loot are hidden in the old town, and the task force is already on its way."),
+        ('seite.b', 'Der Fluchtwagen ist unterwegs. Haltet den Platz, bis er da ist!', 'The getaway car is on its way. Hold the square until it arrives!'), ('seite.c', 'Der Wagen steht. Steigt ein und verlasst das Viertel!', 'The car is here. Get in and leave the district!'),
+        ('seite2.lage', 'Rekonstruktion: Du spielst die Crew aus der Wäscherei. Jemand hat euch verraten, das Einsatzkommando ist gleich da. Fünf Taschen stehen noch im Gebäude, und es gibt viele Türen.', "Re-enactment: you play the crew from the laundry. Someone tipped off the police and the task force is almost there. Five bags are still in the building, and there are many doors."),
+        ('seite2.funk', 'Fünf Taschen, viele Türen. Alles nur gespielt, aber mach es spannend.', 'Five bags, many doors. It is all staged, but make it exciting.'), ('seite2.b', 'Der Wagen kommt in den Hinterhof. Haltet durch!', 'The car is coming to the backyard. Hold on!'), ('seite2.c', 'Da ist er. Einsteigen und weg!', 'There it is. Get in and go!'),
+        ('seite3.lage', 'Rekonstruktion: Im Hauptbahnhof stehen sechs Geldtaschen. Der Zug an Gleis 2 ist euer Fluchtweg, aber er öffnet erst kurz vor der Abfahrt. Bis dahin gehört der Bahnhof dem Einsatzkommando.', 'Re-enactment: six bags of cash are waiting in the main station. The train on track 2 is your way out, but it only opens just before departure. Until then the station belongs to the task force.'),
+        ('seite3.funk', 'Sechs Taschen, ein Zug. Verpass ihn nicht.', "Six bags, one train. Don't miss it."), ('seite3.b', 'Der Zug fährt gleich. Haltet den Bahnsteig!', 'The train leaves soon. Hold the platform!'), ('seite3.c', 'Die Türen sind offen. Alle in den Zug!', 'The doors are open. Everyone on the train!'),
+        ('jagd.lage', 'Ein Kurier versteckt sich mit einem Originalband im Eulengrund, einem Waldstück voller verlassener Häuser. Acht Täter decken ihn. Sobald er merkt, dass du ihm auf der Spur bist, flieht er mit dem Wagen.', 'A courier with an original tape is hiding in the owl woods, a patch of forest full of abandoned houses. Eight suspects cover for him. As soon as he notices you, he will flee by car.'),
+        ('jagd.a0', 'Reifenspuren, ganz frisch. Er hat also einen Wagen.', 'Tyre tracks, very fresh. So he has a car.'), ('jagd.a1', 'Eine Thermoskanne, noch warm. Weit kann er nicht sein.', "A thermos, still warm. He can't be far."), ('jagd.a2', 'Eine leere Kassettenhülle. „Original, nicht senden.“', 'An empty tape case. "Original, do not broadcast."'), ('jagd.b', 'Er flieht mit dem Wagen! Nimm den Jeep und stopp ihn, rammen oder auf die Reifen schießen!', 'He is fleeing by car! Take the jeep and stop him, ram him or shoot the tyres!'),
+        ('ubahn.lage', 'Die Station unter dem Hauptbahnhof ist besetzt. Zehn Täter halten vier Geiseln fest, auf dem Bahnsteig und im Betriebsraum dahinter. Die U1 fährt weiter durch.', 'The station below the main station has been taken over. Ten suspects are holding four hostages, on the platform and in the service room behind it. Line U1 keeps running.'),
+        ('ubahn.funk', 'Donnert die U1 durch, hört niemand deine Schüsse. Nutze den Lärm, und bleib vom Gleis weg.', 'When the U1 thunders through, nobody hears your shots. Use the noise and stay off the track.')): t('m.' + id, d, e)
+    for id, d, e in (('seite', 'Hol die Beute und entkomm', 'Grab the loot and get away'), ('seite2', 'Hol die Taschen und entkomm', 'Grab the bags and get away'), ('seite3', 'Hol die Taschen und nimm den Zug', 'Grab the bags and take the train'), ('jagd', 'Finde drei Spuren und stopp den Kurier', 'Find three clues and stop the courier'), ('ubahn', 'Befreie die Geiseln und bring sie nach oben', 'Free the hostages and bring them upstairs')): t('auftrag.' + id, d, e)
+    fort = ('Fahr aus dem Viertel', 'Drive out of the district')
+    a = ort('Altstadt', 0, 62); coup('seite', 'geisel', ['Rathaus', 'Torhaus', 'Bäckerhaus', 'Weberhaus', 'Kontorhaus', 'Turmhaus'], a, raum('geisel', 'Südplatz', 3), ort('Lagerhalle', 90, 60), [('Hol sechs Taschen aus den Häusern', 'Grab six bags from the houses'), ('Halt den Südplatz, bis der Wagen kommt', 'Hold the south square until the car arrives'), fort], 7)
+    a = ort('Wäscherei', 0, 60); coup('seite2', 'labor', ['Packraum', 'Pflanzraum', 'Lager', 'Büro', 'Trockenraum'], a, raum('labor', 'Hinterhof', 3), ort('Stadtbank', 0, -60), [('Hol fünf Taschen aus der Wäscherei', 'Grab five bags from the laundry'), ('Halt den Hinterhof, bis der Wagen kommt', 'Hold the backyard until the car arrives'), fort], 7)
+    a = ort('Hauptbahnhof', 0, -52); coup('seite3', 'bombe', ['Empfangshalle', 'Gepäckhalle', 'Stellwerk', 'Café', 'Direktion', 'Brücke'], a, raum('bombe', 'Bahnsteig 2', 3), raum('bombe', 'Zug', 3), [('Hol sechs Taschen aus dem Bahnhof', 'Grab six bags from the station'), ('Halt den Bahnsteig, bis der Zug öffnet', 'Hold the platform until the train opens'), ('Steig in den Zug an Gleis 2', 'Board the train on track 2')], 7)
+    wald = lambda n, i: (lambda q: [q[0] + .5, q[1] + Y0, q[2] + .5])(S['wald'][n][i]); hs = ['Waldhotel', 'Tankstelle', 'Sägewerk', 'Forsthaus']; e = ort('Eulengrund', 0, 90); q = weg(e[0] + 6, e[2])
+    F('jagd', e, [('Such drei Spuren in den verlassenen Häusern', 'Find three clues in the abandoned houses'), ('Stopp den Kurier', 'Stop the courier')],
+      [T('funk', e, name='Mara', text='clutch.m.jagd.funk'), dict(T('fahrzeug', q, waffe=0), haut=2)] + [T('beweis', wald(n, 2), text=x_('jagd', f'a{i}'), name='clutch.du') for i, n in enumerate(hs[:3])] + [TS(wald(hs[i % 4], 7 + i), wache=i < 4) for i in range(8)]
+      + [T('funk', e, 2, name='Mara', text=x_('jagd', 'b')), dict(T('flucht', ort('Eulengrund', 60, 40), 2, waffe=3, haut=0), name='Mara', text='clutch.m.jagd.fertig')], team=1, lohn=450)
+    h = S['bahn']['stationen'][0]; y = Y0 + S['bahn']['steig']; oben = weg(h['aus'][0][0] - 4, h['aus'][0][1]); r = h['raum']; unten = lambda x, z_: [x + .5, y, z_ + .5]
+    F('ubahn', oben, [('Befreie die vier Geiseln und bring sie nach oben', 'Free the four hostages and bring them upstairs')],
+      [T('funk', oben, name='Mara', text='clutch.m.ubahn.funk')] + [T('geisel', o, haut=5 + 2 * i) for i, o in enumerate((unten(h['x0'] + 30, 676), unten(h['x0'] + 46, 673), unten(r[0] + 3, r[2] + 4), unten(r[1] - 3, r[2] + 3)))]
+      + [TS(unten(h['x0'] + a_, b_), wache=i > 3) for i, (a_, b_) in enumerate(((10, 672), (18, 666), (26, 676), (36, 666), (32, 674), (44, 675), (52, 667), (58, 673)))] + [TS(unten(r[0] + 6, r[2] + 3), wache=True), TS(unten(r[0] + 1, r[2] + 2), wache=True)], lohn=500, wagen=oben)
+    json.dump(FOLGEN, open(KARTEN + 'folgen.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(FOLGEN), 'Folgen')
     json.dump(WERKE, open(KARTEN + 'auftraege.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(WERKE), 'Aufträge')
 bauen() if os.path.exists(KARTEN + 'stadt.json') else None

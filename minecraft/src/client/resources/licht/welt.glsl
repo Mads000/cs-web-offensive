@@ -3,7 +3,7 @@
 in vec2 uv; out vec4 farbe;
 uniform sampler2D bild, tiefe, schatten; uniform usampler2D saeulen; uniform sampler3D raum;
 uniform mat4 inv; uniform vec3 kamera, sonne; uniform float tag, abend, zeit; uniform int stufe, lampen; uniform vec3 lampe[4], strahlt[4]; uniform vec2 pixel;
-const vec3 G = vec3(856.0, 100.0, 856.0);
+const vec3 G = vec3(856.0, 112.0, 856.0);
 
 vec3 ort(vec2 p, float t) { vec4 v = inv * vec4(vec3(p, t) * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
 float rausch(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }

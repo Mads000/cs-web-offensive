@@ -16,7 +16,7 @@ import java.util.Random;
 
 /** Spielarten neben den Missionen: Fahndung, Überfall und Gebiete. Jede baut einen frischen Auftrag aus denselben Bausteinen wie eigene Missionen. */
 public final class Modi {
-	public static final int FAHNDUNG = 0, UEBERFALL = 1, GEBIET = 2, BAU = 3, VERTEIDIGEN = 4;
+	public static final int FAHNDUNG = 0, UEBERFALL = 1, GEBIET = 2, BAU = 3, VERTEIDIGEN = 4, FOLGE = 5;
 	/** Gesuchte Personen: Gefahr 1 bis 5 und Belohnung; Namen und Taten stehen in den Texten. */
 	public static final int[][] GESUCHTE = { { 1, 180 }, { 1, 220 }, { 2, 300 }, { 2, 340 }, { 3, 450 }, { 3, 520 }, { 4, 700 }, { 5, 1000 } };
 	/** Belohnung oder Beute je Überfall: Bank, Juwelier, Villa. */
@@ -29,7 +29,7 @@ public final class Modi {
 		if (Mission.im(p)) { Mission.sagen(p, "clutch.laeuft", ChatFormatting.RED); return; }
 		switch (art) {
 			case FAHNDUNG -> fahndung(p, Sicherung.grenze(nr, GESUCHTE.length)); case UEBERFALL -> ueberfall(p, Sicherung.grenze(nr, LOHN.length));
-			case GEBIET -> Gebiet.angreifen(p, Sicherung.grenze(nr, Stadt.A.viertel().size())); default -> { }
+			case GEBIET -> Gebiet.angreifen(p, Sicherung.grenze(nr, Stadt.A.viertel().size())); case FOLGE -> Auftrag.starten(p, Werk.folgen().get(Sicherung.grenze(nr, Werk.folgen().size()))); default -> { }
 		}
 	}
 

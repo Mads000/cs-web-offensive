@@ -225,8 +225,8 @@ def lied():
             m = mel[(int(k * 2 + h * 2)) % 32]
             if m and (k < 16 or k % 8 < 6): dazu(k + h, saite(hz(m), .6, 7, 1), .3 if k >= 16 else .2)
     x[:R * 2] += x[n:]; return np.tanh(x[:n] * 1.1)
-ton('club', lied()); ton('walze', stossen(R // 12, .002, 2600, 140))
-js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm', 'magraus', 'magrein', 'verschluss', 'stift', 'aufprall', 'blitz', 'rauch', 'splitter', 'messer', 'klappe', 'club', 'walze', 'motor', 'blech', 'hupe', 'sirene')})
+_t = np.arange(int(R * 2)) / R; ton('bahn', (rausch(len(_t), 260) * .9 + .35 * np.sin(2 * np.pi * 62 * _t) + sum(np.roll(stossen(len(_t), .05, 420, 26), int(R * k)) for k in (0, .16, 1, 1.16)) * .8) * np.clip(_t * 6, 0, 1) * np.clip((2 - _t) * 6, 0, 1)); ton('club', lied()); ton('walze', stossen(R // 12, .002, 2600, 140))
+js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm', 'magraus', 'magrein', 'verschluss', 'stift', 'aufprall', 'blitz', 'rauch', 'splitter', 'messer', 'klappe', 'club', 'walze', 'bahn', 'motor', 'blech', 'hupe', 'sirene')})
 
 # ── Texte ──
 T = {
@@ -283,6 +283,10 @@ for k, m in MI.items():
     T[f'clutch.m.{k}'] = m['n']; T[f'clutch.m.{k}.folge'] = m['folge']; T[f'clutch.m.{k}.ort'] = m['ort']; T[f'clutch.m.{k}.lage'] = m['lage']
     for i in range(3):
         if f'e{i}' in m: a, b, c, d = m[f'e{i}']; T[f'clutch.m.{k}.e{i}'] = (a, b); T[f'clutch.m.{k}.e{i}.info'] = (c, d)
+for k, m in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'geschichte.json'))).items():      # Handlung: Vorgeschichte, Funk, Spur
+    for a, v in m.items():
+        T[f'clutch.m.{k}' + ('' if a == 'n' else '.' + a)] = tuple(v[:2])
+        if a == 'spur': T[f'clutch.m.{k}.spur.text'] = tuple(v[2:])
 _g = np.full((16, 16, 4), 255, np.uint8); _g[..., :3] = (238 + np.linspace(17, 0, 16)[:, None] * np.ones(16))[..., None]; _g[0, :, :3] = _g[-1, :, :3] = _g[:, 0, :3] = _g[:, -1, :3] = 222; Image.fromarray(_g).save(os.path.join(A, 'textures/entity/lack.png'))   # Autolack, wird eingefärbt
 _s = Image.new('RGBA', (32, 64)); _d = ImageDraw.Draw(_s); _d.rectangle((14, 52, 17, 63), fill=(92, 66, 42)); _d.rounded_rectangle((3, 18, 28, 56), 5, fill=(238, 232, 214), outline=(40, 40, 44)); _d.ellipse((9, 2, 22, 18), fill=(238, 232, 214), outline=(40, 40, 44))
 for _r, _f in ((9, (200, 60, 44)), (6, (238, 232, 214)), (3, (200, 60, 44))): _d.ellipse((15.5 - _r, 34 - _r, 15.5 + _r, 34 + _r), fill=_f)
@@ -363,6 +367,9 @@ T.update({                                                                    # 
  'clutch.editor.hilfe.teil': ('Schau im Spiel auf etwas, das du gesetzt hast, und drück dann K. Hier änderst du Name, Text, Aussehen und Waffe.', 'Look at something you placed, then press K. Change its name, text, look and weapon here.'), 'clutch.editor.jetzt': ('Schritt %s, R setzt: %s', 'Step %s, R places: %s'), 'clutch.editor.taste.setzen': ('Setzen', 'Place'), 'clutch.editor.taste.weg': ('Löschen', 'Delete'), 'clutch.editor.taste.menue': ('Menü', 'Menu'), 'clutch.editor.taste.bloecke': ('Blöcke', 'Blocks'),
  'clutch.editor.nichts': ('Schau auf etwas, das du gesetzt hast.', 'Look at something you placed.'), 'clutch.editor.weit': ('Zu weit weg.', 'Too far away.'), 'clutch.editor.gespeichert': ('Gespeichert als %s', 'Saved as %s'), 'clutch.editor.fehler': ('Speichern hat nicht geklappt.', 'Saving failed.'),
  **{f'clutch.editor.art.{k}': n for k, n in dict(start=('Start', 'Start'), wagen=('Einsatzwagen', 'Van'), geber=('Auftraggeber', 'Quest giver'), taeter=('Täter', 'Enemy'), boss=('Boss', 'Boss'), geisel=('Geisel', 'Hostage'), person=('Person', 'Person'), beweis=('Beweis', 'Evidence'), koffer=('Bombe', 'Bomb'), attrappe=('Leerer Koffer', 'Empty case'), ziel=('Zielpunkt', 'Target point'), scheibe=('Zielscheibe', 'Target'), funk=('Funkspruch', 'Radio call'), fahrzeug=('Fahrzeug', 'Vehicle'), flucht=('Fluchtwagen', 'Getaway car'), tuer=('Verschlossene Tür', 'Locked door'), halten=('Halten', 'Hold area'), beute=('Beute', 'Loot'), gesuchter=('Gesuchter', 'Suspect')).items()},
+})
+T.update({                                                                    # U-Bahn
+ 'clutch.taste.einsteigen': ('Einsteigen', 'Board'), 'clutch.taste.aussteigen': ('Aussteigen', 'Get off'), 'clutch.taste.zug': ('Zug rufen', 'Call train'), 'clutch.bahn.naechster': ('Nächster Halt: %s', 'Next stop: %s'), 'clutch.bahn.da': ('%s. Aussteigen mit E.', '%s. Press E to get off.'), 'clutch.test.haus.6': ('U-Bahn', 'Metro'), 'subtitles.clutch.bahn': ('Zug rattert', 'Train rattles'),
 })
 import auftraege; T.update(auftraege.TEXTE)                                    # Gespräche und Nebenaufträge
 for k in ('clutch.folge', 'clutch.ort', 'clutch.lage', 'clutch.auftrag1', 'clutch.auftrag2', 'clutch.auftrag3', 'clutch.neubau', 'clutch.wertung', 'clutch.anzeige.geiseln', 'clutch.menue.waffe'): T.pop(k, None)
