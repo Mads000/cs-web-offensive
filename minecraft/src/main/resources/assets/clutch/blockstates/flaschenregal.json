@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/flaschenregal"},"facing=east":{"model":"clutch:block/flaschenregal","y":90},"facing=south":{"model":"clutch:block/flaschenregal","y":180},"facing=west":{"model":"clutch:block/flaschenregal","y":270}}}

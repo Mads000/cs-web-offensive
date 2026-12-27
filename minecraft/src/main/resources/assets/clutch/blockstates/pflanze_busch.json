@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/pflanze_busch"},"facing=east":{"model":"clutch:block/pflanze_busch","y":90},"facing=south":{"model":"clutch:block/pflanze_busch","y":180},"facing=west":{"model":"clutch:block/pflanze_busch","y":270}}}

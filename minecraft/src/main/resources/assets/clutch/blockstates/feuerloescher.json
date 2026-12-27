@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/feuerloescher"},"facing=east":{"model":"clutch:block/feuerloescher","y":90},"facing=south":{"model":"clutch:block/feuerloescher","y":180},"facing=west":{"model":"clutch:block/feuerloescher","y":270}}}

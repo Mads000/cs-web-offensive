@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/fahnenmast"},"facing=east":{"model":"clutch:block/fahnenmast","y":90},"facing=south":{"model":"clutch:block/fahnenmast","y":180},"facing=west":{"model":"clutch:block/fahnenmast","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/waschmaschine"},"facing=east":{"model":"clutch:block/waschmaschine","y":90},"facing=south":{"model":"clutch:block/waschmaschine","y":180},"facing=west":{"model":"clutch:block/waschmaschine","y":270}}}

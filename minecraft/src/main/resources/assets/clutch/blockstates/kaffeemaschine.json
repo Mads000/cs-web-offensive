@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/kaffeemaschine"},"facing=east":{"model":"clutch:block/kaffeemaschine","y":90},"facing=south":{"model":"clutch:block/kaffeemaschine","y":180},"facing=west":{"model":"clutch:block/kaffeemaschine","y":270}}}

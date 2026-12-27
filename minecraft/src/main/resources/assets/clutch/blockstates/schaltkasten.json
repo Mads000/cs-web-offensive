@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/schaltkasten"},"facing=east":{"model":"clutch:block/schaltkasten","y":90},"facing=south":{"model":"clutch:block/schaltkasten","y":180},"facing=west":{"model":"clutch:block/schaltkasten","y":270}}}

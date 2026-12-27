@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/schild_halt"},"facing=east":{"model":"clutch:block/schild_halt","y":90},"facing=south":{"model":"clutch:block/schild_halt","y":180},"facing=west":{"model":"clutch:block/schild_halt","y":270}}}

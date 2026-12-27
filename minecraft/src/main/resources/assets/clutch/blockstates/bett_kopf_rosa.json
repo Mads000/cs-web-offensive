@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/bett_kopf_rosa"},"facing=east":{"model":"clutch:block/bett_kopf_rosa","y":90},"facing=south":{"model":"clutch:block/bett_kopf_rosa","y":180},"facing=west":{"model":"clutch:block/bett_kopf_rosa","y":270}}}

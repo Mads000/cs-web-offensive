@@ -1,0 +1,1 @@
+{"textures":{"b_gully":"clutch:block/b_gully","particle":"clutch:block/b_gully"},"elements":[{"from":[0,0,0],"to":[16,0.2,16],"faces":{"up":{"texture":"#b_gully","uv":[0,0,16,16]}}}]}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/stuhl_dunkel"},"facing=east":{"model":"clutch:block/stuhl_dunkel","y":90},"facing=south":{"model":"clutch:block/stuhl_dunkel","y":180},"facing=west":{"model":"clutch:block/stuhl_dunkel","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/handtuch"},"facing=east":{"model":"clutch:block/handtuch","y":90},"facing=south":{"model":"clutch:block/handtuch","y":180},"facing=west":{"model":"clutch:block/handtuch","y":270}}}

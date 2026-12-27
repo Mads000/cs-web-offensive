@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/heizung"},"facing=east":{"model":"clutch:block/heizung","y":90},"facing=south":{"model":"clutch:block/heizung","y":180},"facing=west":{"model":"clutch:block/heizung","y":270}}}

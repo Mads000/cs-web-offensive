@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/roentgenbild"},"facing=east":{"model":"clutch:block/roentgenbild","y":90},"facing=south":{"model":"clutch:block/roentgenbild","y":180},"facing=west":{"model":"clutch:block/roentgenbild","y":270}}}

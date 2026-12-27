@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/poller"},"facing=east":{"model":"clutch:block/poller","y":90},"facing=south":{"model":"clutch:block/poller","y":180},"facing=west":{"model":"clutch:block/poller","y":270}}}

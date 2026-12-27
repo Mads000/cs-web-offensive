@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/kueche_schrank"},"facing=east":{"model":"clutch:block/kueche_schrank","y":90},"facing=south":{"model":"clutch:block/kueche_schrank","y":180},"facing=west":{"model":"clutch:block/kueche_schrank","y":270}}}

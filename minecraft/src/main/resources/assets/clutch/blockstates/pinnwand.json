@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/pinnwand"},"facing=east":{"model":"clutch:block/pinnwand","y":90},"facing=south":{"model":"clutch:block/pinnwand","y":180},"facing=west":{"model":"clutch:block/pinnwand","y":270}}}

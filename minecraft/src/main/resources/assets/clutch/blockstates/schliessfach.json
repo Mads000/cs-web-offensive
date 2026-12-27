@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/schliessfach"},"facing=east":{"model":"clutch:block/schliessfach","y":90},"facing=south":{"model":"clutch:block/schliessfach","y":180},"facing=west":{"model":"clutch:block/schliessfach","y":270}}}

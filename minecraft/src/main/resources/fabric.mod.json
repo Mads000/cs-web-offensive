@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "clutch",
+  "version": "${version}",
+  "name": "Clutch",
+  "description": "Clutch in Minecraft: offene Stadt, Zentrale, neun Missionen, Granaten, bewegte Waffen, eigene Möbel, Skins und eigene Lichteffekte.",
+  "authors": ["Mads"],
+  "environment": "*",
+  "icon": "assets/clutch/icon.png",
+  "entrypoints": { "main": ["de.clutch.Clutch"], "client": ["de.clutch.client.ClutchClient"] },
+  "mixins": [{ "config": "clutch.client.mixins.json", "environment": "client" }],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.1", "java": ">=21", "fabric-api": "*" }
+}

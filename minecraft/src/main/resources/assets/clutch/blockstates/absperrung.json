@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/absperrung"},"facing=east":{"model":"clutch:block/absperrung","y":90},"facing=south":{"model":"clutch:block/absperrung","y":180},"facing=west":{"model":"clutch:block/absperrung","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/haengelampe"},"facing=east":{"model":"clutch:block/haengelampe","y":90},"facing=south":{"model":"clutch:block/haengelampe","y":180},"facing=west":{"model":"clutch:block/haengelampe","y":270}}}

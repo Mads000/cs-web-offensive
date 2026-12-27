@@ -1,0 +1,176 @@
+{
+ "gewehr": {
+  "subtitle": "subtitles.clutch.gewehr",
+  "sounds": [
+   "clutch:gewehr"
+  ]
+ },
+ "leise": {
+  "subtitle": "subtitles.clutch.leise",
+  "sounds": [
+   "clutch:leise"
+  ]
+ },
+ "schrot": {
+  "subtitle": "subtitles.clutch.schrot",
+  "sounds": [
+   "clutch:schrot"
+  ]
+ },
+ "pistole": {
+  "subtitle": "subtitles.clutch.pistole",
+  "sounds": [
+   "clutch:pistole"
+  ]
+ },
+ "leer": {
+  "subtitle": "subtitles.clutch.leer",
+  "sounds": [
+   "clutch:leer"
+  ]
+ },
+ "laden": {
+  "subtitle": "subtitles.clutch.laden",
+  "sounds": [
+   "clutch:laden"
+  ]
+ },
+ "alarm": {
+  "subtitle": "subtitles.clutch.alarm",
+  "sounds": [
+   "clutch:alarm"
+  ]
+ },
+ "magraus": {
+  "subtitle": "subtitles.clutch.magraus",
+  "sounds": [
+   "clutch:magraus"
+  ]
+ },
+ "magrein": {
+  "subtitle": "subtitles.clutch.magrein",
+  "sounds": [
+   "clutch:magrein"
+  ]
+ },
+ "verschluss": {
+  "subtitle": "subtitles.clutch.verschluss",
+  "sounds": [
+   "clutch:verschluss"
+  ]
+ },
+ "stift": {
+  "subtitle": "subtitles.clutch.stift",
+  "sounds": [
+   "clutch:stift"
+  ]
+ },
+ "aufprall": {
+  "subtitle": "subtitles.clutch.aufprall",
+  "sounds": [
+   "clutch:aufprall"
+  ]
+ },
+ "blitz": {
+  "subtitle": "subtitles.clutch.blitz",
+  "sounds": [
+   "clutch:blitz"
+  ]
+ },
+ "rauch": {
+  "subtitle": "subtitles.clutch.rauch",
+  "sounds": [
+   "clutch:rauch"
+  ]
+ },
+ "splitter": {
+  "subtitle": "subtitles.clutch.splitter",
+  "sounds": [
+   "clutch:splitter"
+  ]
+ },
+ "messer": {
+  "subtitle": "subtitles.clutch.messer",
+  "sounds": [
+   "clutch:messer"
+  ]
+ },
+ "klappe": {
+  "subtitle": "subtitles.clutch.klappe",
+  "sounds": [
+   "clutch:klappe"
+  ]
+ },
+ "club": {
+  "subtitle": "subtitles.clutch.club",
+  "sounds": [
+   "clutch:club"
+  ]
+ },
+ "walze": {
+  "subtitle": "subtitles.clutch.walze",
+  "sounds": [
+   "clutch:walze"
+  ]
+ },
+ "bahn": {
+  "subtitle": "subtitles.clutch.bahn",
+  "sounds": [
+   "clutch:bahn"
+  ]
+ },
+ "motor": {
+  "subtitle": "subtitles.clutch.motor",
+  "sounds": [
+   "clutch:motor"
+  ]
+ },
+ "blech": {
+  "subtitle": "subtitles.clutch.blech",
+  "sounds": [
+   "clutch:blech"
+  ]
+ },
+ "hupe": {
+  "subtitle": "subtitles.clutch.hupe",
+  "sounds": [
+   "clutch:hupe"
+  ]
+ },
+ "sirene": {
+  "subtitle": "subtitles.clutch.sirene",
+  "sounds": [
+   "clutch:sirene"
+  ]
+ },
+ "anruf": {
+  "subtitle": "subtitles.clutch.anruf",
+  "sounds": [
+   "clutch:anruf"
+  ]
+ },
+ "jingle": {
+  "subtitle": "subtitles.clutch.jingle",
+  "sounds": [
+   "clutch:jingle"
+  ]
+ },
+ "schnitt": {
+  "subtitle": "subtitles.clutch.schnitt",
+  "sounds": [
+   "clutch:schnitt"
+  ]
+ },
+ "rotor": {
+  "subtitle": "subtitles.clutch.rotor",
+  "sounds": [
+   "clutch:rotor"
+  ]
+ },
+ "knall": {
+  "subtitle": "subtitles.clutch.knall",
+  "sounds": [
+   "clutch:knall"
+  ]
+ }
+}

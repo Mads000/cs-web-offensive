@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/aktenschrank"},"facing=east":{"model":"clutch:block/aktenschrank","y":90},"facing=south":{"model":"clutch:block/aktenschrank","y":180},"facing=west":{"model":"clutch:block/aktenschrank","y":270}}}

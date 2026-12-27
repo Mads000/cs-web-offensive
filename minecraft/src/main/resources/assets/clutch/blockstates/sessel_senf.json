@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/sessel_senf"},"facing=east":{"model":"clutch:block/sessel_senf","y":90},"facing=south":{"model":"clutch:block/sessel_senf","y":180},"facing=west":{"model":"clutch:block/sessel_senf","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/sofa_links_senf"},"facing=east":{"model":"clutch:block/sofa_links_senf","y":90},"facing=south":{"model":"clutch:block/sofa_links_senf","y":180},"facing=west":{"model":"clutch:block/sofa_links_senf","y":270}}}

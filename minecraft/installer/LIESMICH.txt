@@ -1,0 +1,46 @@
+CLUTCH FÜR MINECRAFT @V@
+
+Du brauchst nur Minecraft Java Edition. Fabric und alles andere bringt Clutch mit.
+
+WINDOWS
+1. Die ZIP entpacken: Rechtsklick, "Alle extrahieren".
+2. Den Minecraft-Launcher schließen.
+3. "Clutch installieren.bat" doppelklicken.
+   Warnt Windows, weil die Datei aus dem Internet kommt: "Weitere Informationen", dann "Trotzdem ausführen".
+4. Den Launcher öffnen, links neben SPIELEN das Profil "Clutch" wählen und starten.
+Neue Fassung? Einfach genauso noch einmal installieren. Dein Spielstand bleibt.
+
+TESTMODUS
+Im Hauptmenü auf "Testmodus" klicken, dann Taste J: unverwundbar, Geld, fliegen, Orte,
+Gegner, Missionen starten und skippen. Dein normaler Spielstand bleibt dabei unberührt.
+
+WAS ES GIBT
+Taste K: Missionen, Fahndung, Überfall, Gebiete und eigene Missionen. Dort wählst du auch SWAT oder Bande.
+Taste M: Karte mit SWAT-Station, Wohnung, Casino, Nachtclub und Bahn. Taste H: Garage. Taste E: alles benutzen.
+Jeder Einsatz ist eine Folge von CLUTCH TV: Kamerateam und Drohne laufen mit, Zuschauer schreiben im Chat.
+Hubschrauber: steht auf dem Dach der SWAT-Station, die Leiter ist in der Fahrzeughalle.
+Fliegen mit W, A, S, D, Leertaste steigt, Strg sinkt, H schaltet den Scheinwerfer, E steigt aus.
+Im Einsatz ruft Taste B einmal einen Hubschrauber mit zwei Leuten. Rote Fässer explodieren.
+
+Die Leitstelle ruft an: Taste B rückt aus, Taste N lehnt ab. Oder sprich in der Station mit der Einsatzleitung.
+Chat und Werbung lassen sich in den Einstellungen abschalten.
+
+EIGENE MISSIONEN
+Taste K, Reiter "Eigene", neue Mission. Im Editor: R setzen, V löschen, K Menü, E Blöcke.
+Jede Mission ist eine Datei in .minecraft\clutch\clutch\missionen. Die kannst du Freunden schicken.
+
+MIT FREUNDEN SPIELEN
+Alle brauchen dieselbe Clutch-Version und dasselbe WLAN.
+Einer drückt Escape, "Mit Freunden spielen", "Stadt öffnen". Die anderen klicken im Hauptmenü
+auf "Mit Freunden spielen" und geben die Adresse ein, die er sieht.
+Fragt die Windows-Firewall nach Java: für private Netzwerke zulassen.
+
+MAC UND LINUX
+Die kostenlose Modrinth App installieren (modrinth.com/app) und die Datei
+"Clutch für Mac und Linux.mrpack" damit öffnen.
+
+LÖSCHEN
+Im Launcher unter "Installationen" das Profil "Clutch" löschen, dann den Ordner .minecraft\clutch.
+
+RUCKELT ES?
+Im Spiel unter Einstellungen die Lichteffekte auf "Mittel" oder "Aus" stellen.

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/pflanze_klein"},"facing=east":{"model":"clutch:block/pflanze_klein","y":90},"facing=south":{"model":"clutch:block/pflanze_klein","y":180},"facing=west":{"model":"clutch:block/pflanze_klein","y":270}}}

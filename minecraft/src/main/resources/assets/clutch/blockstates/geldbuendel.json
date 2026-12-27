@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/geldbuendel"},"facing=east":{"model":"clutch:block/geldbuendel","y":90},"facing=south":{"model":"clutch:block/geldbuendel","y":180},"facing=west":{"model":"clutch:block/geldbuendel","y":270}}}

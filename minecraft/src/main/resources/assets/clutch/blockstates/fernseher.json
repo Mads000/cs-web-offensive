@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/fernseher"},"facing=east":{"model":"clutch:block/fernseher","y":90},"facing=south":{"model":"clutch:block/fernseher","y":180},"facing=west":{"model":"clutch:block/fernseher","y":270}}}

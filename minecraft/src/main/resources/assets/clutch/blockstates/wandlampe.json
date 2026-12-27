@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/wandlampe"},"facing=east":{"model":"clutch:block/wandlampe","y":90},"facing=south":{"model":"clutch:block/wandlampe","y":180},"facing=west":{"model":"clutch:block/wandlampe","y":270}}}

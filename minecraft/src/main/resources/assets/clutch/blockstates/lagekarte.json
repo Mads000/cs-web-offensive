@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/lagekarte"},"facing=east":{"model":"clutch:block/lagekarte","y":90},"facing=south":{"model":"clutch:block/lagekarte","y":180},"facing=west":{"model":"clutch:block/lagekarte","y":270}}}

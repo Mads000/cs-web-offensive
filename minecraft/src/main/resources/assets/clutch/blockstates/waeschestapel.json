@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/waeschestapel"},"facing=east":{"model":"clutch:block/waeschestapel","y":90},"facing=south":{"model":"clutch:block/waeschestapel","y":180},"facing=west":{"model":"clutch:block/waeschestapel","y":270}}}

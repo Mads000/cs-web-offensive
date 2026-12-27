@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/kamerawand"},"facing=east":{"model":"clutch:block/kamerawand","y":90},"facing=south":{"model":"clutch:block/kamerawand","y":180},"facing=west":{"model":"clutch:block/kamerawand","y":270}}}

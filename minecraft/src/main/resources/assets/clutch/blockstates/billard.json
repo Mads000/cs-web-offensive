@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"clutch:block/billard"},"facing=east":{"model":"clutch:block/billard","y":90},"facing=south":{"model":"clutch:block/billard","y":180},"facing=west":{"model":"clutch:block/billard","y":270}}}
