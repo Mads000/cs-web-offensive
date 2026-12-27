@@ -79,7 +79,7 @@ public final class Schuetze {
 			spur(welt, von.add(blick.scale(1.2)).add(0, -0.15, 0), t.ort, t);
 			if (t.wer == null) continue;
 			boolean kopf = t.ort.y > t.wer.getEyeY() - 0.22 && t.wer.getBbHeight() > 1;
-			if (t.wer.hurt(quelle, w.schaden() * (Waffe.gedaempft(st) ? 0.92f : 1) * (kopf ? 2.2f : 1) * (Testmodus.an(Testmodus.STARK) ? 50 : 1))) zeichen = !t.wer.isAlive() ? Netz.AUS : Math.max(zeichen, kopf ? Netz.KOPF : Netz.TREFFER);
+			if (t.wer.hurt(quelle, w.schaden() * (Waffe.gedaempft(st) ? 0.92f : 1) * (kopf ? 2.2f : 1) * (Testmodus.an(Testmodus.STARK) ? 50 : 1))) zeichen = !t.wer.isAlive() ? Netz.AUS : Math.max(zeichen, kopf ? Netz.KOPF : Netz.TREFFER); if (kopf && !t.wer.isAlive() && t.wer instanceof Taeter) Regie.ereignis(Regie.KOPF);
 		}
 		if (zeichen > 0) ServerPlayNetworking.send(p, new Netz.Zeichen(zeichen));
 		welt.playSound(null, p.getX(), p.getEyeY(), p.getZ(), Waffe.gedaempft(st) ? Clutch.TON_LEISE : w.ton(), SoundSource.PLAYERS, Waffe.laut(st) > 20 ? 3f : 0.7f, 0.96f + z.nextFloat() * 0.08f);

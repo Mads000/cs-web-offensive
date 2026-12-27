@@ -33,7 +33,7 @@ class BahnRenderer extends EntityRenderer<Bahn> {
 		String ziel = Bahn.linie().stationen().get(e.richtung() > 0 ? Bahn.linie().stationen().size() - 1 : 0).name(); Font f = Minecraft.getInstance().font; for (int n = 0; n < Bahn.WAGEN; n++) text(p, b, f, "U1  " + ziel, (n - 1) * Bahn.LANG, 2.18f, B + 0.05f, 0, 0.018f, 0xFFFFC040);
 	}
 	/** kopf: -1 = Führerstand am Ende mit kleinem x, 1 = am anderen Ende. */
-	private static void wagen(PoseStack p, VertexConsumer c, int l, float auf, float w, int n, int richtung, int kopf) {
+	static void wagen(PoseStack p, VertexConsumer c, int l, float auf, float w, int n, int richtung, int kopf) {
 		k(p, c, l, DUNKEL, -w + .3f, -1.1f, -1.1f, w - .3f, -.25f, 1.1f); for (int i = -1; i < 2; i += 2) for (int j = 0; j < 2; j++) for (int s = -1; s < 2; s += 2) k(p, c, l, 0x3A4048, i * (w - 2.2f) - .45f + j * 1.3f * i, -1.75f, s * .72f - .08f, i * (w - 2.2f) + .45f + j * 1.3f * i, -.9f, s * .72f + .08f);
 		k(p, c, l, BODEN, -w, -.25f, -B, w, 0, B); k(p, c, l, WEISS, -w, H - .12f, -B, w, H, B); k(p, c, l, 0xB8C0C6, -w + .2f, H, -B + .35f, w - .2f, H + .22f, B - .35f); k(p, c, VOLL, 0xFFF6DC, -w + .4f, H - .15f, -.16f, w - .4f, H - .12f, .16f);
 		for (int s = -1; s < 2; s += 2) {
@@ -54,6 +54,34 @@ class BahnRenderer extends EntityRenderer<Bahn> {
 		}
 	}
 	private static void text(PoseStack p, MultiBufferSource b, Font f, String s, float x, float y, float z, float dreh, float gr, int farbe) { p.pushPose(); p.translate(x, y, z); p.mulPose(Axis.YP.rotationDegrees(dreh)); p.scale(gr, -gr, gr); f.drawInBatch(s, -f.width(s) / 2f, -4, farbe, false, p.last().pose(), b, Font.DisplayMode.POLYGON_OFFSET, 0, VOLL); p.popPose(); }
+
+	// ── Hochbahn ──
+	private static double rumpelt;
+	/** Uhr der Hochbahn weiterstellen; vorbeifahrende Züge rumpeln. */
+	static void takt(Minecraft mc) {
+		if (!ClutchClient.stadt()) return; double soll = mc.level.getGameTime(); de.clutch.Hochbahn.uhr = Math.abs(soll - de.clutch.Hochbahn.uhr) > 30 ? soll : de.clutch.Hochbahn.uhr + 1 + (soll - de.clutch.Hochbahn.uhr - 1) * 0.03; if (rumpelt > 0) { rumpelt--; return; }
+		for (int i = 0; i < de.clutch.Hochbahn.ZUEGE; i++) { var l = de.clutch.Hochbahn.lage(de.clutch.Hochbahn.uhr, i); double[] o = de.clutch.Hochbahn.wagen(l.s(), 1); if (l.v() > 0.15 && mc.player.distanceToSqr(o[0], de.clutch.Hochbahn.boden(), o[1]) < 45 * 45 && !(mc.player.getVehicle() instanceof de.clutch.Hochbahn)) { mc.level.playLocalSound(o[0], de.clutch.Hochbahn.boden(), o[1], Clutch.TON_BAHN, net.minecraft.sounds.SoundSource.AMBIENT, 1.4f * (float) l.v(), 0.8f + (float) l.v() * 0.3f, false); rumpelt = 28; } }
+	}
+	/** Züge auf der Hochbahn und die Schilder der Haltestellen. Türen und Bahnsteige liegen immer zur Stadt hin. */
+	static void hoch(WorldRenderContext c) {
+		Minecraft mc = Minecraft.getInstance(); if (mc.player == null || c.consumers() == null || !ClutchClient.stadt()) return; var k = c.camera().getPosition(); PoseStack p = c.matrixStack(); float t = c.tickCounter().getGameTimeDeltaPartialTick(false); double y = de.clutch.Hochbahn.boden(); Font f = mc.font; float w = Bahn.LANG / 2 - 0.12f; double jetzt = de.clutch.Hochbahn.uhr + t; int weit = Math.max(80, mc.options.getEffectiveRenderDistance() * 16);
+		for (int z = 0; z < de.clutch.Hochbahn.ZUEGE; z++) {
+			var l = de.clutch.Hochbahn.lage(jetzt, z); float auf = 0; if (l.halt() >= 0) { double rest = Math.min(jetztSeit(jetzt, z), jetztBis(jetzt, z)); auf = (float) Mth.clamp((rest - 6) / 14, 0, 1) * 0.72f; }
+			for (int n = 0; n < Bahn.WAGEN; n++) {
+				double[] o = de.clutch.Hochbahn.wagen(l.s(), n); if (Math.hypot(o[0] - k.x, o[1] - k.z) > weit) continue; if (!c.frustum().isVisible(new net.minecraft.world.phys.AABB(o[0] - 9, y - 2, o[1] - 9, o[0] + 9, y + 4, o[1] + 9))) continue;
+				int hell = net.minecraft.client.renderer.LightTexture.pack(10, Math.max(4, 15)), kopf = n == 0 ? 1 : n == Bahn.WAGEN - 1 ? -1 : 0; p.pushPose(); p.translate(o[0] - k.x, y - k.y + Math.sin(jetzt * 0.5 + n) * 0.012 * Math.min(1, l.v()), o[1] - k.z); p.mulPose(Axis.YP.rotationDegrees((float) -o[2] + 180)); wagen(p, c.consumers().getBuffer(RenderType.entityCutoutNoCull(LACK)), hell, auf, w, n, -l.richtung(), kopf);
+				VertexConsumer q = c.consumers().getBuffer(RenderType.entityTranslucent(LACK)); for (int s = -1; s < 2; s += 2) for (int i = 0; i < 4; i++) { float a = -w + 0.5f + i * 3.5f, x = s * (B - 0.03f); FahrzeugRenderer.viereck(p, q, hell, GLAS, FahrzeugRenderer.v(a, 0.95f, x), FahrzeugRenderer.v(a + 2f, 0.95f, x), FahrzeugRenderer.v(a + 2f, 1.95f, x), FahrzeugRenderer.v(a, 1.95f, x)); }
+				var hs = Stadt.A.hochbahn().halte(); String ziel = "S2  " + hs.get(l.richtung() > 0 ? hs.size() - 1 : 0).name(); text(p, c.consumers(), f, ziel, 0, 2.18f, B + 0.05f, 0, 0.018f, 0xFFFFC040); text(p, c.consumers(), f, ziel, 0, 2.18f, -B - 0.05f, 180, 0.018f, 0xFFFFC040); p.popPose();
+			}
+		}
+		for (Stadt.Steig h : Stadt.A.hochbahn().halte()) {
+			if (Math.hypot(h.x() - k.x, h.z() - k.z) > 110) continue; double[] a = de.clutch.Hochbahn.ort(h.s() - 2), b = de.clutch.Hochbahn.ort(h.s() + 2); float d = (float) Math.toDegrees(Math.atan2(b[1] - a[1], b[0] - a[0]));
+			for (int i = -1; i < 2; i++) { double[] o = de.clutch.Hochbahn.ort(h.s() + i * 11); double r = Math.toRadians(d); p.pushPose(); p.translate(o[0] + Math.sin(r) * 5.2 - k.x, y + 2.75 - k.y, o[1] - Math.cos(r) * 5.2 - k.z); p.mulPose(Axis.YP.rotationDegrees(-d)); int br = f.width(h.name()); float q = br * 0.02f + 0.25f; VertexConsumer v = c.consumers().getBuffer(RenderType.entityCutoutNoCull(LACK)); k(p, v, VOLL, 0x16324F, -q, -.28f, -.05f, q, .28f, .05f); k(p, v, VOLL, 0x3FA05A, -q, -.28f, -.06f, q, -.22f, .06f); text(p, c.consumers(), f, h.name(), 0, 0.02f, .08f, 0, 0.038f, 0xFFFFFFFF); text(p, c.consumers(), f, h.name(), 0, 0.02f, -.08f, 180, 0.038f, 0xFFFFFFFF); p.popPose(); }
+		}
+	}
+	/** Wie lange der Zug schon steht und wie lange er noch steht. */
+	private static double jetztSeit(double t, int z) { int n = 0; while (n < 24 && de.clutch.Hochbahn.lage(t - n, z).halt() >= 0) n += 2; return n; }
+	private static double jetztBis(double t, int z) { int n = 0; while (n < 24 && de.clutch.Hochbahn.lage(t + n, z).halt() >= 0) n += 2; return n; }
 
 	/** Namen an den Wänden der Haltestellen und ein U an jeder Treppe. */
 	static void schilder(WorldRenderContext c) {

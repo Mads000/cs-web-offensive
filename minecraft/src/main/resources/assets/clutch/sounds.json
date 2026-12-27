@@ -142,5 +142,23 @@
   "sounds": [
    "clutch:sirene"
   ]
+ },
+ "anruf": {
+  "subtitle": "subtitles.clutch.anruf",
+  "sounds": [
+   "clutch:anruf"
+  ]
+ },
+ "jingle": {
+  "subtitle": "subtitles.clutch.jingle",
+  "sounds": [
+   "clutch:jingle"
+  ]
+ },
+ "schnitt": {
+  "subtitle": "subtitles.clutch.schnitt",
+  "sounds": [
+   "clutch:schnitt"
+  ]
  }
 }

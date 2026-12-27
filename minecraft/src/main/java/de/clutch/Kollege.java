@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 /** Kollege im Einsatz: folgt oder hält die Stellung und schießt erst, wenn der Alarm läuft. */
 public class Kollege extends Figur {
 	public static final int FOLGT = 0, HAELT = 1;
-	private int pause, zielt;
+	private int pause, zielt; int nr;
 	public Kollege(EntityType<? extends Kollege> t, Level w) { super(t, w); }
 	@Override public String hinweis() { return lage() == FOLGT ? "clutch.taste.haltet" : "clutch.taste.folgt"; }
 	@Override protected InteractionResult mobInteract(Player p, InteractionHand h) {
@@ -38,7 +38,8 @@ public class Kollege extends Figur {
 			}
 			return;
 		}
-		if (tickCount % 3 == 0) zielt = 0; if (lage() == HAELT || p.isPassenger()) return;
+		if (tickCount % 3 == 0) zielt = 0; if (lage() == HAELT) return;
+		if (p.getVehicle() instanceof Fahrzeug f) { if (!isPassenger() && distanceToSqr(p) < 30 * 30 && f.getPassengers().size() < f.typ().sitze()) startRiding(f); return; } if (isPassenger()) { stopRiding(); teleportTo(p.getX(), p.getY(), p.getZ()); return; }
 		double d = distanceToSqr(p); if (d > 30 * 30 && p.onGround()) { teleportTo(p.getX(), p.getY(), p.getZ()); return; }
 		if (tickCount % 10 == 0) { if (d > 14 + getId() % 3 * 8) getNavigation().moveTo(p, d > 81 ? 1.25 : 1); else getNavigation().stop(); }
 	}

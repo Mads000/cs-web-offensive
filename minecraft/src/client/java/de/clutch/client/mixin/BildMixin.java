@@ -11,5 +11,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public class BildMixin {
 	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V", shift = At.Shift.AFTER))
-	private void clutch$bild(CallbackInfo c) { Licht.bild(); }
+	private void clutch$bild(CallbackInfo c) { Licht.bild(); de.clutch.client.Sendung.bild(); }
 }

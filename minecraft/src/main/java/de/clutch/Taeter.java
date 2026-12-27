@@ -115,7 +115,7 @@ public class Taeter extends Figur {
 		for (int i = 0; i < kugeln; i++) {
 			Schuetze.Treffer t = Schuetze.strahl(welt, this, von, Schuetze.streuen(zu, streu, random), e -> e == p);
 			Schuetze.spur(welt, von.add(zu.scale(0.9)), t.ort(), t);
-			if (t.wer() != null) p.hurt(welt.damageSources().source(Clutch.SCHUSS, this), wa.w.kugeln() > 1 ? 1.5f : 2.5f);
+			if (t.wer() != null) p.hurt(welt.damageSources().source(Clutch.SCHUSS, this), wa.w.kugeln() > 1 ? 1.5f : 2.5f); if (t.wer() == p) Regie.ereignis(Regie.GETROFFEN);
 		}
 		welt.playSound(null, getX(), getEyeY(), getZ(), wa.w.ton(), SoundSource.HOSTILE, wa.w.laut() > 20 ? 3f : 0.8f, 0.92f + random.nextFloat() * 0.1f);
 		swing(InteractionHand.MAIN_HAND);

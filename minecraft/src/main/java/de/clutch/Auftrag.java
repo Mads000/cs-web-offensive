@@ -22,9 +22,9 @@ import java.util.Set;
 final class Auftrag extends Mission {
 	private final Werk w; private final Bauen bau; private int ab, seit; private boolean gefallen;
 	private final Set<Entity> offen = new HashSet<>(); private final List<Figur> figuren = new ArrayList<>(); private final Set<ChunkPos> geladen = new HashSet<>(); private final Map<Entity, Werk.Teil> teile = new java.util.IdentityHashMap<>();
-	private final Map<Ding, Integer> gehalten = new java.util.IdentityHashMap<>(); private final List<List<BlockPos>> tueren = new ArrayList<>(); private int knackt; private ServerPlayer dieb; private List<BlockPos> schloss; private final List<Kollege> team = new ArrayList<>();
+	private final Map<Ding, Integer> gehalten = new java.util.IdentityHashMap<>(); private final List<List<BlockPos>> tueren = new ArrayList<>(); private int knackt; private ServerPlayer dieb; private List<BlockPos> schloss;
 	/** Läuft nach dem Erfolg, für Fahndung, Überfall und Gebiete; der Wert ist 1, wenn der Gesuchte lebt, sonst 0. */
-	java.util.function.IntConsumer danach; Runnable daneben; int beute; private boolean lebend;
+	java.util.function.IntConsumer danach; Runnable daneben; /** Statt eines Ergebnisses geht es sofort damit weiter, etwa nach der Anfahrt. */ Runnable nachher; int beute; private boolean lebend;
 	private int schrittGesamt; private final List<Fahrzeug> wagen = new ArrayList<>();
 
 	private Auftrag(ServerPlayer p, Werk w) { super(p, -1, plan(p, w)); this.w = w; bau = w.steine.isEmpty() ? null : new Bauen(welt, w.steine); }
@@ -43,8 +43,8 @@ final class Auftrag extends Mission {
 		} else p.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(Clutch.MESSER));
 		if (w.uhr >= 0) Leben.uhr(a.welt, w.uhr);
 		if (w.frist > 0) a.fristBis = w.frist * 20;
-		a.titel(Component.translatable(w.name), Component.translatable(!w.schritte.isEmpty() && !w.schritte.get(0).isBlank() ? w.schritte.get(0) : w.text.isBlank() || w.text.length() > 60 || w.neben && w.text.startsWith("clutch.n.") ? "clutch.werk.los" : w.text), ChatFormatting.GOLD); a.naechster();
-		for (int i = 0; i < w.team - a.truppe.size() + 1; i++) { Kollege k = Clutch.KOLLEGE.create(a.welt); k.haut(w.seite == 1 ? i : 4 + i); k.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(w.seite == 1 ? Clutch.REAPER : i == 0 ? Clutch.RAPTOR : Clutch.PHANTOM)); double r = Math.toRadians(p.getYRot()), s = i % 2 == 0 ? 1.1 : -1.1; Vec3 o = p.position().add(Math.sin(r) * 1.8 + Math.cos(r) * s, 0, -Math.cos(r) * 1.8 + Math.sin(r) * s); k.moveTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0); if (a.welt.noCollision(k, k.getBoundingBox().move(o.subtract(p.position())))) k.setPos(o); a.team.add(k); a.figuren.add(k); a.welt.addFreshEntity(k); }
+		Component ziel = Component.translatable(!w.schritte.isEmpty() && !w.schritte.get(0).isBlank() ? w.schritte.get(0) : w.text.isBlank() || w.text.length() > 60 || w.neben && w.text.startsWith("clutch.n.") ? "clutch.werk.los" : w.text); if (w.neben) a.titel(Component.translatable(w.name), ziel, ChatFormatting.GOLD); a.naechster(); if (an != a) return a;
+		a.team(w.team - a.truppe.size() + 1, w.seite == 1); if (w.team > 0 || !w.neben || !w.id.isEmpty()) Regie.start(a, w.name, ((net.minecraft.network.chat.contents.TranslatableContents) ziel.getContents()).getKey());
 		return a;
 	}
 	@Override boolean nebenbei() { return w.neben; }
@@ -55,8 +55,8 @@ final class Auftrag extends Mission {
 	private void naechster() {
 		offen.clear(); seit = 0; int alt = ab;
 		while (++ab <= Werk.SCHRITTE) { int n = ab; if (w.teile.stream().anyMatch(t -> t.ab == n && !t.alarm)) break; }
-		if (ab > Werk.SCHRITTE) { stand(1); gewonnen(); return; }
-		if (alt > 0) { punkte += 250; ton(1.3f); }
+		if (ab > Werk.SCHRITTE) { stand(1); if (nachher != null) { schliessen(true); nachher.run(); return; } gewonnen(); return; }
+		if (alt > 0) { punkte += 250; ton(1.3f); Regie.ereignis(Regie.SCHRITT); }
 		for (Werk.Teil t : w.teile) if (t.ab == ab && (!t.alarm || alarm >= 0)) setzen(t);
 		schrittGesamt = offen.size(); if (schrittGesamt == 0) { taeter.stream().filter(Taeter::frei).forEach(offen::add); schrittGesamt = offen.size(); }
 		stand(1);
@@ -154,7 +154,7 @@ final class Auftrag extends Mission {
 		for (List<BlockPos> l : a.tueren) if (l.contains(b)) {
 			if (p.isCrouching()) { a.schloss = l; a.dieb = p; a.knackt = 0; return; }
 			Vec3 m = Vec3.atCenterOf(l.get(0)); a.oeffnen(l, true); a.welt.playSound(null, b, net.minecraft.sounds.SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, net.minecraft.sounds.SoundSource.PLAYERS, 1.2f, 0.8f); a.welt.playSound(null, b, net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 0.7f);
-			for (Taeter t : a.taeter) if (t.position().distanceToSqr(m) < 42) t.blenden(50); geraeusch(p, 26); return;
+			for (Taeter t : a.taeter) if (t.position().distanceToSqr(m) < 42) t.blenden(50); geraeusch(p, 26); Regie.ereignis(Regie.TUER); a.spruch("tuer", 1); return;
 		}
 	}
 	private void schloss() {
@@ -181,11 +181,11 @@ final class Auftrag extends Mission {
 	@Override void gewonnen() {
 		if (ende >= 0) return; Sicherung.Profil f = Sicherung.profil(wer); if (w.frist > 0) punkte += Math.max(0, (fristBis - zeit) / 20) * 10; boolean rekord = punkte > f.werke.getOrDefault(w.id, 0), erstes = !f.werke.containsKey(w.id); boolean gesucht = w.teile.stream().anyMatch(t -> t.art.equals(Werk.GESUCHTER)); int lohn = beute + (danach != null ? gesucht && !lebend ? w.lohn / 2 : w.lohn : w.eigen || !erstes && w.neben ? w.lohn / 2 : w.lohn);
 		jeder(p -> { Sicherung.Profil g = Sicherung.profil(p); if (!w.id.isEmpty() && danach == null) g.werke.merge(w.id, Math.max(1, punkte), Math::max); if (w.folge >= 0) g.mehr[Netz.FOLGEN + w.folge] = Math.max(g.mehr[Netz.FOLGEN + w.folge], Math.max(1, punkte)); g.geld += lohn; Sicherung.melden(p); }); String note = alarm < 0 && !taeter.isEmpty() ? "S" : zeit < 20 * 240 ? "A" : "B";
-		titel(Component.translatable(w.neben ? "clutch.werk.fertig" : "clutch.gewonnen"), Component.translatable("clutch.werk.lohn", lohn), ChatFormatting.GREEN); stand(2); ende = w.neben ? 30 : 60; ton(2); if (danach != null) danach.accept(lebend ? 1 : 0);
+		titel(Component.translatable(w.neben ? "clutch.werk.fertig" : "clutch.gewonnen"), Component.translatable("clutch.werk.lohn", lohn), ChatFormatting.GREEN); stand(2); ende = w.neben ? 30 : 70; ton(2); Regie.schluss(true); if (danach != null) danach.accept(lebend ? 1 : 0);
 		if (!w.neben) letztes = new Netz.Ende(-1, w.name, true, "clutch.gewonnen.info", punkte, note, fest, aus, zeit / 20, alarm < 0 && !taeter.isEmpty(), rekord);
 	}
 	@Override void verloren(String grund) {
-		if (ende >= 0) return; if (daneben != null) daneben.run(); gefallen = grund.equals("clutch.verloren.spieler"); titel(Component.translatable(w.neben ? "clutch.werk.verpasst" : "clutch.verloren"), Component.translatable(grund), ChatFormatting.RED); stand(2); ende = 50;
+		if (ende >= 0) return; if (daneben != null) daneben.run(); gefallen = grund.equals("clutch.verloren.spieler"); titel(Component.translatable(w.neben ? "clutch.werk.verpasst" : "clutch.verloren"), Component.translatable(grund), ChatFormatting.RED); stand(2); ende = w.neben ? 50 : 70; Regie.schluss(false);
 		if (!w.neben) letztes = new Netz.Ende(-1, w.name, false, grund, punkte, "-", fest, aus, zeit / 20, false, false);
 	}
 	@Override void schliessen(boolean heim) { for (List<BlockPos> l : List.copyOf(tueren)) oeffnen(l, false); figuren.forEach(Entity::discard); wagen.forEach(f -> { if (f.getControllingPassenger() == null || !w.neben) { List.copyOf(f.getPassengers()).forEach(e -> { if (e instanceof Passant) e.discard(); else e.stopRiding(); }); f.discard(); } }); if (bau != null) bau.setzen(false); super.schliessen(heim); }
@@ -193,5 +193,5 @@ final class Auftrag extends Mission {
 		if (!heim) return; if (letztes != null) Netz.zuletzt = w;
 		jeder(p -> { aufrichten(p); ServerPlayNetworking.send(p, Netz.Stand.KEINER); if (!w.neben || gefallen) Leben.heim(p); else Leben.ausruesten(p, p.getInventory().selected); if (letztes != null) ServerPlayNetworking.send(p, letztes); });
 	}
-	static void funk(ServerPlayer p, String name, String text) { ServerPlayNetworking.send(p, new Netz.Funk(name, text)); }
+	static void funk(ServerPlayer p, String name, String text) { Regie.gesprochen(150); ServerPlayNetworking.send(p, new Netz.Funk(name, text)); }
 }

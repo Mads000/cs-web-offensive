@@ -25,7 +25,7 @@ import java.util.zip.Inflater;
 /** Die fertige Stadt: Blöcke je Chunk und alle Plätze, erzeugt von werkzeug/welt.py. */
 public final class Stadt {
 	/** Erhöhen, wenn sich die Stadt ändert: dann wird die gespeicherte Welt beim Start neu aufgebaut. */
-	public static final int FASSUNG = 5;
+	public static final int FASSUNG = 6;
 
 	public record Eingang(String name, String info, int[] ort, float yaw) { }
 	public record Plan(String id, String art, boolean nacht, List<Eingang> eingaenge, int[] sammeln, List<String> raeume, List<String> ruhig, int taeter, int geduld, int sollzeit, Map<String, List<int[]>> plaetze, int[] mitte) { }
@@ -48,7 +48,15 @@ public final class Stadt {
 	/** U-Bahn: Haltestellen mit Bahnsteig von x0 bis x1, Betriebsraum und Treppen nach oben; Höhen über Y0. */
 	public record Halt(String k, String name, int farbe, int x0, int x1, int mitte, int[] raum, List<int[]> aus) { }
 	public record Bahnlinie(List<Halt> stationen, int von, int bis, int gleis, int steig, double mitte, int kante) { }
-	public record Alles(int[] groesse, int y0, int tief, Bahnlinie bahn, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte, List<Laden> laeden, List<double[]> baenke, List<int[]> klappen, List<Strasse> strassen, List<double[]> autos, List<Versteck> verstecke, List<Wohnung> wohnungen, Casino casino, Club club, Juwelier juwelier, List<Viertel> viertel) { }
+	/** Hochbahn: Höhe des Wagenbodens über Y0, Punkte der Strecke und Halte (s = Weg entlang der Strecke, x und z auf dem Bahnsteig). */
+	public record Steig(String name, double s, double x, double z) { }
+	public record Hochstrecke(double y, List<double[]> p, List<Steig> halte) { }
+	/** SWAT-Station: Ankunft, Lagetisch, Waffenkammer, Spinde, Fahrzeuge (x, z, Blickrichtung) und Leute (x, y, z, Blickrichtung, Art). */
+	public record Station(double[] start, int[] tisch, int[] kammer, int[] spinde, List<double[]> wagen, List<double[]> leute, int[] tuer) { }
+	/** Bildschirm oder Plakat von CLUTCH TV: Mitte, Seite, Breite, Höhe und Programm. */
+	public record Schirm(double x, double y, double z, String f, float b, float h, int art) { }
+	/** Drehort in der Stadt mit seinen Leuten (x, y, z, Blickrichtung, Art) und Fans vor dem Sender. */
+	public record Alles(int[] groesse, int y0, int tief, Bahnlinie bahn, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte, List<Laden> laeden, List<double[]> baenke, List<int[]> klappen, List<Strasse> strassen, List<double[]> autos, List<Versteck> verstecke, List<Wohnung> wohnungen, Casino casino, Club club, Juwelier juwelier, List<Viertel> viertel, Hochstrecke hochbahn, Station station, List<Schirm> schirme, List<double[]> drehorte) { }
 	public static final Alles A = lesen();
 	public static final int SX = A.groesse[0], SY = A.groesse[1], SZ = A.groesse[2], Y0 = A.y0; /** Unterste Schicht, unter der Stadt liegt die U-Bahn. */ public static final int UNTEN = A.y0 - A.tief;
 

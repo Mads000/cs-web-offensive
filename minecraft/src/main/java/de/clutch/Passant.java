@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Mensch in der Stadt: läuft herum oder hat einen festen Platz. Nimmt keinen Schaden, rennt aber vor Schüssen weg. */
 public class Passant extends Figur {
-	public static final int LAEUFT = 0, PERSON = 1, GEBER = 2, LADEN = 3, SITZER = 4, MUSIKER = 5, TAENZER = 6, WARTET = 7, FAHRER = 8, PERSONAL = 9, GAST = 10, TRUPPE = 11;
+	public static final int LAEUFT = 0, PERSON = 1, GEBER = 2, LADEN = 3, SITZER = 4, MUSIKER = 5, TAENZER = 6, WARTET = 7, FAHRER = 8, PERSONAL = 9, GAST = 10, TRUPPE = 11, POLIZIST = 12, CREW = 13, FAN = 14;
 	/** Personal (Feld laden): Croupier, Kartengeber, Casinobar, Clubbar, DJ, VIP-Ecke. Gäste: steht, sitzt, schwimmt, liegt. */
 	static final int CROUPIER = 10, GEBERIN = 11, CASINOBAR = 12, CLUBBAR = 13, DJ = 14, VIP = 15, SITZGAST = 1, SCHWIMMER = 2, LIEGER = 3;
 	private static final EntityDataAccessor<Integer> ROLLE = SynchedEntityData.defineId(Passant.class, EntityDataSerializers.INT);
@@ -33,7 +33,7 @@ public class Passant extends Figur {
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(ROLLE, LAEUFT); }
 	public int rolle() { return entityData.get(ROLLE); }
 	/** Fester Platz statt Herumlaufen. */
-	void fest(int rolle, String name) { entityData.set(ROLLE, rolle); if (!name.isBlank()) setCustomName(Component.translatable(name)); haltung(rolle == TRUPPE ? SHOW : rolle == GAST ? laden == SITZGAST ? SITZT : laden == SCHWIMMER ? SCHWIMMT : laden == LIEGER ? LIEGT : STEHT : rolle == SITZER ? SITZT : rolle == MUSIKER ? MUSIK : rolle == TAENZER ? TANZT : STEHT); grund = haltung(); if (rolle == SITZER || rolle >= GAST) setNoGravity(true); }
+	void fest(int rolle, String name) { entityData.set(ROLLE, rolle); if (!name.isBlank()) setCustomName(Component.translatable(name)); haltung(rolle == POLIZIST ? laden == 2 ? TIPPT : laden == 4 ? REDET : laden == 5 ? WACHE : STEHT : rolle == CREW ? laden == 0 ? KAMERA : laden == 1 ? TON : laden == 2 ? REGIE : REDET : rolle == FAN ? WINKT : rolle == TRUPPE ? SHOW : rolle == GAST ? laden == SITZGAST ? SITZT : laden == SCHWIMMER ? SCHWIMMT : laden == LIEGER ? LIEGT : STEHT : rolle == SITZER ? SITZT : rolle == MUSIKER ? MUSIK : rolle == TAENZER ? TANZT : STEHT); grund = haltung(); if (rolle == SITZER || rolle >= GAST) setNoGravity(true); }
 	@Override public String hinweis() { return rolle() == FAHRER || rolle() == TRUPPE || rolle() == PERSONAL && getCustomName() == null ? null : rolle() == LADEN ? "clutch.taste.kaufen" : "clutch.taste.reden"; }
 	@Override protected InteractionResult mobInteract(Player p, InteractionHand h) {
 		if (h != InteractionHand.MAIN_HAND || angst > 0 || hinweis() == null) return InteractionResult.PASS;

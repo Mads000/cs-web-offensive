@@ -39,7 +39,7 @@ final class Anzeige {
 	}
 	private static void anzeigen(GuiGraphics g, Minecraft mc, LocalPlayer p) {
 		if (p == null || mc.options.hideGui || mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) return;
-		if (EditorMenue.stand != null) { EditorMenue.malen(g); return; } Font f = mc.font; int b = g.guiWidth(), h = g.guiHeight(); boolean stadt = ClutchClient.stadt() && !p.isSpectator(); ItemStack st = p.getMainHandItem(); Stil.alphaAn();
+		if (EditorMenue.stand != null) { EditorMenue.malen(g); return; } Font f = mc.font; int b = g.guiWidth(), h = g.guiHeight(); boolean stadt = ClutchClient.stadt() && !p.isSpectator(); ItemStack st = p.getMainHandItem(); Stil.alphaAn(); if (stadt && Sendung.anzeigen(g, f, b, h, mc.getTimer().getGameTimeDeltaPartialTick(false))) return;
 		if (stadt) { leben(g, f, p, h); tasten(g, f, mc, p, b, h); minimap(g, f, p, b); kompass(g, f, p, b); }
 		visier(g, p, st, b, h); granaten(g, f, p, b, h);
 		if (st.getItem() instanceof Granate || st.getItem() instanceof de.clutch.Messer) { Component c = st.getHoverName(); g.drawString(f, c, b - 10 - f.width(c), h - 38, Stil.TEXT); }

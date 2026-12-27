@@ -17,7 +17,7 @@ public abstract class Figur extends PathfinderMob {
 	static AttributeSupplier.Builder werte(double leben, double tempo) { return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, leben).add(Attributes.MOVEMENT_SPEED, tempo).add(Attributes.FOLLOW_RANGE, 72).add(Attributes.STEP_HEIGHT, 1.0); }
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(LAGE, 0); b.define(HAUT, 0); b.define(HALTUNG, STEHT); }
 	/** Was die Figur gerade mit ihrem Körper tut. */
-	public static final int STEHT = 0, SITZT = 1, REDET = 2, WINKT = 3, TANZT = 4, HANDY = 5, MUSIK = 6, HOCH = 7, SCHWIMMT = 8, LIEGT = 9, SHOW = 10;
+	public static final int STEHT = 0, SITZT = 1, REDET = 2, WINKT = 3, TANZT = 4, HANDY = 5, MUSIK = 6, HOCH = 7, SCHWIMMT = 8, LIEGT = 9, SHOW = 10, KAMERA = 11, TON = 12, REGIE = 13, WACHE = 14, TIPPT = 15;
 	public int haltung() { return entityData.get(HALTUNG); }
 	void haltung(int h) { if (haltung() != h) entityData.set(HALTUNG, h); }
 	public int lage() { return entityData.get(LAGE); }

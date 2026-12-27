@@ -29,7 +29,7 @@ public class Mission {
 	static Mission an;
 
 	final ServerLevel welt; /** Wer den Einsatz gestartet hat und ihn führt. */ ServerPlayer wer; /** Alle Spieler im Einsatz. */ final List<ServerPlayer> truppe = new ArrayList<>(); /** Am Boden: wie viele Takte noch, bis sie am Start wieder einsteigen. */ private final Map<ServerPlayer, int[]> liegt = new java.util.LinkedHashMap<>(); private double[] los; private final int nr; final Stadt.Plan k;
-	final List<Taeter> taeter = new ArrayList<>(); final List<Geisel> geiseln = new ArrayList<>(); final List<Ding> dinge = new ArrayList<>(); private final List<int[]> wege = new ArrayList<>();
+	final List<Taeter> taeter = new ArrayList<>(); final List<Geisel> geiseln = new ArrayList<>(); final List<Ding> dinge = new ArrayList<>(); /** Kollegen, die mitkommen. */ final List<Kollege> team = new ArrayList<>(); private final List<int[]> wege = new ArrayList<>();
 	private Taeter boss; Ding arbeit; private ServerPlayer arbeiter; int gearbeitet;
 	int zeit, alarm = -1, ende = -1, rufPause, punkte, fest, aus, frei, sicher, gesamt, fristBis = -1;
 
@@ -47,8 +47,15 @@ public class Mission {
 		m.sammeln(o.getX() + 0.5, o.getY(), o.getZ() + 0.5, e.yaw());
 		m.welt.setDayTime(m.k.nacht() ? 18000 : 9000);
 		m.besetzen(o);
-		m.titel(Component.translatable("clutch.m." + m.k.id()), Component.translatable("clutch.auftrag." + m.k.art()), ChatFormatting.GOLD);
-		m.stand(1); m.funk("funk");
+		m.stand(1); m.funk("funk"); m.team(2, Modi.seite(p) == 1); Regie.start(m, "clutch.m." + m.k.id(), "clutch.auftrag." + m.k.art());
+	}
+	/** Kollegen stellen sich hinter den Anführer. */
+	void team(int n, boolean bande) {
+		ServerPlayer p = wer;
+		for (int i = 0; i < n; i++) {
+			Kollege k = Clutch.KOLLEGE.create(welt); k.haut(bande ? i : 4 + i % 3); k.nr = i; k.setCustomName(Component.translatable("clutch.team." + (bande ? "b" : "s") + i % 4)); k.setCustomNameVisible(true); k.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(bande ? Clutch.REAPER : i == 0 ? Clutch.RAPTOR : i == 1 ? Clutch.PHANTOM : Clutch.BREACHER));
+			double r = Math.toRadians(p.getYRot()), s = i % 2 == 0 ? 1.1 : -1.1, h = 1.8 + i / 2 * 1.2; Vec3 o = p.position().add(Math.sin(r) * h + Math.cos(r) * s, 0, -Math.cos(r) * h + Math.sin(r) * s); k.moveTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0); if (welt.noCollision(k, k.getBoundingBox().move(o.subtract(p.position())))) k.setPos(o); team.add(k); welt.addFreshEntity(k);
+		}
 	}
 	/** Mara und Falko reden bei den Folgen der Geschichte mit; im Finale begrüßt dich Falko selbst. */
 	private void funk(String was) { if (nr >= 0 && !k.id().equals("wohn")) jeder(p -> Auftrag.funk(p, was.equals("alarm") || k.id().equals("villa") ? "Falko" : "Mara", "clutch.m." + k.id() + "." + was)); }
@@ -184,12 +191,12 @@ public class Mission {
 	}
 	void verloren(String grund) { if (ende < 0) fertig(false, grund, "-", false); }
 	private void fertig(boolean ja, String grund, String note, boolean rekord) {
-		titel(Component.translatable(ja ? "clutch.gewonnen" : "clutch.verloren"), Component.translatable(grund), ja ? ChatFormatting.GREEN : ChatFormatting.RED); stand(2); ende = 60;
+		titel(Component.translatable(ja ? "clutch.gewonnen" : "clutch.verloren"), Component.translatable(grund), ja ? ChatFormatting.GREEN : ChatFormatting.RED); stand(2); ende = 70; Regie.schluss(ja);
 		letztes = new Netz.Ende(nr, "", ja, grund, Math.max(0, punkte), note, fest, aus, zeit / 20, alarm < 0, rekord);
 	}
 	Netz.Ende letztes;
 	void schliessen(boolean heim) {
-		taeter.forEach(Entity::discard); geiseln.forEach(Entity::discard); dinge.forEach(Entity::discard); halten(false); an = null; Leben.uhr(welt, Sicherung.von(welt.getServer()).uhr);
+		Regie.leeren(); team.forEach(Entity::discard); taeter.forEach(Entity::discard); geiseln.forEach(Entity::discard); dinge.forEach(Entity::discard); halten(false); an = null; Leben.uhr(welt, Sicherung.von(welt.getServer()).uhr);
 		zuletzt(heim);
 	}
 	void zuletzt(boolean heim) {
@@ -214,27 +221,27 @@ public class Mission {
 		if (an == null || an.ende >= 0) return;
 		if (e instanceof Geisel g && an.geiseln.contains(g)) an.verloren("clutch.verloren.geisel");
 		else if (e instanceof Taeter t && an.taeter.contains(t)) {
-			if (t.lage() >= Taeter.ERGEBEN) { an.punkte -= 300; an.alle("clutch.unbewaffnet", ChatFormatting.RED); } else { an.aus++; an.punkte += 100; }
+			if (t.lage() >= Taeter.ERGEBEN) { an.punkte -= 300; an.alle("clutch.unbewaffnet", ChatFormatting.RED); } else { an.aus++; an.punkte += 100; Regie.ereignis(t.boss ? Regie.BOSS : Regie.AUS); an.spruch("aus", 5); }
 		}
 	}
 	static void festgenommen(Taeter t) {
 		if (an == null) return;
-		an.fest++; an.punkte += 200; an.alle(t.boss ? "clutch.boss.fest" : "clutch.festgenommen", ChatFormatting.AQUA);
+		an.fest++; an.punkte += 200; an.alle(t.boss ? "clutch.boss.fest" : "clutch.festgenommen", ChatFormatting.AQUA); Regie.ereignis(t.boss ? Regie.BOSS : Regie.FEST); an.spruch("fest", 3);
 		if (t.gesucht && an.treffpunkt().y > 0) t.mitkommen();
 		if (t.boss) { an.punkte += 700; if (an.k.art().equals("zugriff")) an.sicher = 1; }
 		if (an.k.art().equals("bombe")) an.dinge.stream().filter(d -> d.art() == Ding.KOFFER && !d.echt).findFirst().ifPresent(d -> { d.art(Ding.LEER); an.frei++; an.alle("clutch.bombe.verrat", ChatFormatting.AQUA); });
 	}
 	/** Ein Flüchtender hat sein Ziel erreicht. */
 	static void entkommen(Taeter t) { if (an != null && an.ende < 0) an.verloren("clutch.verloren.entkommen"); }
-	static void leise(ServerPlayer p) { if (im(p)) { an.punkte += 60; sagen(p, "clutch.messer.leise", ChatFormatting.AQUA); } }
+	static void leise(ServerPlayer p) { if (im(p)) { an.punkte += 60; sagen(p, "clutch.messer.leise", ChatFormatting.AQUA); Regie.ereignis(Regie.LEISE); } }
 	static void bossGibtAuf() { if (an != null) an.alle("clutch.boss.gibtauf", ChatFormatting.AQUA); }
 	static void befreit() { if (an != null) { an.frei++; an.alle("clutch.befreit", ChatFormatting.GREEN); } }
-	static void gerettet() { if (an != null) { an.sicher++; an.punkte += 400; an.alle("clutch.gerettet", ChatFormatting.GREEN); } }
+	static void gerettet() { if (an != null) { an.sicher++; an.punkte += 400; an.alle("clutch.gerettet", ChatFormatting.GREEN); Regie.ereignis(Regie.GERETTET); } }
 	static void ding(Ding d, ServerPlayer p) { if (d.art() == Ding.KLAPPE) return; if (an != null && an.ende < 0 && an.dinge.contains(d)) an.fund(d, p); }
 	void fund(Ding d, ServerPlayer p) {
 		if (d.art() == Ding.BEWEIS) { nehmen(d); alle(frei >= gesamt ? "clutch.beweise.alle" : "clutch.beweis", ChatFormatting.GREEN); } else koffer(d, p);
 	}
-	void nehmen(Ding d) { dinge.remove(d); d.discard(); frei++; punkte += 300; welt.playSound(null, d.blockPosition(), Clutch.TON_LADEN, SoundSource.PLAYERS, 0.5f, 1.4f); }
+	void nehmen(Ding d) { Regie.ereignis(Regie.FUND); dinge.remove(d); d.discard(); frei++; punkte += 300; welt.playSound(null, d.blockPosition(), Clutch.TON_LADEN, SoundSource.PLAYERS, 0.5f, 1.4f); }
 	void koffer(Ding d, ServerPlayer p) {
 		if (d.echt) { if (arbeit == null) { arbeit = d; arbeiter = p; gearbeitet = 0; alle("clutch.bombe.echt", ChatFormatting.GOLD); } }
 		else { d.art(Ding.LEER); frei++; punkte += 50; alle("clutch.bombe.falsch", ChatFormatting.GRAY); }
@@ -258,7 +265,7 @@ public class Mission {
 	static void alarm(Taeter t) {
 		if (an == null || an.alarm >= 0) return;
 		an.alarm = an.zeit; an.jeder(p -> p.playNotifySound(Clutch.TON_ALARM, SoundSource.AMBIENT, 0.8f, 1)); an.alle("clutch.alarm", ChatFormatting.RED);
-		an.funk("alarm"); an.alarmiert();
+		an.funk("alarm"); an.alarmiert(); Regie.ereignis(Regie.ALARM); an.spruch("alarm", 1);
 	}
 	void alarmiert() { if (k.art().equals("bombe")) fristBis = Math.min(fristBis, zeit + KURZ * 20); else if (!k.art().equals("razzia")) fristBis = zeit + k.geduld() * 20; }
 
@@ -271,7 +278,12 @@ public class Mission {
 	boolean nebenbei() { return false; }
 	/** Spielt der Auftrag auf den Straßen, sodass der Verkehr weiterläuft? */
 	boolean unterwegs() { return false; }
-	boolean hat(Entity e) { return taeter.contains(e) || geiseln.contains(e) || dinge.contains(e); }
+	private int stumm;
+	/** Ein Kollege ruft etwas durch; selten sagt, wie oft er lieber schweigt. */
+	void spruch(String was, int selten) {
+		if (team.isEmpty() || zeit < stumm || welt.random.nextInt(selten) != 0) return; stumm = zeit + 20 * 9; Kollege k = team.get(welt.random.nextInt(team.size())); if (k.isRemoved()) return; String t = "clutch.team." + was + "." + welt.random.nextInt(3); jeder(p -> Auftrag.funk(p, "clutch.team." + (k.haut() < 4 ? "b" : "s") + k.nr % 4, t));
+	}
+	boolean hat(Entity e) { return team.contains(e) || taeter.contains(e) || geiseln.contains(e) || dinge.contains(e); }
 	static boolean gehoert(Entity e) { return an != null && an.hat(e) || Editor.kennt(e); }
 	static ServerPlayer spieler() { return an == null || an.ende >= 0 ? null : an.wer; }
 	/** Wer dieser Figur am nächsten ist und noch steht. */

@@ -8,7 +8,7 @@ import numpy as np
 import bau
 from bau import *
 from moebel import moebel
-import neubau, bahn as untergrund
+import neubau, film, bahn as untergrund
 T0 = time.time(); HIER = os.path.dirname(os.path.abspath(__file__)); ZIEL = os.path.join(HIER, '../src/main/resources/karten')
 D = json.load(gzip.open(os.path.join(HIER, 'stadt.json.gz'))); C = D['C']; bx = lambda c: M + int(round(c * 2)); W2 = lambda p: (M + p[0] * 2, M + p[1] * 2)
 rn = np.random.default_rng(4); O = D['orte']; K_ = D['karten']
@@ -629,10 +629,12 @@ PLAENE = neubau.plaene(); haeuser(); sagen('Straßenhäuser')
 WOHNUNGEN = [neubau.wohnung(0, *NEU['wohnung'], 600, 'altstadt'), neubau.wohnung(1, *NEU['loft'], 3500, 'loft'), neubau.wohnung(2, 'north', 690, 613, 716, 635, 9000, 'villa')]
 CASINO = neubau.casino(612, 612, 649, 637); CLUB = neubau.club(612, 694, 645, 725, 672); JUWEL = neubau.juwelier(*NEU['juwelier']); sagen('Neubauten')
 zentrale(); sagen('Zentrale'); park(); bahn(); strassen(); schiessstand(); platz(); BAHN = untergrund.bauen(D, bahn_platz); sagen('Straßen und Park')
+STATION = film.station(stra); HOCH = film.hochbahn([W2(p) for p in D['bahn']], stra, [('Hauptbahnhof', 200, 764), ('Wohnviertel', 500, 768), ('SWAT-Station', 772, 665), ('CLUTCH TV', 774, 510), ('Stadtpark', 779, 345), ('Hallenbad', 780, 205)]); sagen('Station und Hochbahn')
 VIERTEL = neubau.grundstuecke([(k, n, *(int(v) for v in W2((O[k]['x0'] + O[k]['b'] / 2, O[k]['y0'] + O[k]['b'] / 2)))) for k, n in NAMEN.items() if k != 'sender'], insel | (np.hypot(gx - 674, gz - 672) < 30), stra, geh)
 for v in VIERTEL:                                                               # Bauplätze freihalten, bis die Bäume stehen
     for g_, l_ in ((11, v['klein']), (15, v['gross'])):
         for x, z in l_: q(x - 1, EG, z - 1, x + g_, EG, z + g_, 'barrier')
+film.drehorte([(n, *(int(v) for v in W2((O[k]['x0'] + O[k]['b'] / 2, O[k]['y0'] + O[k]['b'] / 2)))) for k, n in NAMEN.items() if k not in ('sender', 'de_wald')], stra, ((bx(O['sender']['c'] + 9) + bx(O['sender']['c'] + 46) + 1) // 2, bx(O['sender']['r'] + 38) + 1)); film.werbung([[W2(p) for p in w['p']] for w in D['wege'] if w['art'] == 'str'], stra, geh, [(bx(h[0]) + 1, bx(h[1]) + 1, bx(h[2]), bx(h[3])) for h in D['haeuser']]); film.turm(bx(O['sender']['c'] + 17), bx(O['sender']['r'] + 18), bx(O['sender']['c'] + 33) + 1, bx(O['sender']['r'] + 34) + 1); sagen('Filmstadt')
 natur(); huegel()
 for v in VIERTEL:
     for g_, l_ in ((11, v['klein']), (15, v['gross'])):
@@ -709,7 +711,7 @@ while len(KLAPPEN) < 24: KLAPPEN.append(list(max(_l, key=lambda p: min(math.hypo
 STRASSEN = [dict(a=w['a'], b=w['b'], p=[[round(v * 10) for v in W2(p)] for i, p in enumerate(w['p']) if i % 2 == 0 or i == len(w['p']) - 1]) for w in D['wege'] if w['art'] == 'str' and len(w['p']) > 3]
 print(len(STRASSEN), 'Straßen', len(AUTOS), 'Parkplätze', len(LADEN), 'Läden', len(BANK), 'Bänke')
 json.dump(PLAENE, open(ZIEL + '/plaene.json', 'w'), separators=(',', ':'))
-json.dump(dict(groesse=[SX, SY + untergrund.TIEF, SZ], y0=Y0, missionen=MIS, wald=WALD, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], laeden=LADEN, baenke=BANK, klappen=KLAPPEN, tief=untergrund.TIEF, bahn=BAHN, strassen=STRASSEN, autos=AUTOS, schiessstand=STAND, verstecke=VERSTECKE, wohnungen=WOHNUNGEN, casino=CASINO, club=CLUB, juwelier=JUWEL, viertel=VIERTEL, orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()] + [dict(name='Casino', x=630, z=607), dict(name='Nachtclub', x=608, z=710), dict(name='Juwelier', x=int(JUWEL['vor'][0]), z=int(JUWEL['vor'][2]))]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(dict(groesse=[SX, SY + untergrund.TIEF, SZ], y0=Y0, missionen=MIS, wald=WALD, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], laeden=LADEN, baenke=BANK, klappen=KLAPPEN, tief=untergrund.TIEF, bahn=BAHN, strassen=STRASSEN, autos=AUTOS, schiessstand=STAND, verstecke=VERSTECKE, wohnungen=WOHNUNGEN, casino=CASINO, club=CLUB, juwelier=JUWEL, viertel=VIERTEL, station=STATION, hochbahn=HOCH, schirme=film.SCHIRME, drehorte=film.DREH, orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()] + [dict(name='Casino', x=630, z=607), dict(name='Nachtclub', x=608, z=710), dict(name='Juwelier', x=int(JUWEL['vor'][0]), z=int(JUWEL['vor'][2])), dict(name='SWAT-Station', x=738, z=681)]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 # ── Speichern: je Chunk ein gepacktes Stück ──
 OBEN = V; V = np.concatenate([untergrund.U, V]); SYG = SY + untergrund.TIEF      # der Untergrund liegt darunter
 benutzt = np.unique(V); neu = np.zeros(len(PAL), np.uint16); neu[benutzt] = np.arange(len(benutzt)); pal = [PAL[i] for i in benutzt]; Q = neu[V]; assert benutzt[0] == 0

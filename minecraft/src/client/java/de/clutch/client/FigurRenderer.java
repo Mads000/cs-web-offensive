@@ -16,14 +16,14 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Figur in Spielergröße mit zweiter Hautschicht; hebt ergeben die Hände, hält sie gefesselt hinter dem Rücken. */
 class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<T>> {
-	private final ResourceLocation[] haeute = new ResourceLocation[32];
+	private final ResourceLocation[] haeute = new ResourceLocation[33];
 
-	FigurRenderer(EntityRendererProvider.Context k, String art) { super(k, new Koerper<>(k), 0.5f); for (int i = 0; i < 32; i++) haeute[i] = Clutch.id("textures/entity/" + art + "/" + i + ".png"); }
+	FigurRenderer(EntityRendererProvider.Context k, String art) { super(k, new Koerper<>(k), 0.5f); for (int i = 0; i < 33; i++) haeute[i] = Clutch.id("textures/entity/" + art + "/" + i + ".png"); }
 	@Override public ResourceLocation getTextureLocation(T e) { return e instanceof Puppe && e.haut() == 0 ? ClutchClient.haut(0, Minecraft.getInstance().player) : haeute[e.haut() & 31]; }
 	@Override public void render(T e, float yaw, float t, PoseStack p, MultiBufferSource b, int licht) {
-		model.crouching = e.ergeben() || e.gefesselt() && e.lage() != de.clutch.Taeter.KOMMT_MIT; int hh = e.haltung(); if (hh == Figur.SITZT) p.translate(0, -0.55, 0); else if (hh == Figur.SCHWIMMT) p.translate(0, net.minecraft.util.Mth.sin((e.tickCount + t) * 0.09f + e.getId()) * 0.06, 0); else if (hh == Figur.SHOW) { float s = schlag(e, t); int f = (int) (s / 16) % 4; p.translate(0, f == 3 ? Math.abs(net.minecraft.util.Mth.sin(s * (float) Math.PI)) * 0.35 : Math.abs(net.minecraft.util.Mth.sin(s * (float) Math.PI)) * 0.07, (f == 0 || f == 2 ? net.minecraft.util.Mth.sin(s * (float) Math.PI / 4) * 0.5 : 0)); } else if (hh == Figur.TANZT) p.translate(0, Math.abs(net.minecraft.util.Mth.sin((e.tickCount + t) * 0.32f)) * 0.12, 0); model.rightArmPose = e.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.CROSSBOW_HOLD;
+		model.crouching = e.ergeben() || e.gefesselt() && e.lage() != de.clutch.Taeter.KOMMT_MIT; int hh = e.haltung(); if (hh == Figur.SITZT || hh == Figur.TIPPT) p.translate(0, -0.55, 0); else if (hh == Figur.SCHWIMMT) p.translate(0, net.minecraft.util.Mth.sin((e.tickCount + t) * 0.09f + e.getId()) * 0.06, 0); else if (hh == Figur.SHOW) { float s = schlag(e, t); int f = (int) (s / 16) % 4; p.translate(0, f == 3 ? Math.abs(net.minecraft.util.Mth.sin(s * (float) Math.PI)) * 0.35 : Math.abs(net.minecraft.util.Mth.sin(s * (float) Math.PI)) * 0.07, (f == 0 || f == 2 ? net.minecraft.util.Mth.sin(s * (float) Math.PI / 4) * 0.5 : 0)); } else if (hh == Figur.TANZT) p.translate(0, Math.abs(net.minecraft.util.Mth.sin((e.tickCount + t) * 0.32f)) * 0.12, 0); model.rightArmPose = e.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.CROSSBOW_HOLD;
 		super.render(e, yaw, t, p, b, licht);
-		if (hh == Figur.MUSIK) gitarre(e, t, p, b, licht);
+		if (hh == Figur.MUSIK) gitarre(e, t, p, b, licht); if (hh == Figur.KAMERA || hh == Figur.TON || hh == Figur.REGIE) technik(e, t, p, b, licht, hh);
 		if (e instanceof Passant k && (k.rolle() == Passant.GEBER || k.rolle() == Passant.PERSON) && ClutchClient.stand.phase() == 0 | k.rolle() == Passant.PERSON) {      // Ausrufezeichen über Leuten, die etwas wollen
 			p.pushPose(); p.translate(0, 2.4 + net.minecraft.util.Mth.sin((e.tickCount + t) * 0.12f) * 0.08, 0); p.mulPose(com.mojang.math.Axis.YP.rotationDegrees((e.tickCount + t) * 3)); var d = Minecraft.getInstance().getBlockRenderer(); float[][] teile = { { 0, 0.09f }, { 0.15f, 0.36f } };
 			for (float[] q : teile) { p.pushPose(); p.translate(-0.06, q[0], -0.06); p.scale(0.12f, q[1], 0.12f); d.renderSingleBlock(net.minecraft.world.level.block.Blocks.YELLOW_CONCRETE.defaultBlockState(), p, b, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY); p.popPose(); }
@@ -36,6 +36,14 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 		if (e.haltung() == Figur.SHOW) { float s = schlag(e, t); if ((int) (s / 16) % 4 == 3 && s % 8 > 6) yaw += (s % 8 - 6) * 180; } super.setupRotations(e, p, alter, yaw, t, gr);
 		if (e.haltung() == Figur.LIEGT) { p.translate(0, 0.16, 0.85); p.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90)); } else if (e.haltung() == Figur.SCHWIMMT) { p.translate(0, 1.1, 0.6); p.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-78)); }
 	}
+	/** Schulterkamera mit Aufnahmelicht, Tonangel oder Megafon. */
+	private void technik(T e, float t, PoseStack p, MultiBufferSource b, int l, int art) {
+		var c = b.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(Clutch.id("textures/entity/lack.png"))); p.pushPose(); p.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-net.minecraft.util.Mth.rotLerp(t, e.yHeadRotO, e.yHeadRot)));
+		if (art == Figur.KAMERA) { p.translate(-0.36, 1.62, 0.05); boolean an = e.tickCount / 10 % 2 == 0; FahrzeugRenderer.k(p, c, l, 0x24282E, -.1f, -.12f, -.3f, .1f, .14f, .3f); FahrzeugRenderer.k(p, c, l, 0x3A4048, -.08f, -.09f, .3f, .08f, .09f, .5f); FahrzeugRenderer.k(p, c, l, 0x4A90D0, -.06f, -.07f, .5f, .06f, .07f, .52f); FahrzeugRenderer.k(p, c, l, 0xD9623A, -.105f, -.02f, -.2f, .105f, .06f, .1f); FahrzeugRenderer.k(p, c, l, 0x1A1D21, -.04f, .14f, -.1f, .04f, .2f, .22f); FahrzeugRenderer.k(p, c, 0xF000F0, 0xFFF4D0, -.09f, .2f, .2f, .09f, .3f, .28f); FahrzeugRenderer.k(p, c, an ? 0xF000F0 : l, an ? 0xFF2020 : 0x601010, .05f, .1f, .3f, .09f, .14f, .32f); }
+		else if (art == Figur.TON) { p.translate(0, 2.05, 0.1); p.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-12)); FahrzeugRenderer.k(p, c, l, 0x3A4048, -.025f, -.025f, -.8f, .025f, .025f, 1.9f); FahrzeugRenderer.k(p, c, l, 0x6A7078, -.09f, -.24f, 1.7f, .09f, -.06f, 2.2f); }
+		else { p.translate(-0.3, 1.5, 0.35); FahrzeugRenderer.k(p, c, l, 0xF1F3F5, -.06f, -.06f, 0, .06f, .06f, .18f); FahrzeugRenderer.k(p, c, l, 0xD9623A, -.12f, -.12f, .18f, .12f, .12f, .32f); }
+		p.popPose();
+	}
 	/** Gitarre aus kleinen Blöcken quer vor dem Bauch. */
 	private void gitarre(T e, float t, PoseStack p, MultiBufferSource b, int licht) {
 		p.pushPose(); p.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-net.minecraft.util.Mth.rotLerp(t, e.yBodyRotO, e.yBodyRot))); p.translate(0.05, 0.98, 0.26); p.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(22)); var d = Minecraft.getInstance().getBlockRenderer();
@@ -46,7 +54,7 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 	private static class Koerper<T extends Figur> extends PlayerModel<T> {
 		Koerper(EntityRendererProvider.Context k) { super(k.bakeLayer(ModelLayers.PLAYER), false); }
 		@Override public void setupAnim(T e, float gang, float weite, float alter, float kopfY, float kopfX) {
-			riding |= e.haltung() == Figur.SITZT; super.setupAnim(e, gang, weite, alter, kopfY, kopfX);
+			riding |= e.haltung() == Figur.SITZT || e.haltung() == Figur.TIPPT; super.setupAnim(e, gang, weite, alter, kopfY, kopfX);
 			if (e.ergeben()) { rightArm.xRot = leftArm.xRot = -2.9f; rightArm.zRot = 0.35f; leftArm.zRot = -0.35f; rightArm.yRot = leftArm.yRot = 0; }
 			else if (e instanceof de.clutch.Taeter t && t.geblendet()) { rightArm.xRot = leftArm.xRot = -2.1f; rightArm.yRot = -0.5f; leftArm.yRot = 0.5f; rightArm.zRot = leftArm.zRot = 0; head.xRot = body.xRot + 0.35f; hat.copyFrom(head); }
 			else if (e.gefesselt()) { rightArm.xRot = leftArm.xRot = 0.75f; rightArm.zRot = -0.35f; leftArm.zRot = 0.35f; rightArm.yRot = leftArm.yRot = 0; }
@@ -75,6 +83,11 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 				case Figur.HOCH -> { rightArm.xRot = leftArm.xRot = -2.9f; rightArm.zRot = 0.3f; leftArm.zRot = -0.3f; }
 				case Figur.SCHWIMMT -> { rightArm.xRot = -a * 0.16f; leftArm.xRot = -a * 0.16f + (float) Math.PI; rightLeg.xRot = s * 0.35f; leftLeg.xRot = -s * 0.35f; }
 				case Figur.LIEGT -> { rightArm.xRot = -2.9f; rightArm.zRot = -0.5f; leftArm.xRot = -0.1f; leftLeg.xRot = -0.25f; }
+				case Figur.KAMERA -> { rightArm.xRot = -1.75f; rightArm.yRot = -0.35f; leftArm.xRot = -1.45f; leftArm.yRot = 0.55f; head.zRot = 0.08f; hat.copyFrom(head); }
+				case Figur.TON -> { rightArm.xRot = leftArm.xRot = -2.75f; rightArm.zRot = 0.12f; leftArm.zRot = -0.12f; rightArm.yRot = leftArm.yRot = 0; }
+				case Figur.REGIE -> { rightArm.xRot = -1.7f; rightArm.yRot = -0.45f; leftArm.xRot = -0.9f + c * 0.7f; leftArm.yRot = 0.3f; }
+				case Figur.WACHE -> { rightArm.xRot = leftArm.xRot = 0.45f; rightArm.zRot = -0.28f; leftArm.zRot = 0.28f; }
+				case Figur.TIPPT -> { rightArm.xRot = -1.05f + net.minecraft.util.Mth.sin(a * 0.9f) * 0.07f; leftArm.xRot = -1.05f - net.minecraft.util.Mth.sin(a * 0.9f) * 0.07f; rightArm.yRot = -0.2f; leftArm.yRot = 0.2f; head.xRot = 0.15f; hat.copyFrom(head); }
 				default -> { }
 			}
 		}

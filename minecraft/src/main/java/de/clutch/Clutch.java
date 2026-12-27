@@ -49,7 +49,7 @@ public class Clutch implements ModInitializer {
 
 	public static final SoundEvent TON_GEWEHR = ton("gewehr"), TON_LEISE = ton("leise"), TON_SCHROT = ton("schrot"), TON_PISTOLE = ton("pistole"),
 		TON_LEER = ton("leer"), TON_LADEN = ton("laden"), TON_ALARM = ton("alarm"),
-		TON_MAGRAUS = ton("magraus"), TON_MAGREIN = ton("magrein"), TON_VERSCHLUSS = ton("verschluss"), TON_STIFT = ton("stift"), TON_AUFPRALL = ton("aufprall"), TON_BLITZ = ton("blitz"), TON_RAUCH = ton("rauch"), TON_SPLITTER = ton("splitter"), TON_MESSER = ton("messer"), TON_KLAPPE = ton("klappe"), TON_MOTOR = ton("motor"), TON_BLECH = ton("blech"), TON_HUPE = ton("hupe"), TON_SIRENE = ton("sirene"), TON_CLUB = ton("club"), TON_WALZE = ton("walze"), TON_BAHN = ton("bahn");
+		TON_MAGRAUS = ton("magraus"), TON_MAGREIN = ton("magrein"), TON_VERSCHLUSS = ton("verschluss"), TON_STIFT = ton("stift"), TON_AUFPRALL = ton("aufprall"), TON_BLITZ = ton("blitz"), TON_RAUCH = ton("rauch"), TON_SPLITTER = ton("splitter"), TON_MESSER = ton("messer"), TON_KLAPPE = ton("klappe"), TON_MOTOR = ton("motor"), TON_BLECH = ton("blech"), TON_HUPE = ton("hupe"), TON_SIRENE = ton("sirene"), TON_CLUB = ton("club"), TON_WALZE = ton("walze"), TON_BAHN = ton("bahn"), TON_ANRUF = ton("anruf"), TON_JINGLE = ton("jingle"), TON_SCHNITT = ton("schnitt");
 
 	// Werte aus der Tabelle EINSATZ des Browserspiels: Schaden dort auf 100 Leben, hier auf 20. Takte: 20 je Sekunde.
 	public static final Waffe RAPTOR = waffe("raptor", new Waffe.Werte(9.6f, 1, 2, 30, 90, 48, 0.022f, 0.2f, 1.1f, true, 60, TON_GEWEHR));
@@ -68,6 +68,9 @@ public class Clutch implements ModInitializer {
 
 	public static final EntityType<Taeter> TAETER = figur("taeter", Taeter::new);
 	public static final EntityType<Bahn> BAHN = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("bahn"), EntityType.Builder.<Bahn>of(Bahn::new, MobCategory.MISC).sized(3f, 2.4f).noSave().clientTrackingRange(11).updateInterval(1).build("bahn"));
+	public static final EntityType<Hochbahn> HOCHBAHN = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("hochbahn"), EntityType.Builder.<Hochbahn>of(Hochbahn::new, MobCategory.MISC).sized(0.4f, 0.1f).noSave().clientTrackingRange(10).build("hochbahn"));
+	public static final EntityType<Drohne> DROHNE = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("drohne"), EntityType.Builder.<Drohne>of(Drohne::new, MobCategory.MISC).sized(0.6f, 0.3f).noSave().clientTrackingRange(8).updateInterval(1).build("drohne"));
+	public static final EntityType<Filmteam> FILMTEAM = figur("filmteam", Filmteam::new);
 	public static final EntityType<Kollege> KOLLEGE = figur("kollege", Kollege::new);
 	public static final EntityType<Geisel> GEISEL = figur("geisel", Geisel::new);
 	public static final EntityType<Passant> PASSANT = figur("passant", Passant::new);
@@ -92,7 +95,7 @@ public class Clutch implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Bloecke.anmelden();
-		FabricDefaultAttributeRegistry.register(TAETER, Figur.werte(20, 0.28)); FabricDefaultAttributeRegistry.register(GEISEL, Figur.werte(20, 0.32)); FabricDefaultAttributeRegistry.register(KOLLEGE, Figur.werte(20, 0.34));
+		FabricDefaultAttributeRegistry.register(TAETER, Figur.werte(20, 0.28)); FabricDefaultAttributeRegistry.register(GEISEL, Figur.werte(20, 0.32)); FabricDefaultAttributeRegistry.register(KOLLEGE, Figur.werte(20, 0.34)); FabricDefaultAttributeRegistry.register(FILMTEAM, Figur.werte(20, 0.34));
 		FabricDefaultAttributeRegistry.register(PASSANT, Figur.werte(20, 0.27)); FabricDefaultAttributeRegistry.register(PUPPE, Figur.werte(20, 0)); FabricDefaultAttributeRegistry.register(SCHEIBE, Figur.werte(20, 0));
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("stadt"), StadtGenerator.CODEC);
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("clutch"), FabricItemGroup.builder().title(Component.translatable("itemGroup.clutch"))
@@ -110,18 +113,19 @@ public class Clutch implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(Netz.Gespraech.TYP, Netz.Gespraech.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Editor.TYP, Netz.Editor.CODEC); PayloadTypeRegistry.playC2S().register(Netz.Editor.TYP, Netz.Editor.CODEC); ServerPlayNetworking.registerGlobalReceiver(Netz.Editor.TYP, (n, k) -> Editor.befehl(k.player(), n.was(), n.text()));
 		PayloadTypeRegistry.playS2C().register(Netz.Spiel.TYP, Netz.Spiel.CODEC);
+		PayloadTypeRegistry.playS2C().register(Netz.Film.TYP, Netz.Film.CODEC); PayloadTypeRegistry.playS2C().register(Netz.Anruf.TYP, Netz.Anruf.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Punkt.TYP, Netz.Punkt.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Pruefung.TYP, Netz.Pruefung.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Schuss.TYP, (n, k) -> Schuetze.schuss(k.player(), n));
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Aktion.TYP, (n, k) -> aktion(k.player(), n));
 
-		ServerTickEvents.END_SERVER_TICK.register(s -> { Schuetze.takt(s); Mission.takt(); Leben.takt(s); Editor.takt(); Testmodus.takt(s); });
+		ServerTickEvents.END_SERVER_TICK.register(s -> { Schuetze.takt(s); Mission.takt(); Regie.takt(s); Leben.takt(s); Editor.takt(); Testmodus.takt(s); });
 		ServerLifecycleEvents.SERVER_STARTED.register(Testmodus::pruefen);
-		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Mission.vergessen(); Schuetze.leeren(); Wurf.leeren(); Leben.leeren(); Testmodus.leeren(); });
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Mission.vergessen(); Regie.leeren(); Leitstelle.leeren(); Schuetze.leeren(); Wurf.leeren(); Leben.leeren(); Testmodus.leeren(); });
 		ServerPlayConnectionEvents.JOIN.register((h, aus, s) -> {
 			if (Stadt.ist(s.overworld())) { Leben.willkommen(h.player); Sicherung.melden(h.player); Testmodus.melden(h.player); if (Mission.fern()) Mission.dazu(h.player); } else h.player.sendSystemMessage(Component.translatable("clutch.willkommen"));
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { Casino.verlassen(h.player); Editor.verlassen(h.player); Mission.verlassen(h.player); Rede.vergessen(h.player); });
+		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { Casino.verlassen(h.player); Editor.verlassen(h.player); Mission.verlassen(h.player); Rede.vergessen(h.player); Leitstelle.vergessen(h.player); });
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, quelle, menge) -> !(e instanceof ServerPlayer && Testmodus.an(Testmodus.UNVERWUNDBAR)));
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, quelle, menge) -> !(e instanceof ServerPlayer p && Mission.umgefallen(p)));
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, quelle) -> Mission.gestorben(e));
@@ -145,9 +149,10 @@ public class Clutch implements ModInitializer {
 			case Netz.WURF -> { Wurf.werfen(p); return; }
 			case Netz.RUFEN -> { Mission.rufen(p); return; }
 			case Netz.START -> { if (n.a() >= 0) Mission.starten(p, n.a(), n.b()); else if (Netz.zuletzt != null) Auftrag.starten(p, Netz.zuletzt); return; }
-			case Netz.AUSSTEIGEN -> { if (p.getVehicle() instanceof Bahn) Bahn.tun(p, Bahn.AUSSTEIGEN); else p.stopRiding(); return; }
-			case Netz.BAHN -> { if (Stadt.ist(p.level())) Bahn.tun(p, n.a()); return; }
-			case Netz.HUPE -> { if (p.getVehicle() instanceof Fahrzeug f) { f.level().playSound(null, f.blockPosition(), f.art() == Fahrzeug.POLIZEI ? TON_SIRENE : TON_HUPE, net.minecraft.sounds.SoundSource.PLAYERS, 1.5f, f.motorrad() ? 1.3f : 1); Leben.schreck(f.position(), 7); } return; }
+			case Netz.AUSSTEIGEN -> { if (p.getVehicle() instanceof Bahn) Bahn.tun(p, Bahn.AUSSTEIGEN); else if (p.getVehicle() instanceof Hochbahn) Hochbahn.tun(p); else p.stopRiding(); return; }
+			case Netz.BAHN -> { if (Stadt.ist(p.level())) if (n.a() == 3) Hochbahn.tun(p); else Bahn.tun(p, n.a()); return; }
+			case Netz.ANRUF -> { if (Stadt.ist(p.level())) Leitstelle.antwort(p, n.a()); return; }
+			case Netz.HUPE -> { if (p.getVehicle() instanceof Fahrzeug f) { f.level().playSound(null, f.blockPosition(), f.art() == Fahrzeug.POLIZEI || f.art() == Fahrzeug.EINSATZ ? TON_SIRENE : TON_HUPE, net.minecraft.sounds.SoundSource.PLAYERS, 1.5f, f.motorrad() ? 1.3f : 1); Leben.schreck(f.position(), 7); } return; }
 			case Netz.AUTO -> { if (Stadt.ist(p.level())) Verkehr.kaufen(p, n.a(), n.b()); return; }
 			case Netz.ANTWORT -> { Rede.antwort(p, n.a(), n.b()); return; }
 			case Netz.LAMPE -> { net.minecraft.world.item.ItemStack s = p.getMainHandItem(); if (s.getItem() instanceof Waffe && Waffe.vorn(s) > 0) { s.set(AUFSATZ, Waffe.aufsatz(s) ^ 64); p.level().playSound(null, p.blockPosition(), TON_LEER, net.minecraft.sounds.SoundSource.PLAYERS, 0.4f, 1.7f); } return; }

@@ -181,6 +181,10 @@ def croupier(d):
     for y in (20, 36): d.rectangle((16, y, 39, y + 11), fill=(96, 26, 34)); d.rectangle((22, y, 25, y + 11), fill=(240, 238, 232))
     d.rectangle((22, 37, 25, 37), fill=(20, 20, 24)); d.point([(24, 40), (24, 43)], (200, 160, 70))
 person(29, H4, (50, 36, 28), (240, 238, 232), (28, 28, 34), extra=croupier); person(30, H2, (26, 20, 22), (40, 34, 66), (30, 26, 48), lang=6, extra=jacke((52, 42, 88), (226, 186, 90)))
+def dreh(d):
+    for y in (20, 36): d.rectangle((16, y, 39, y + 11), fill=(28, 28, 32))
+    d.rectangle((33, 22, 38, 25), fill=(214, 44, 40)); d.rectangle((34, 23, 37, 24), fill=(245, 245, 245)); d.rectangle((25, 22, 26, 23), fill=(214, 44, 40)); d.rectangle((21, 20, 22, 26), fill=(230, 190, 60)); d.rectangle((40, 0, 47, 0), fill=(20, 20, 22)); d.rectangle((43, 0, 44, 7), fill=(20, 20, 22)); d.rectangle((34, 10, 37, 13), fill=(20, 20, 22)); d.rectangle((50, 10, 53, 13), fill=(20, 20, 22)); d.line((38, 14, 42, 14), fill=(20, 20, 22))
+person(31, H2, (36, 26, 22), (28, 28, 32), (70, 76, 92), extra=dreh, aermel=5); person(32, H4, (170, 90, 50), (28, 28, 32), (96, 84, 62), lang=4, extra=dreh, aermel=5)       # Kamerateam von CLUTCH TV
 
 # ── Töne ──
 R = 44100; rg = np.random.default_rng(5)
@@ -226,7 +230,10 @@ def lied():
             if m and (k < 16 or k % 8 < 6): dazu(k + h, saite(hz(m), .6, 7, 1), .3 if k >= 16 else .2)
     x[:R * 2] += x[n:]; return np.tanh(x[:n] * 1.1)
 _t = np.arange(int(R * 2)) / R; ton('bahn', (rausch(len(_t), 260) * .9 + .35 * np.sin(2 * np.pi * 62 * _t) + sum(np.roll(stossen(len(_t), .05, 420, 26), int(R * k)) for k in (0, .16, 1, 1.16)) * .8) * np.clip(_t * 6, 0, 1) * np.clip((2 - _t) * 6, 0, 1)); ton('club', lied()); ton('walze', stossen(R // 12, .002, 2600, 140))
-js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm', 'magraus', 'magrein', 'verschluss', 'stift', 'aufprall', 'blitz', 'rauch', 'splitter', 'messer', 'klappe', 'club', 'walze', 'bahn', 'motor', 'blech', 'hupe', 'sirene')})
+_t = np.arange(int(R * .9)) / R; ton('anruf', np.sign(np.sin(2 * np.pi * np.where((_t * 12).astype(int) % 2 == 0, 1180, 940) * _t)) * (_t < .34) * .4 + np.sin(2 * np.pi * np.where((_t * 12).astype(int) % 2 == 0, 1180, 940) * _t) * ((_t > .45) & (_t < .8)))
+_t = np.arange(int(R * 2.2)) / R; ton('jingle', sum(np.where(_t > w, np.sin(2 * np.pi * f * (_t - w)) + .4 * np.sin(4 * np.pi * f * (_t - w)), 0) * np.exp(-np.clip(_t - w, 0, None) * 4.5) for w, f in ((0, 523), (.16, 659), (.32, 784), (.48, 1047), (.8, 880), (.96, 1047), (.96, 1319))))
+_t = np.arange(int(R * .5)) / R; ton('schnitt', rausch(len(_t), 5000) * np.sin(np.pi * np.clip(_t / .22, 0, 1)) + .8 * stossen(len(_t), .2, 180, 22))
+js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm', 'magraus', 'magrein', 'verschluss', 'stift', 'aufprall', 'blitz', 'rauch', 'splitter', 'messer', 'klappe', 'club', 'walze', 'bahn', 'motor', 'blech', 'hupe', 'sirene', 'anruf', 'jingle', 'schnitt')})
 
 # ── Texte ──
 T = {
@@ -377,6 +384,7 @@ T.update({                                                                    # 
 T.update({                                                                    # U-Bahn
  'clutch.taste.einsteigen': ('Einsteigen', 'Board'), 'clutch.taste.aussteigen': ('Aussteigen', 'Get off'), 'clutch.taste.zug': ('Zug rufen', 'Call train'), 'clutch.bahn.naechster': ('Nächster Halt: %s', 'Next stop: %s'), 'clutch.bahn.da': ('%s. Aussteigen mit E.', '%s. Press E to get off.'), 'clutch.test.haus.6': ('U-Bahn', 'Metro'), 'subtitles.clutch.bahn': ('Zug rattert', 'Train rattles'),
 })
+import sendung; T.update(sendung.TEXTE); sendung.bilder(A + '/textures/gui/werbung')   # CLUTCH TV
 import auftraege; T.update(auftraege.TEXTE)                                    # Gespräche und Nebenaufträge
 for k in ('clutch.folge', 'clutch.ort', 'clutch.lage', 'clutch.auftrag1', 'clutch.auftrag2', 'clutch.auftrag3', 'clutch.neubau', 'clutch.wertung', 'clutch.anzeige.geiseln', 'clutch.menue.waffe'): T.pop(k, None)
 js('lang/de_de.json', {k: v[0] for k, v in T.items()}); js('lang/en_us.json', {k: v[1] for k, v in T.items()})

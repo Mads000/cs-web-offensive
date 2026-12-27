@@ -28,8 +28,8 @@ import java.util.Optional;
 public class Fahrzeug extends Entity {
 	/** spitze in Blöcken je Takt, preis in Euro (0 = von Anfang an da, -1 = nicht zu kaufen). */
 	public record Typ(String name, float spitze, float zug, float wende, int sitze, int preis) { }
-	public static final int JEEP = 0, LIMO = 1, MOTORRAD = 2, SPORT = 3, TAXI = 4, POLIZEI = 5, TRANSPORTER = 6;
-	public static final List<Typ> TYPEN = List.of(new Typ("jeep", 0.95f, 0.03f, 4.4f, 4, 0), new Typ("limo", 1.05f, 0.03f, 4.2f, 4, 300), new Typ("motorrad", 1.25f, 0.045f, 5.4f, 2, 150), new Typ("sport", 1.5f, 0.05f, 4.8f, 2, 900), new Typ("taxi", 0.95f, 0.028f, 4.2f, 4, 200), new Typ("polizei", 1.2f, 0.04f, 4.6f, 4, 600), new Typ("transporter", 0.8f, 0.022f, 3.8f, 2, 120));
+	public static final int JEEP = 0, LIMO = 1, MOTORRAD = 2, SPORT = 3, TAXI = 4, POLIZEI = 5, TRANSPORTER = 6, EINSATZ = 7;
+	public static final List<Typ> TYPEN = List.of(new Typ("jeep", 0.95f, 0.03f, 4.4f, 4, 0), new Typ("limo", 1.05f, 0.03f, 4.2f, 4, 300), new Typ("motorrad", 1.25f, 0.045f, 5.4f, 2, 150), new Typ("sport", 1.5f, 0.05f, 4.8f, 2, 900), new Typ("taxi", 0.95f, 0.028f, 4.2f, 4, 200), new Typ("polizei", 1.2f, 0.04f, 4.6f, 4, 600), new Typ("transporter", 0.8f, 0.022f, 3.8f, 2, 120), new Typ("einsatz", 1.05f, 0.03f, 3.9f, 6, 1400));
 	/** Farbtöne der Karosserie. */
 	public static final int[] FARBEN = { 0xD9623A, 0x2C3440, 0xE8E8E4, 0xA62C2C, 0x2F6FA8, 0x3F7D4E, 0xE0B030, 0x8A8F96, 0x6A3F8F, 0x1FA39A };
 	private static final EntityDataAccessor<Integer> ART = SynchedEntityData.defineId(Fahrzeug.class, EntityDataSerializers.INT), FARBE = SynchedEntityData.defineId(Fahrzeug.class, EntityDataSerializers.INT), LEBEN = SynchedEntityData.defineId(Fahrzeug.class, EntityDataSerializers.INT);
@@ -63,8 +63,8 @@ public class Fahrzeug extends Entity {
 	@Override public boolean shouldRenderAtSqrDistance(double d) { return d < 160 * 160; }
 
 	@Override protected void positionRider(Entity e, MoveFunction f) {
-		int i = getPassengers().indexOf(e); if (i < 0) return; boolean m = motorrad(); double x = m ? 0 : i % 2 == 0 ? 0.42 : -0.42, z = m ? -0.12 - i * 0.55 : art() == TRANSPORTER ? 0.95 : i < 2 ? 0.05 : -0.85;
-		Vec3 o = new Vec3(x, m ? 0.18 : art() == JEEP || art() == TRANSPORTER ? -0.08 : -0.26, z).yRot(-getYRot() * Mth.DEG_TO_RAD); f.accept(e, getX() + o.x, getY() + o.y, getZ() + o.z);
+		int i = getPassengers().indexOf(e); if (i < 0) return; boolean m = motorrad(); double x = m ? 0 : i % 2 == 0 ? 0.42 : -0.42, z = m ? -0.12 - i * 0.55 : art() == TRANSPORTER ? 0.95 : art() == EINSATZ ? 1.05 - i / 2 * 1.15 : i < 2 ? 0.05 : -0.85;
+		Vec3 o = new Vec3(x, m ? 0.18 : art() == JEEP || art() == TRANSPORTER ? -0.08 : art() == EINSATZ ? 0.12 : -0.26, z).yRot(-getYRot() * Mth.DEG_TO_RAD); f.accept(e, getX() + o.x, getY() + o.y, getZ() + o.z);
 		if (mitdrehen != 0 && e == getControllingPassenger()) { e.setYRot(e.getYRot() + mitdrehen); e.setYHeadRot(e.getYHeadRot() + mitdrehen); mitdrehen = 0; }     // erst hier, damit der Blick zwischen zwei Takten weich mitdreht
 		if (e instanceof LivingEntity l && !(e instanceof Player)) { l.setYRot(getYRot()); l.yBodyRot = l.yBodyRotO = getYRot(); l.setYHeadRot(getYRot()); } else if (e instanceof LivingEntity l) l.yBodyRot = getYRot();
 	}

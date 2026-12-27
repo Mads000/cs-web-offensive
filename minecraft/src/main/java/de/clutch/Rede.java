@@ -50,6 +50,9 @@ final class Rede {
 			case Passant.LADEN -> laden(p, k, t("laden." + k.laden));
 			case Passant.GEBER -> geber(p, k);
 			case Passant.PERSONAL -> { if (k.laden == Passant.VIP) vip(p, k); else if (k.laden == Passant.DJ) zeigen(p, k, t("dj." + p.getRandom().nextInt(3)), List.of(tschuess())); else laden(p, k, t("laden." + k.laden)); }
+			case Passant.POLIZIST -> { if (k.laden == 1) Leitstelle.ansprechen(p, k); else plaudern(p, k, t("swat." + p.getRandom().nextInt(6))); }
+			case Passant.CREW -> zeigen(p, k, t("crew." + p.getRandom().nextInt(6)), List.of(new Wahl(t("selfie"), q -> { k.winken(); ServerPlayNetworking.send(q, new Netz.Zeichen(Netz.SELFIE)); ende(q); }), tschuess()));
+			case Passant.FAN -> zeigen(p, k, t("fan." + p.getRandom().nextInt(6)), List.of(new Wahl(t("autogramm"), q -> { herz(k); Sicherung.profil(q).mehr[Netz.FANS]++; Sicherung.melden(q); zeigen(q, k, t("fan.danke"), List.of(tschuess())); }), new Wahl(t("selfie"), q -> { k.winken(); ServerPlayNetworking.send(q, new Netz.Zeichen(Netz.SELFIE)); ende(q); }), tschuess()));
 			case Passant.MUSIKER -> zeigen(p, k, t("musiker"), List.of(new Wahl(t("spende", 5), q -> { if (zahlen(q, 5)) { zeigen(q, k, t("musiker.danke"), List.of(tschuess())); herz(k); } else arm(q, k); }), tschuess()));
 			default -> plaudern(p, k, t("gruss." + p.getRandom().nextInt(GRUSS)));
 		}

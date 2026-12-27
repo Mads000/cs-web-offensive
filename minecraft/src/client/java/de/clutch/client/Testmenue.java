@@ -49,10 +49,10 @@ class Testmenue extends Screen {
 				for (int i = 0; i < Modi.GESUCHTE.length; i++) { int k = i; feld(Stil.t((ClutchClient.profil.mehr()[Netz.SEITE_NR] == 1 ? "befreiung." : "fahndung.") + i), zu(() -> { ClutchClient.senden(Netz.ABBRUCH, 0, 0); ClutchClient.senden(Netz.MODUS, Modi.FAHNDUNG, k); })); }
 				for (int i = 0; i < Werk.folgen().size(); i++) { int k = i; feld(Stil.roh(Werk.folgen().get(i).name), zu(() -> { ClutchClient.senden(Netz.ABBRUCH, 0, 0); ClutchClient.senden(Netz.MODUS, Modi.FOLGE, k); })); }
 				for (int i = 0; i < Modi.LOHN.length; i++) { int k = i; feld(Stil.t("raub.ort." + i), zu(() -> { ClutchClient.senden(Netz.ABBRUCH, 0, 0); ClutchClient.senden(Netz.MODUS, Modi.UEBERFALL, k); })); }
-				feld(Stil.t("seite." + ClutchClient.profil.mehr()[Netz.SEITE_NR]), () -> { ClutchClient.senden(Netz.SEITE, 1 - ClutchClient.profil.mehr()[Netz.SEITE_NR], 0); onClose(); }); feld(Stil.t("test.viertel"), () -> tun(Testmodus.VIERTEL, 0)); feld(Stil.t("test.angriff"), zu(() -> tun(Testmodus.ANGRIFF, 0))); feld(Stil.t("planung.gebiete"), () -> minecraft.setScreen(new Planung(2)));
+				feld(Stil.t("seite." + ClutchClient.profil.mehr()[Netz.SEITE_NR]), () -> { ClutchClient.senden(Netz.SEITE, 1 - ClutchClient.profil.mehr()[Netz.SEITE_NR], 0); onClose(); }); feld(Stil.t("test.anruf"), zu(() -> tun(Testmodus.ANRUF, 0))); for (int i = 0; i < Modi.STREIFEN; i++) { int k = i; feld(Stil.t("streife." + i), zu(() -> tun(Testmodus.STREIFE, k))); } feld(Stil.t("test.viertel"), () -> tun(Testmodus.VIERTEL, 0)); feld(Stil.t("test.angriff"), zu(() -> tun(Testmodus.ANGRIFF, 0))); feld(Stil.t("planung.gebiete"), () -> minecraft.setScreen(new Planung(2)));
 			}
 			case 4 -> {
-				for (int i = 0; i < 7; i++) { int k = i; feld(Stil.t("test.haus." + i), zu(() -> tun(Testmodus.HAUS, k))); } zeile();
+				for (int i = 0; i < 10; i++) { int k = i; feld(Stil.t("test.haus." + i), zu(() -> tun(Testmodus.HAUS, k))); } zeile();
 				for (int i = 0; i < 3; i++) { int k = i; feld(Stil.t("casino." + i), zu(() -> { tun(Testmodus.HAUS, 3); ClutchClient.spaeter = new Spieltisch(k); })); } feld(Stil.t("garage"), () -> minecraft.setScreen(new Garage()));
 			}
 			default -> {
