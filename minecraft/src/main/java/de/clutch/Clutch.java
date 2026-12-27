@@ -107,15 +107,18 @@ public class Clutch implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(Netz.Funk.TYP, Netz.Funk.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Gespraech.TYP, Netz.Gespraech.CODEC);
 		PayloadTypeRegistry.playS2C().register(Netz.Punkt.TYP, Netz.Punkt.CODEC);
+		PayloadTypeRegistry.playS2C().register(Netz.Pruefung.TYP, Netz.Pruefung.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Schuss.TYP, (n, k) -> Schuetze.schuss(k.player(), n));
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Aktion.TYP, (n, k) -> aktion(k.player(), n));
 
-		ServerTickEvents.END_SERVER_TICK.register(s -> { Schuetze.takt(s); Mission.takt(); Leben.takt(s); });
-		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Mission.vergessen(); Schuetze.leeren(); Wurf.leeren(); Leben.leeren(); });
+		ServerTickEvents.END_SERVER_TICK.register(s -> { Schuetze.takt(s); Mission.takt(); Leben.takt(s); Testmodus.takt(s); });
+		ServerLifecycleEvents.SERVER_STARTED.register(Testmodus::pruefen);
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Mission.vergessen(); Schuetze.leeren(); Wurf.leeren(); Leben.leeren(); Testmodus.leeren(); });
 		ServerPlayConnectionEvents.JOIN.register((h, aus, s) -> {
-			if (Stadt.ist(s.overworld())) { Leben.willkommen(h.player); Sicherung.melden(h.player); } else h.player.sendSystemMessage(Component.translatable("clutch.willkommen"));
+			if (Stadt.ist(s.overworld())) { Leben.willkommen(h.player); Sicherung.melden(h.player); Testmodus.melden(h.player); } else h.player.sendSystemMessage(Component.translatable("clutch.willkommen"));
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { Mission.verlassen(h.player); Rede.vergessen(h.player); });
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, quelle, menge) -> !(e instanceof ServerPlayer && Testmodus.an(Testmodus.UNVERWUNDBAR)));
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, quelle, menge) -> !(e instanceof ServerPlayer p && Mission.umgefallen(p)));
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, quelle) -> Mission.gestorben(e));
 		// In der Stadt öffnen sich keine Fässer, Öfen, Türen aus Eisen oder Betten; Holztüren gehen auf.
@@ -139,6 +142,7 @@ public class Clutch implements ModInitializer {
 			case Netz.HUPE -> { if (p.getVehicle() instanceof Fahrzeug f) { f.level().playSound(null, f.blockPosition(), f.art() == Fahrzeug.POLIZEI ? TON_SIRENE : TON_HUPE, net.minecraft.sounds.SoundSource.PLAYERS, 1.5f, f.motorrad() ? 1.3f : 1); Leben.schreck(f.position(), 7); } return; }
 			case Netz.AUTO -> { if (Stadt.ist(p.level())) Verkehr.kaufen(p, n.a(), n.b()); return; }
 			case Netz.ANTWORT -> { Rede.antwort(p, n.a(), n.b()); return; }
+			case Netz.TEST -> { Testmodus.befehl(p, n.a(), n.b()); return; }
 			case Netz.ABBRUCH -> { Mission.abbrechen(p); return; }
 			default -> { }
 		}

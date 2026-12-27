@@ -61,7 +61,7 @@ public class Taeter extends Figur {
 	}
 
 	private boolean sieht(ServerPlayer p) {
-		if (p == null || !p.isAlive() || p.isSpectator()) return false;
+		if (Testmodus.an(Testmodus.UNSICHTBAR) || p == null || !p.isAlive() || p.isSpectator()) return false;
 		double d = distanceTo(p), weit = lage() == ALARM ? 40 : p.isCrouching() ? 12 : 26;
 		if (d > weit || !hasLineOfSight(p) || Wurf.verdeckt(getEyePosition(), p.getEyePosition())) return false;
 		Vec3 zu = p.getEyePosition().subtract(getEyePosition()).normalize();
@@ -71,7 +71,7 @@ public class Taeter extends Figur {
 	@Override protected void customServerAiStep() {
 		super.customServerAiStep();
 		if (!Mission.gehoert(this)) { discard(); return; }                   // Rest aus einem abgebrochenen Einsatz
-		if (!frei()) { getNavigation().stop(); return; }
+		if (!frei() || Testmodus.an(Testmodus.STARR)) { getNavigation().stop(); return; }
 		if (blind > 0) { if (--blind == 0) entityData.set(BLIND, false); gesehen = 0; if (blind % 14 == 0) { setYRot(getYRot() + random.nextInt(121) - 60); setYHeadRot(getYRot()); } return; }
 		ServerPlayer p = Mission.spieler(); if (pause > 0) pause--;
 		if (sieht(p)) {

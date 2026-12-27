@@ -68,7 +68,7 @@ public final class Schuetze {
 		if (Waffe.magazin(st) <= 0) {
 			welt.playSound(null, p.getX(), p.getEyeY(), p.getZ(), Clutch.TON_LEER, SoundSource.PLAYERS, 0.5f, 1f); laden(p); return;
 		}
-		st.set(Clutch.MAGAZIN, Waffe.magazin(st) - 1);
+		if (!Testmodus.an(Testmodus.MUNITION)) st.set(Clutch.MAGAZIN, Waffe.magazin(st) - 1);
 		RandomSource z = p.getRandom(); Vec3 von = p.getEyePosition(), blick = Vec3.directionFromRotation(n.pitch(), n.yaw());
 		float streu = w.streuung() * (n.zielt() ? w.ziel() : 1) * (p.isSprinting() ? 1.8f : p.isCrouching() ? 0.7f : 1);
 		DamageSource quelle = welt.damageSources().source(Clutch.SCHUSS, p); int zeichen = 0;
@@ -78,7 +78,7 @@ public final class Schuetze {
 			spur(welt, von.add(blick.scale(1.2)).add(0, -0.15, 0), t.ort, t);
 			if (t.wer == null) continue;
 			boolean kopf = t.ort.y > t.wer.getEyeY() - 0.22 && t.wer.getBbHeight() > 1;
-			if (t.wer.hurt(quelle, w.schaden() * (kopf ? 2.2f : 1))) zeichen = !t.wer.isAlive() ? Netz.AUS : Math.max(zeichen, kopf ? Netz.KOPF : Netz.TREFFER);
+			if (t.wer.hurt(quelle, w.schaden() * (kopf ? 2.2f : 1) * (Testmodus.an(Testmodus.STARK) ? 50 : 1))) zeichen = !t.wer.isAlive() ? Netz.AUS : Math.max(zeichen, kopf ? Netz.KOPF : Netz.TREFFER);
 		}
 		if (zeichen > 0) ServerPlayNetworking.send(p, new Netz.Zeichen(zeichen));
 		welt.playSound(null, p.getX(), p.getEyeY(), p.getZ(), w.ton(), SoundSource.PLAYERS, w.laut() > 20 ? 3f : 0.7f, 0.96f + z.nextFloat() * 0.08f);

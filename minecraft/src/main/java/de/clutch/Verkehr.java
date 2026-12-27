@@ -66,6 +66,7 @@ final class Verkehr {
 	private static void weg(Fahrzeug f) { List.copyOf(f.getPassengers()).forEach(e -> { if (e instanceof Passant) e.discard(); }); f.discard(); }
 	/** Der Spieler hat sich diesen Wagen genommen. */
 	static void genommen(Fahrzeug f) { fahrend.remove(f); if (f.parkplatz >= 0) { weg.add(f.parkplatz); geparkt.remove(f.parkplatz); f.parkplatz = -1; } }
+	static void raeumen() { fahrend.forEach(Verkehr::weg); fahrend.clear(); geparkt.values().forEach(Fahrzeug::discard); geparkt.clear(); }
 	static void leeren() { fahrend.clear(); geparkt.clear(); weg.clear(); }
 
 	/** Fluchtwagen, der von hier aus durch die Stadt rast. */

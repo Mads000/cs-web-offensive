@@ -10,6 +10,10 @@ WINDOWS
 4. Den Launcher öffnen, links neben SPIELEN das Profil "Clutch" wählen und starten.
 Neue Fassung? Einfach genauso noch einmal installieren. Dein Spielstand bleibt.
 
+TESTMODUS
+Im Hauptmenü auf "Testmodus" klicken, dann Taste J: unverwundbar, Geld, fliegen, Orte,
+Gegner, Missionen starten und skippen. Dein normaler Spielstand bleibt dabei unberührt.
+
 MAC UND LINUX
 Die kostenlose Modrinth App installieren (modrinth.com/app) und die Datei
 "Clutch für Mac und Linux.mrpack" damit öffnen.

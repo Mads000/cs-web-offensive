@@ -678,7 +678,7 @@ for mk in AUSWAHL:
 geh_frei = [(int(x), int(z)) for z, x in zip(*np.nonzero(geh & ~stra)) if FREI[V[EG, z, x]] and FREI[V[EG + 1, z, x]] and (x + z * 3) % 13 == 0]
 NAMEN = dict(de_altstadt='Altstadt', de_wald='Eulengrund', de_klinik='Alte Klinik', de_bad='Hallenbad', de_villa='Villa', park='Stadtpark', de_lager='Lagerhalle', de_labor='Wäscherei', sender='CLUTCH TV', de_bahnhof='Hauptbahnhof', de_bank='Stadtbank', de_wohn='Wohnviertel')
 LADEN = [dict(x=x + .5, z=z + .5, yaw=w, art=i % 4) for i, (x, z, w) in enumerate(LAEDEN) if FREI[V[EG, z, x]] and FREI[V[EG + 1, z, x]]]
-BANK = [[x + .5, EG + .3, z + .5, w] for x, z, w in BAENKE if 'bank_holz' in PAL[V[EG, z, x]] and FREI[V[EG + 1, z, x]]]
+BANK = [[x + .5, EG + .3, z + .5, (w + 180) % 360] for x, z, w in BAENKE if 'bank_holz' in PAL[V[EG, z, x]] and FREI[V[EG + 1, z, x]]]
 _l = [(x, EG, z) for x, z in geh_frei]; KLAPPEN = [list(m['plaetze'][m['raeume'][-1]][5]) for m in MIS]                  # Filmklappen: eine je großem Haus, der Rest weit verteilt
 while len(KLAPPEN) < 24: KLAPPEN.append(list(max(_l, key=lambda p: min(math.hypot(p[0] - k[0], p[2] - k[2]) for k in KLAPPEN))))
 STRASSEN = [dict(a=w['a'], b=w['b'], p=[[round(v * 10) for v in W2(p)] for i, p in enumerate(w['p']) if i % 2 == 0 or i == len(w['p']) - 1]) for w in D['wege'] if w['art'] == 'str' and len(w['p']) > 3]

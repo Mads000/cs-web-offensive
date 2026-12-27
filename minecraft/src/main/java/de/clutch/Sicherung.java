@@ -23,6 +23,7 @@ public class Sicherung extends SavedData {
 	static Sicherung von(MinecraftServer s) { return s.overworld().getDataStorage().computeIfAbsent(new Factory<>(Sicherung::new, Sicherung::laden, DataFixTypes.LEVEL), "clutch_stand"); }
 	static Profil profil(ServerPlayer p) { return von(p.server).profile.computeIfAbsent(p.getUUID(), u -> new Profil()); }
 
+	static void neu(ServerPlayer p) { von(p.server).profile.put(p.getUUID(), new Profil()); }
 	private static Sicherung laden(CompoundTag t, HolderLookup.Provider r) {
 		Sicherung s = new Sicherung(); s.uhr = t.getInt("uhr"); CompoundTag alle = t.getCompound("spieler");
 		for (String u : alle.getAllKeys()) if (alle.contains(u, Tag.TAG_COMPOUND)) {

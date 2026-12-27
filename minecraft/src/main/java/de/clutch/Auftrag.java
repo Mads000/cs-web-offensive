@@ -82,7 +82,7 @@ final class Auftrag extends Mission {
 	@Override void schritt() {
 		if (!laeuft()) return;
 		if (wer.getY() < Stadt.Y0 - 24) { verloren("clutch.verloren.weg"); return; }
-		if (fristBis >= 0 && zeit > fristBis) {
+		if (fristBis >= 0 && zeit > fristBis && !Testmodus.an(Testmodus.OHNE_ZEIT)) {
 			for (Ding d : dinge) if (d.echt && d.art() == Ding.KOFFER) { welt.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, d.getX(), d.getY() + 1, d.getZ(), 3, 1, 1, 1, 0); verloren("clutch.verloren.bombe"); return; }
 			verloren("clutch.verloren.uhr"); return;
 		}
@@ -90,6 +90,10 @@ final class Auftrag extends Mission {
 		seit++; offen.removeIf(this::erledigt);
 		if (offen.isEmpty() && seit > (schrittGesamt == 0 ? 60 : 10)) { naechster(); return; }
 		if (zeit % 5 == 0) stand(1);
+	}
+	@Override void ueberspringen() {
+		for (Entity e : List.copyOf(offen)) { if (e instanceof Fahrzeug f) f.getPassengers().forEach(Entity::discard); e.discard(); }
+		taeter.removeIf(t -> { if (t.frei()) { t.discard(); return true; } return false; }); naechster();
 	}
 	private boolean erledigt(Entity e) {
 		return switch (e) {

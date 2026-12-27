@@ -13,10 +13,11 @@ public class Titel extends Screen {
 	public Titel() { super(Stil.t("titel.unter")); }
 	@Override protected void init() {
 		int x = Math.max(18, width / 14), y = height / 2 - 14, b = 170;
-		addRenderableWidget(new Stil.Knopf(x, y, b, 34, Stil.t("titel.spielen"), true, () -> StadtWelt.starten(this)));
-		addRenderableWidget(new Stil.Knopf(x, y + 40, b, 20, Stil.t("titel.einstellungen"), false, () -> minecraftScreen(new Einstellungen(this))));
-		addRenderableWidget(new Stil.Knopf(x, y + 64, b, 20, Stil.t("titel.minecraft"), false, () -> { minecraft = true; minecraftScreen(new TitleScreen()); }));
-		addRenderableWidget(new Stil.Knopf(x, y + 88, b, 20, Stil.t("titel.ende"), false, () -> super.minecraft.stop()));
+		addRenderableWidget(new Stil.Knopf(x, y, b, 34, Stil.t("titel.spielen"), true, () -> StadtWelt.starten(this, false)));
+		addRenderableWidget(new Stil.Knopf(x, y + 40, b, 20, Stil.t("titel.test"), false, () -> StadtWelt.starten(this, true)));
+		addRenderableWidget(new Stil.Knopf(x, y + 64, b, 20, Stil.t("titel.einstellungen"), false, () -> minecraftScreen(new Einstellungen(this))));
+		addRenderableWidget(new Stil.Knopf(x, y + 88, b, 20, Stil.t("titel.minecraft"), false, () -> { minecraft = true; minecraftScreen(new TitleScreen()); }));
+		addRenderableWidget(new Stil.Knopf(x, y + 112, b, 20, Stil.t("titel.ende"), false, () -> super.minecraft.stop()));
 	}
 	private void minecraftScreen(Screen s) { super.minecraft.setScreen(s); }
 	@Override public void renderBackground(GuiGraphics g, int mx, int my, float t) {

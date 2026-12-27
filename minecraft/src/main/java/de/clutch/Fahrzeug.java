@@ -74,6 +74,7 @@ public class Fahrzeug extends Entity {
 	@Override public InteractionResult interact(Player p, InteractionHand h) {
 		if (h != InteractionHand.MAIN_HAND || p.isPassenger() || flucht) return InteractionResult.PASS;
 		if (!level().isClientSide) {
+			if (getFirstPassenger() instanceof Passant k && !Mission.im((ServerPlayer) p)) { Auftrag.funk((ServerPlayer) p, "clutch.rede.name." + Math.floorMod(k.getUUID().hashCode(), 30), "clutch.auto.nein." + random.nextInt(3)); return InteractionResult.CONSUME; }      // nur im Einsatz darf man Autos anfordern
 			if (getFirstPassenger() instanceof Passant k) { k.stopRiding(); Vec3 o = getDismountLocationForPassenger(k); k.teleportTo(o.x, o.y, o.z); k.ausgestiegen(); fahrt = null; tempo = 0; Auftrag.funk((ServerPlayer) p, "clutch.rede.name." + Math.floorMod(k.getUUID().hashCode(), 30), "clutch.auto.raus." + random.nextInt(4)); }
 			Verkehr.genommen(this); besitzer = (ServerPlayer) p; p.setYRot(getYRot()); p.startRiding(this);
 		}

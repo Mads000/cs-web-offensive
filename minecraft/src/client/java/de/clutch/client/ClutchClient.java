@@ -37,7 +37,7 @@ import java.util.UUID;
 public class ClutchClient implements ClientModInitializer {
 	private static final Netz.Profil LEER = new Netz.Profil(0, 0, 0, 0, 0, 0, 1, new int[Clutch.AUSWAHL.size() + Clutch.ZWEIT.size()], new int[Stadt.A.missionen().size()]);
 	static Netz.Stand stand = Netz.Stand.KEINER; static Netz.Profil profil = LEER; private static final Map<UUID, Integer> haeute = new HashMap<>();
-	static KeyMapping laden, rufen, menue, karte, messer, garage; private static boolean faehrt;
+	static KeyMapping laden, rufen, menue, karte, messer, garage, testen; /** Schalter des Testmodus, -1 außerhalb der Testwelt. */ static int test = -1; private static boolean faehrt;
 	/** Auftrag aus einem Bauplan (stand.mission = -1) oder null; letzter Funkspruch mit Restzeit. */
 	static Netz.Lage lage; static Netz.Funk funk; static int funkZeit, selfie;
 	static int takt, treffer, trefferArt;
@@ -74,7 +74,7 @@ public class ClutchClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		for (var b : de.clutch.Bloecke.ALLE) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(b, net.minecraft.client.renderer.RenderType.cutoutMipped());
-		laden = taste("laden", GLFW.GLFW_KEY_R); rufen = taste("rufen", GLFW.GLFW_KEY_G); menue = taste("menue", GLFW.GLFW_KEY_K); karte = taste("karte", GLFW.GLFW_KEY_M); messer = taste("messer", GLFW.GLFW_KEY_V); garage = taste("garage", GLFW.GLFW_KEY_H); Einstellungen.laden();
+		laden = taste("laden", GLFW.GLFW_KEY_R); rufen = taste("rufen", GLFW.GLFW_KEY_G); menue = taste("menue", GLFW.GLFW_KEY_K); karte = taste("karte", GLFW.GLFW_KEY_M); messer = taste("messer", GLFW.GLFW_KEY_V); garage = taste("garage", GLFW.GLFW_KEY_H); testen = taste("test", GLFW.GLFW_KEY_J); Einstellungen.laden();
 		EntityRendererRegistry.register(Clutch.TAETER, k -> new FigurRenderer<>(k, "taeter")); EntityRendererRegistry.register(Clutch.GEISEL, k -> new FigurRenderer<>(k, "skin"));
 		EntityRendererRegistry.register(Clutch.PASSANT, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.PUPPE, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.DING, DingRenderer::new); EntityRendererRegistry.register(Clutch.WURF, WurfRenderer::new); EntityRendererRegistry.register(Clutch.FAHRZEUG, FahrzeugRenderer::new); EntityRendererRegistry.register(Clutch.SCHEIBE, ScheibeRenderer::new);
 		for (var l : java.util.List.of(Clutch.AUSWAHL, Clutch.ZWEIT)) for (Waffe w : l) ItemProperties.register(w, Clutch.id("lack"), (s, welt, wer, n) -> s.getOrDefault(Clutch.LACK, 0) / 10f);
@@ -88,8 +88,10 @@ public class ClutchClient implements ClientModInitializer {
 			if (selfie > 0) { if (selfie-- == 60) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); else if (selfie == 25 && mc.player != null) { blende = 8; mc.player.playSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE, 1, 1.6f); } else if (selfie == 0) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); }
 			if (mc.player == null) return;
 			Hand.takt(mc.player); if (stadt()) MotorTon.takt(mc); boolean sitzt = mc.player.getVehicle() instanceof de.clutch.Fahrzeug; de.clutch.Fahrzeug.handbremse = sitzt && mc.screen == null && mc.options.keyJump.isDown();
-			if (sitzt != faehrt) { faehrt = sitzt; mc.options.setCameraType(sitzt ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON); if (sitzt) mc.player.setXRot(12); }
+			if (sitzt != faehrt) { faehrt = sitzt; mc.options.setCameraType(sitzt ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON); if (sitzt) { mc.player.setXRot(12); mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.yRotO = mc.player.getYRot(); } }
+			if (sitzt) nachfuehren(mc.player); if (stadt() && mc.options.tutorialStep != net.minecraft.client.tutorial.TutorialSteps.NONE) mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
 			while (garage.consumeClick()) if (sitzt) senden(Netz.HUPE, 0, 0); else if (stadt() && (stand.phase() == 0 || stand.mission() < 0 && lage != null && lage.neben())) mc.setScreen(new Garage());
+			while (testen.consumeClick()) if (test >= 0) mc.setScreen(new Testmenue());
 			while (laden.consumeClick()) senden(Netz.LADEN, 0, 0);
 			while (messer.consumeClick()) if (stand.phase() == 1) Hand.stechen(mc.player);
 			while (rufen.consumeClick()) senden(Netz.RUFEN, 0, 0);
@@ -99,6 +101,7 @@ public class ClutchClient implements ClientModInitializer {
 		});
 		ClientPreAttackCallback.EVENT.register(ClutchClient::abzug);
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Stand.TYP, (n, k) -> { stand = n; if (n.phase() == 0) lage = null; });
+		ClientPlayNetworking.registerGlobalReceiver(Netz.Pruefung.TYP, (n, k) -> test = n.an());
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Lage.TYP, (n, k) -> lage = n);
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Funk.TYP, (n, k) -> { funk = n; funkZeit = 90 + Stil.roh(n.text()).getString().length() * 2; k.player().playSound(Clutch.TON_LEER, 0.3f, 1.8f); });
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Punkt.TYP, (n, k) -> wegpunkt = new double[] { n.x(), n.z() });
@@ -107,9 +110,15 @@ public class ClutchClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Profil.TYP, (n, k) -> profil = n);
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Haut.TYP, (n, k) -> haeute.put(n.wer(), n.skin()));
 		ClientPlayNetworking.registerGlobalReceiver(Netz.Zeichen.TYP, (n, k) -> { if (n.art() == Netz.MENUE) menue(k.client()); else if (n.art() == Netz.SELFIE) { k.client().setScreen(null); selfie = 60; } else if (n.art() >= Netz.BLEND) blende = Math.max(blende, n.art() - Netz.BLEND + 20); else { treffer = 5; trefferArt = n.art(); } });
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { stand = Netz.Stand.KEINER; profil = LEER; haeute.clear(); wegpunkt = null; hinweis = null; lage = null; funk = null; });
+		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { stand = Netz.Stand.KEINER; profil = LEER; haeute.clear(); wegpunkt = null; hinweis = null; lage = null; funk = null; test = -1; });
 		HudRenderCallback.EVENT.register((g, z) -> Anzeige.malen(g));
 		WorldRenderEvents.LAST.register(Licht::welt);
+	}
+	private static float blick; private static int umsehen;
+	/** Beim Fahren dreht sich der Blick von selbst wieder nach vorn, wenn die Maus ruht. */
+	private static void nachfuehren(LocalPlayer p) {
+		float ab = net.minecraft.util.Mth.wrapDegrees(p.getYRot() - p.getVehicle().getYRot()); umsehen = Math.abs(net.minecraft.util.Mth.wrapDegrees(ab - blick)) > 0.6f ? 30 : Math.max(0, umsehen - 1); float v = Math.abs(((de.clutch.Fahrzeug) p.getVehicle()).tempo);
+		if (umsehen == 0 && v > 0.12f && !(p.getMainHandItem().getItem() instanceof Waffe && Minecraft.getInstance().options.keyAttack.isDown())) { float d = ab * 0.09f; p.setYRot(p.getYRot() - d); ab -= d; } blick = ab;
 	}
 	private static void menue(Minecraft mc) { if (stadt()) mc.setScreen(new Missionsmenue()); else mc.player.displayClientMessage(Stil.t("willkommen"), true); }
 

@@ -101,13 +101,22 @@ public class Mission {
 	void schritt() {
 		if (!laeuft()) return;
 		if (wer.getY() < Stadt.Y0 - 6) { Vec3 w = wagen(); wer.teleportTo(w.x, w.y, w.z); wer.resetFallDistance(); }
-		if (Math.hypot(wer.getX() - k.mitte()[0], wer.getZ() - k.mitte()[1]) > 130) { verloren("clutch.verloren.weg"); return; }
-		if (fristBis >= 0 && zeit > fristBis && !abgelaufen()) return;
+		if (Math.hypot(wer.getX() - k.mitte()[0], wer.getZ() - k.mitte()[1]) > 130 && !Testmodus.ist()) { verloren("clutch.verloren.weg"); return; }
+		if (fristBis >= 0 && zeit > fristBis && !Testmodus.an(Testmodus.OHNE_ZEIT) && !abgelaufen()) return;
 		boolean durch = switch (k.art()) {
 			case "geiseln" -> sicher >= gesamt; case "razzia" -> uebrig() == 0; case "beweise" -> frei >= gesamt && wer.position().distanceToSqr(wagen()) < 64; default -> sicher >= 1;
 		};
 		if (durch) { gewonnen(); return; }
 		if (zeit % 5 == 0) stand(1);
+	}
+	/** Testmodus: das nächste Ziel gilt als erledigt. */
+	void ueberspringen() {
+		switch (k.art()) {
+			case "geiseln" -> { for (Geisel g : List.copyOf(geiseln)) if (g.lage() != Geisel.SICHER) { if (g.lage() == Geisel.GEFESSELT) frei++; sicher++; geiseln.remove(g); g.discard(); return; } }
+			case "razzia" -> { for (Taeter t : taeter) if (t.frei()) { t.discard(); taeter.remove(t); return; } }
+			case "beweise" -> { for (Ding d : dinge) if (d.art() == Ding.BEWEIS) { nehmen(d); return; } Vec3 w = wagen(); wer.teleportTo(w.x, w.y, w.z); }
+			default -> sicher = 1;
+		}
 	}
 	/** Die Zeit ist um. Gibt false zurück, wenn der Einsatz damit verloren ist. */
 	private boolean abgelaufen() {
@@ -195,7 +204,7 @@ public class Mission {
 		if (ja) sagen(p, "clutch.ergibt", ChatFormatting.AQUA);
 	}
 	static void geraeusch(ServerPlayer p, int weit) {
-		if (!im(p)) { Leben.schreck(p.position(), weit); return; }
+		if (!im(p)) { Leben.schreck(p.position(), weit); return; } if (Testmodus.an(Testmodus.UNSICHTBAR)) return;
 		Taeter wer = null;
 		for (Taeter t : an.taeter) if (t.frei() && t.distanceToSqr(p) < weit * weit) { t.alarm(p.position()); wer = t; }
 		if (wer != null && weit > 20) alarm(wer);

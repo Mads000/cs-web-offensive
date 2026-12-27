@@ -45,7 +45,7 @@ public final class Werk {
 
 	private static final Gson G = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 	public static Path ordner() { return FabricLoader.getInstance().getGameDir().resolve("clutch").resolve("missionen"); }
-	static List<Werk> stadt() {
+	public static List<Werk> stadt() {
 		try (InputStreamReader r = new InputStreamReader(Stadt.datei("auftraege.json"), StandardCharsets.UTF_8)) { Werk[] l = G.fromJson(r, Werk[].class); for (Werk w : l) w.pruefen(); return List.of(l); }
 		catch (IOException e) { throw new IllegalStateException("Aufträge fehlen", e); }
 	}

@@ -12,6 +12,7 @@ public class Pause extends Screen {
 	@Override protected void init() {
 		int x = Math.max(18, width / 14), y = height / 2 - 62, b = 180; boolean einsatz = ClutchClient.stand.phase() != 0;
 		addRenderableWidget(new Stil.Knopf(x, y, b, 28, Stil.t("menue.weiter"), true, this::onClose));
+		if (ClutchClient.test >= 0) addRenderableWidget(new Stil.Knopf(x + b + 8, y, 130, 28, Stil.t("titel.test"), false, () -> minecraft.setScreen(new Testmenue())));
 		addRenderableWidget(new Stil.Knopf(x, y + 34, b, 20, Stil.t("menue.missionen"), false, () -> minecraft.setScreen(new Missionsmenue())));
 		addRenderableWidget(new Stil.Knopf(x, y + 58, b, 20, Stil.t("menue.karte"), false, () -> minecraft.setScreen(new Stadtkarte())));
 		addRenderableWidget(new Stil.Knopf(x, y + 82, b, 20, Stil.t(einsatz ? "menue.abbruch" : "menue.heim"), false, () -> { ClutchClient.senden(einsatz ? Netz.ABBRUCH : Netz.HEIM, 0, 0); onClose(); }));

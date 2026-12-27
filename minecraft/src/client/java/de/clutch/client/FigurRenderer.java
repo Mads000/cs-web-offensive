@@ -25,7 +25,9 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 		super.render(e, yaw, t, p, b, licht);
 		if (hh == Figur.MUSIK) gitarre(e, t, p, b, licht);
 		if (e instanceof Passant k && (k.rolle() == Passant.GEBER || k.rolle() == Passant.PERSON) && ClutchClient.stand.phase() == 0 | k.rolle() == Passant.PERSON) {      // Ausrufezeichen über Leuten, die etwas wollen
-			p.pushPose(); p.translate(0, 2.55 + net.minecraft.util.Mth.sin((e.tickCount + t) * 0.12f) * 0.08, 0); p.mulPose(entityRenderDispatcher.cameraOrientation()); p.scale(0.08f, -0.08f, 0.08f); var f = getFont(); f.drawInBatch("!", -f.width("!") / 2f, -8, 0xFFFFC94A, false, p.last().pose(), b, net.minecraft.client.gui.Font.DisplayMode.NORMAL, 0xB0101418, 0xF000F0); p.popPose();
+			p.pushPose(); p.translate(0, 2.4 + net.minecraft.util.Mth.sin((e.tickCount + t) * 0.12f) * 0.08, 0); p.mulPose(com.mojang.math.Axis.YP.rotationDegrees((e.tickCount + t) * 3)); var d = Minecraft.getInstance().getBlockRenderer(); float[][] teile = { { 0, 0.09f }, { 0.15f, 0.36f } };
+			for (float[] q : teile) { p.pushPose(); p.translate(-0.06, q[0], -0.06); p.scale(0.12f, q[1], 0.12f); d.renderSingleBlock(net.minecraft.world.level.block.Blocks.YELLOW_CONCRETE.defaultBlockState(), p, b, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY); p.popPose(); }
+			p.popPose();
 		}
 	}
 	/** Gitarre aus kleinen Blöcken quer vor dem Bauch. */

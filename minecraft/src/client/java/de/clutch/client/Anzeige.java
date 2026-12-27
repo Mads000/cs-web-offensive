@@ -51,6 +51,7 @@ final class Anzeige {
 		if (ClutchClient.stand.phase() == 1) { if (ClutchClient.stand.mission() < 0) werk(g, f, ClutchClient.stand, b, h); else auftrag(g, f, ClutchClient.stand, b, h); }
 		if (p.getVehicle() instanceof de.clutch.Fahrzeug a) { Component c = Component.literal("" + Math.round(Math.abs(a.tempo) * 88)); int x = b / 2 - 40, y = h - 52; Stil.kasten(g, x, y, 80, 28, 0xA0101418); Stil.gross(g, f, c, x + 34 - f.width(c) * 2, y + 7, 2, Stil.TEXT); g.drawString(f, "km/h", x + 42, y + 14, Stil.MATT); g.fill(x, y + 26, x + Math.round(74 * Math.min(1, Math.abs(a.tempo) / a.typ().spitze())), y + 28, Stil.AKZENT); }
 		for (var a : p.clientLevel.getEntitiesOfClass(de.clutch.Fahrzeug.class, p.getBoundingBox().inflate(190), a -> a.leben() < 100 && a.getFirstPassenger() instanceof de.clutch.Passant)) { int x = b / 2 - 60; g.drawCenteredString(f, Stil.t("flucht.wagen"), b / 2, 40, 0xFFFF6040); Stil.kasten(g, x, 51, 120, 6, 0xC0101418); g.fill(x + 1, 52, x + 1 + 118 * a.leben() / 100, 56, 0xFFFF6040); break; }
+		if (ClutchClient.test >= 0) { Component c = Stil.t("test.marke", name(ClutchClient.testen)); int br = f.width(c) + 14; Stil.kasten(g, b - 8 - br, 110, br, 16, 0xA0101418); g.drawString(f, c, b - 1 - br, 114, Stil.GELB); }
 		if (stadt) { geld(g, f, b); funk(g, f, b, h); }
 	}
 	private static void waffe(GuiGraphics g, Font f, LocalPlayer p, ItemStack st, Waffe w, int b, int h) {

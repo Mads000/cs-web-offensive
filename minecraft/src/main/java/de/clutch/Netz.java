@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /** Nachrichten zwischen Spieler und Server. */
 public final class Netz {
-	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11, ANTWORT = 12, AUTO = 13, AUSSTEIGEN = 14, HUPE = 15;      // Aktion
+	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11, ANTWORT = 12, AUTO = 13, AUSSTEIGEN = 14, HUPE = 15, TEST = 16;      // Aktion
 	public static final int MENUE = 0, TREFFER = 1, KOPF = 2, AUS = 3, SELFIE = 4, BLEND = 100;                                                                    // Zeichen
 
 	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> typ(String n) { return new CustomPacketPayload.Type<>(Clutch.id(n)); }
@@ -25,7 +25,7 @@ public final class Netz {
 	}
 	public record Aktion(int art, int a, int b) implements CustomPacketPayload {
 		public static final Type<Aktion> TYP = typ("aktion");
-		public static final StreamCodec<RegistryFriendlyByteBuf, Aktion> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Aktion::art, ByteBufCodecs.VAR_INT, Aktion::a, ByteBufCodecs.VAR_INT, Aktion::b, Aktion::new);
+		public static final StreamCodec<RegistryFriendlyByteBuf, Aktion> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Aktion::art, ByteBufCodecs.VAR_INT, Aktion::a, ByteBufCodecs.INT, Aktion::b, Aktion::new);
 		@Override public Type<Aktion> type() { return TYP; }
 	}
 	/** Stand der Mission fürs Bild: phase 0 = keine, 1 = läuft, 2 = vorbei; frist = Sekunden oder -1; arbeit = Fortschritt beim Entschärfen in Prozent; x, z = Einsatzwagen. */
@@ -77,6 +77,12 @@ public final class Netz {
 		public static final Type<Gespraech> TYP = typ("gespraech");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Gespraech> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Gespraech::figur, ComponentSerialization.STREAM_CODEC, Gespraech::name, ComponentSerialization.STREAM_CODEC, Gespraech::text, ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list()), Gespraech::wahl, Gespraech::new);
 		@Override public Type<Gespraech> type() { return TYP; }
+	}
+	/** Schalter des Testmodus, -1 außerhalb der Testwelt. */
+	public record Pruefung(int an) implements CustomPacketPayload {
+		public static final Type<Pruefung> TYP = typ("pruefung");
+		public static final StreamCodec<RegistryFriendlyByteBuf, Pruefung> CODEC = StreamCodec.composite(ByteBufCodecs.INT, Pruefung::an, Pruefung::new);
+		@Override public Type<Pruefung> type() { return TYP; }
 	}
 	/** Setzt dem Spieler einen Wegpunkt. */
 	public record Punkt(int x, int z) implements CustomPacketPayload {

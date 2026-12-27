@@ -36,6 +36,8 @@ final class Leben {
 		feste = l; da.values().forEach(net.minecraft.world.entity.Entity::discard); da.clear();
 	}
 	static boolean kennt(net.minecraft.world.entity.Entity e) { return da.containsValue(e) || klappen.contains(e); }
+	/** Alle Aufträge der Stadt, für den Testmodus. */
+	static List<Werk> auftraege() { if (stadtauftraege == null) stadtauftraege = Werk.stadt(); return stadtauftraege; }
 	static List<Fest> geber() { return feste.stream().filter(f -> f.rolle == Passant.GEBER).toList(); }
 	static Fest naechsterGeber(ServerPlayer p) { Fest n = null; var f = Sicherung.profil(p).werke; for (Fest g : geber()) if (!f.containsKey(g.werk.id) && (n == null || p.distanceToSqr(g.x, g.y, g.z) < p.distanceToSqr(n.x, n.y, n.z))) n = g; return n; }
 
@@ -100,8 +102,9 @@ final class Leben {
 		passanten.removeIf(k -> { if (k.isRemoved()) return true; ServerPlayer n = naechster(w, k.position()); if (n == null || n.distanceToSqr(k) > 90 * 90 || Mission.fern(n)) { k.discard(); return true; } return false; });
 		RandomSource z = w.random; List<ServerPlayer> alle = w.players(); if (alle.isEmpty()) return;
 		ServerPlayer p = alle.get(z.nextInt(alle.size()));
-		if (t % 10 == 0) Verkehr.takt(w, p, Sicherung.von(s).uhr == 2);
-		if (Mission.fern(p)) { if (!da.isEmpty()) { da.values().forEach(net.minecraft.world.entity.Entity::discard); da.clear(); } return; }
+		if (Testmodus.an(Testmodus.OHNE_AUTOS)) Verkehr.raeumen(); else Verkehr.takt(w, p, Sicherung.von(s).uhr == 2);
+		if (Testmodus.an(Testmodus.OHNE_LEUTE)) { passanten.forEach(net.minecraft.world.entity.Entity::discard); passanten.clear(); }
+		if (Mission.fern(p) || Testmodus.an(Testmodus.OHNE_LEUTE)) { if (!da.isEmpty()) { da.values().forEach(net.minecraft.world.entity.Entity::discard); da.clear(); } return; }
 		festePlaetze(w, p);
 		if (passanten.size() < (Sicherung.von(s).uhr == 2 ? LEUTE / 2 : LEUTE)) for (int i = 0; i < 12; i++) {
 			int[] o = Stadt.A.gehweg().get(z.nextInt(Stadt.A.gehweg().size())); double d = Math.hypot(o[0] - p.getX(), o[2] - p.getZ()); BlockPos b = Stadt.platz(o);
