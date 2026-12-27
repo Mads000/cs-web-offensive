@@ -1,6 +1,7 @@
 package de.clutch.client;
 
 import de.clutch.Clutch;
+import de.clutch.Granate;
 import de.clutch.Netz;
 import de.clutch.Stadt;
 import de.clutch.Waffe;
@@ -34,13 +35,15 @@ final class Anzeige {
 		int x = (int) ((jetzt / 6) % 110) - 30; g.fill(b / 2 - 40 + Mth.clamp(x, 0, 80), h / 2 + 16, b / 2 - 40 + Mth.clamp(x + 30, 0, 80), h / 2 + 17, d | Stil.AKZENT & 0xFFFFFF);
 	}
 	static void malen(GuiGraphics g) {
-		Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; if (!ClutchClient.bedeckt) anzeigen(g, mc, p); if (p != null && ClutchClient.stadt()) { g.flush(); Stil.alphaAn(); einblenden(g, mc); }
+		Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; if (!ClutchClient.bedeckt) { sicht(g, mc); anzeigen(g, mc, p); } if (p != null && ClutchClient.stadt()) { g.flush(); Stil.alphaAn(); einblenden(g, mc); }
 	}
 	private static void anzeigen(GuiGraphics g, Minecraft mc, LocalPlayer p) {
 		if (p == null || mc.options.hideGui || mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) return;
 		Font f = mc.font; int b = g.guiWidth(), h = g.guiHeight(); boolean stadt = ClutchClient.stadt() && !p.isSpectator(); ItemStack st = p.getMainHandItem(); Stil.alphaAn();
 		if (stadt) { leben(g, f, p, h); tasten(g, f, mc, p, b, h); minimap(g, f, p, b); kompass(g, f, p, b); }
-		if (st.getItem() instanceof Waffe w) waffe(g, f, p, st, w, b, h); else if (stadt) g.drawString(f, Stil.t("haende"), b - 10 - f.width(Stil.t("haende")), h - 38, Stil.MATT);
+		visier(g, p, st, b, h); granaten(g, f, p, b, h);
+		if (st.getItem() instanceof Granate || st.getItem() instanceof de.clutch.Messer) { Component c = st.getHoverName(); g.drawString(f, c, b - 10 - f.width(c), h - 38, Stil.TEXT); }
+		else if (st.getItem() instanceof Waffe w) waffe(g, f, p, st, w, b, h); else if (stadt) g.drawString(f, Stil.t("haende"), b - 10 - f.width(Stil.t("haende")), h - 38, Stil.MATT);
 		if (ClutchClient.treffer > 0) {
 			int x = b / 2, y = h / 2, c = ClutchClient.trefferArt == Netz.AUS ? 0xFFFF4040 : ClutchClient.trefferArt == Netz.KOPF ? Stil.GELB : 0xFFFFFFFF;
 			for (int i = 3; i < 7; i++) { g.fill(x - i - 1, y - i - 1, x - i, y - i, c); g.fill(x + i - 1, y - i - 1, x + i, y - i, c); g.fill(x - i - 1, y + i - 1, x - i, y + i, c); g.fill(x + i - 1, y + i - 1, x + i, y + i, c); }
@@ -52,6 +55,25 @@ final class Anzeige {
 		g.drawString(f, st.getHoverName(), x + 8, y + 5, Stil.TEXT); Component c = laedt ? Stil.t("laedt") : Component.literal("" + m);
 		if (laedt) { g.drawString(f, c, x + 8, y + 18, 0xFFFF6040); g.fill(x + 60, y + 21, x + 108, y + 23, Stil.RAND); g.fill(x + 60, y + 21, x + 60 + Math.round(48 * (1 - p.getCooldowns().getCooldownPercent(w, 0))), y + 23, Stil.GELB); }
 		else { Stil.gross(g, f, c, x + 8, y + 15, 1.6f, m * 4 <= w.w.magazin() ? 0xFFFF6040 : Stil.GELB); g.drawString(f, "/ " + Waffe.reserve(st), x + 14 + Math.round(f.width(c) * 1.6f), y + 19, Stil.MATT); }
+	}
+	/** Leuchtpunkt beim Zielen, beim Scharfschützengewehr der Blick durchs Fernrohr. */
+	private static void visier(GuiGraphics g, LocalPlayer p, ItemStack st, int b, int h) {
+		if (!ClutchClient.angelegt()) return; int x = b / 2, y = h / 2;
+		if (!Hand.fernrohr(st)) { g.fill(x - 1, y - 1, x + 1, y + 1, 0xFFFF3A2A); return; }
+		if (Hand.ziel() < 0.85f) return; float r = h * 0.46f;
+		for (int i = 0; i < h; i++) { float d = i + 0.5f - h / 2f, w = Math.abs(d) < r ? Mth.sqrt(r * r - d * d) : 0; int l = Math.round(b / 2f - w), k = Math.round(b / 2f + w); g.fill(0, i, l, i + 1, 0xFF050607); g.fill(k, i, b, i + 1, 0xFF050607); if (w > 0) { g.fill(l, i, l + 3, i + 1, 0x90050607); g.fill(k - 3, i, k, i + 1, 0x90050607); } }
+		int q = Math.round(r); g.fill(x - q, y, x - 6, y + 1, 0xE0101010); g.fill(x + 6, y, x + q, y + 1, 0xE0101010); g.fill(x, y - q, x + 1, y - 6, 0xE0101010); g.fill(x, y + 6, x + 1, y + q, 0xE0101010); for (int i = 1; i < 5; i++) { g.fill(x - 3, y + i * q / 6, x + 4, y + i * q / 6 + 1, 0xC0101010); } g.fill(x, y, x + 1, y + 1, 0xFFFF3A2A);
+	}
+	/** Plätze 4 bis 6: wie viele Granaten noch da sind. */
+	private static void granaten(GuiGraphics g, Font f, LocalPlayer p, int b, int h) {
+		if (!ClutchClient.stadt()) return;
+		for (int i = 0; i < 3; i++) { ItemStack s = p.getInventory().getItem(3 + i); boolean an = p.getInventory().selected == 3 + i; int x = b - 124 + i * 40, y = h - 76; Stil.kasten(g, x, y, 36, 20, an ? 0xD0D9623A : 0xA0101418); if (!s.isEmpty()) g.renderItem(s, x + 1, y + 2); g.drawString(f, "" + s.getCount(), x + 21, y + 6, s.isEmpty() ? 0xFF606870 : Stil.TEXT); }
+	}
+	/** Weißes Bild nach einer Blendgranate, graues mitten im Rauch. */
+	static void sicht(GuiGraphics g, Minecraft mc) {
+		int b = g.guiWidth(), h = g.guiHeight(); if (mc.level == null) return; var auge = mc.gameRenderer.getMainCamera().getPosition();
+		for (var e : mc.level.getEntitiesOfClass(de.clutch.Wurf.class, new net.minecraft.world.phys.AABB(auge, auge).inflate(6), de.clutch.Wurf::istWolke)) { double d = e.position().add(0, 1.4, 0).distanceTo(auge); int a = (int) (Mth.clamp(1.5 - d / 3.4, 0, 0.93) * e.dichte(0) * 255); if (a > 3) g.fill(0, 0, b, h, a << 24 | 0xB4B8BC); }
+		if (ClutchClient.blende > 0) { int a = (int) (Math.min(1, ClutchClient.blende / 45) * 255); if (a > 3) g.fill(0, 0, b, h, a << 24 | 0xFFFFFF); }
 	}
 	private static void leben(GuiGraphics g, Font f, LocalPlayer p, int h) {
 		float v = p.getHealth() / p.getMaxHealth(); int x = 8, y = h - 46; Stil.kasten(g, x, y, 116, 26, 0xA0101418); g.fill(x, y, x + 2, y + 26, v > 0.35f ? Stil.GRUEN : 0xFFE04040); int n = Math.max(1, Mth.ceil(p.getHealth() * 5));
@@ -96,8 +118,9 @@ final class Anzeige {
 		List<Taste> l = new ArrayList<>(); boolean waffe = p.getMainHandItem().getItem() instanceof Waffe, einsatz = ClutchClient.stand.phase() == 1;
 		l.add(new Taste(Component.literal(taste(o.keyUp) + taste(o.keyLeft) + taste(o.keyDown) + taste(o.keyRight)), Stil.t("taste.laufen"))); l.add(new Taste(name(o.keySprint), Stil.t("taste.rennen")));
 		if (waffe) { l.add(new Taste(name(o.keyAttack), Stil.t("taste.schiessen"))); l.add(new Taste(name(o.keyUse), Stil.t("taste.zielen"))); l.add(new Taste(name(ClutchClient.laden), Stil.t("taste.laden"))); }
-		if (einsatz) { l.add(new Taste(name(ClutchClient.rufen), Stil.t("taste.rufen"))); l.add(new Taste(name(o.keyShift), Stil.t("taste.schleichen"))); }
-		l.add(new Taste(Component.literal("1-3"), Stil.t("taste.waffe"))); l.add(new Taste(name(ClutchClient.karte), Stil.t("taste.karte"))); if (!einsatz) l.add(new Taste(name(ClutchClient.menue), Stil.t("taste.missionen")));
+		if (p.getMainHandItem().getItem() instanceof Granate) l.add(new Taste(name(o.keyAttack), Stil.t("taste.werfen")));
+		if (einsatz) { l.add(new Taste(name(ClutchClient.rufen), Stil.t("taste.rufen"))); l.add(new Taste(name(ClutchClient.messer), Stil.t("taste.messer.kurz"))); l.add(new Taste(name(o.keyShift), Stil.t("taste.schleichen"))); }
+		l.add(new Taste(Component.literal("1-2"), Stil.t("taste.waffe"))); l.add(new Taste(Component.literal("4-6"), Stil.t("taste.granate"))); l.add(new Taste(name(ClutchClient.karte), Stil.t("taste.karte"))); if (!einsatz) l.add(new Taste(name(ClutchClient.menue), Stil.t("taste.missionen")));
 		int breit = -12; for (Taste t : l) breit += Math.max(13, f.width(t.k) + 6) + 4 + f.width(t.was) + 12;
 		float s = Math.min(1, (b - 12f) / breit); g.fill(0, h - 17, b, h, 0x90101418); g.pose().pushPose(); g.pose().translate((b - breit * s) / 2, h - 8.5f - 6.5f * s, 0); g.pose().scale(s, s, 1); int x = 0; for (Taste t : l) x += Stil.taste(g, f, t.k, t.was, x, 0) + 12; g.pose().popPose();
 	}

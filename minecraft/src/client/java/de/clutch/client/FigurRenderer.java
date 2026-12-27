@@ -29,6 +29,7 @@ class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<
 		@Override public void setupAnim(T e, float gang, float weite, float alter, float kopfY, float kopfX) {
 			super.setupAnim(e, gang, weite, alter, kopfY, kopfX);
 			if (e.ergeben()) { rightArm.xRot = leftArm.xRot = -2.9f; rightArm.zRot = 0.35f; leftArm.zRot = -0.35f; rightArm.yRot = leftArm.yRot = 0; }
+			else if (e instanceof de.clutch.Taeter t && t.geblendet()) { rightArm.xRot = leftArm.xRot = -2.1f; rightArm.yRot = -0.5f; leftArm.yRot = 0.5f; rightArm.zRot = leftArm.zRot = 0; head.xRot = body.xRot + 0.35f; hat.copyFrom(head); }
 			else if (e.gefesselt()) { rightArm.xRot = leftArm.xRot = 0.75f; rightArm.zRot = -0.35f; leftArm.zRot = 0.35f; rightArm.yRot = leftArm.yRot = 0; }
 			rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm);
 		}

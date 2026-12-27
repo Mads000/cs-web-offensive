@@ -26,12 +26,14 @@ import java.util.function.Predicate;
 
 /** Schießen und Nachladen, komplett auf dem Server. */
 public final class Schuetze {
-	private static final class Lage { int naechster, fertig; ItemStack laedt; }
+	private static final class Lage { int naechster, beginn, fertig, stufe, fehlt; ItemStack laedt; }
 	private static final Map<UUID, Lage> LAGE = new HashMap<>();
 	private static final double WEITE = 96;
 
 	static void leeren() { LAGE.clear(); }
 	private static Lage lage(ServerPlayer p) { return LAGE.computeIfAbsent(p.getUUID(), u -> new Lage()); }
+
+	static void abbrechen(ServerPlayer p) { Lage l = lage(p); if (l.laedt != null) { l.laedt.remove(Clutch.LAEDT); l.laedt = null; } }
 
 	static void takt(MinecraftServer s) {
 		int jetzt = s.getTickCount();
@@ -39,20 +41,23 @@ public final class Schuetze {
 			Lage l = LAGE.get(p.getUUID());
 			if (l == null || l.laedt == null) continue;
 			ItemStack st = p.getMainHandItem();
-			if (st != l.laedt) { l.laedt = null; continue; }                  // Waffe gewechselt: Nachladen bricht ab
+			if (st != l.laedt) { l.laedt.remove(Clutch.LAEDT); l.laedt = null; continue; }                  // Waffe gewechselt: Nachladen bricht ab
+			Waffe w = (Waffe) st.getItem(); int seit = jetzt - l.beginn; float f = (float) seit / (l.fertig - l.beginn);
+			if (w.einzeln()) { if (l.stufe < l.fehlt && seit >= 12 + 9 * l.stufe) { l.stufe++; fuellen(st, 1); ton(p, Clutch.TON_MAGREIN, 1.35f); } }
+			else if (l.stufe < 3 && f >= new float[] { 0.2f, 0.52f, 0.8f }[l.stufe]) { ton(p, l.stufe == 0 ? Clutch.TON_MAGRAUS : l.stufe == 1 ? Clutch.TON_MAGREIN : Clutch.TON_VERSCHLUSS, 1); l.stufe++; }
 			if (jetzt < l.fertig) continue;
-			l.laedt = null;
-			int n = Math.min(((Waffe) st.getItem()).w.magazin() - Waffe.magazin(st), Waffe.reserve(st));
-			st.set(Clutch.MAGAZIN, Waffe.magazin(st) + n); st.set(Clutch.RESERVE, Waffe.reserve(st) - n);
+			st.remove(Clutch.LAEDT); l.laedt = null; if (w.einzeln()) ton(p, Clutch.TON_VERSCHLUSS, 1); fuellen(st, 999);
 		}
 	}
+
+	private static void ton(ServerPlayer p, net.minecraft.sounds.SoundEvent t, float hoch) { p.level().playSound(null, p.getX(), p.getY() + 1, p.getZ(), t, SoundSource.PLAYERS, 0.6f, hoch); }
+	private static void fuellen(ItemStack st, int n) { n = Math.min(n, Waffe.fehlt(st)); st.set(Clutch.MAGAZIN, Waffe.magazin(st) + n); st.set(Clutch.RESERVE, Waffe.reserve(st) - n); }
 
 	static void laden(ServerPlayer p) {
 		ItemStack st = p.getMainHandItem(); Lage l = lage(p);
 		if (!(st.getItem() instanceof Waffe w) || l.laedt != null || Waffe.magazin(st) >= w.w.magazin() || Waffe.reserve(st) <= 0) return;
-		l.laedt = st; l.fertig = p.server.getTickCount() + w.w.laden();
-		p.getCooldowns().addCooldown(w, w.w.laden());
-		p.level().playSound(null, p.getX(), p.getY(), p.getZ(), Clutch.TON_LADEN, SoundSource.PLAYERS, 0.6f, 1f);
+		int dauer = w.ladezeit(Waffe.fehlt(st)); l.laedt = st; l.stufe = 0; l.fehlt = Waffe.fehlt(st); l.beginn = p.server.getTickCount(); l.fertig = l.beginn + dauer;
+		st.set(Clutch.LAEDT, dauer); p.getCooldowns().addCooldown(w, dauer);
 	}
 
 	static void schuss(ServerPlayer p, Netz.Schuss n) {

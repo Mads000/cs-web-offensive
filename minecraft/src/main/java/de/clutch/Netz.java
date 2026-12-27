@@ -9,8 +9,8 @@ import java.util.UUID;
 
 /** Nachrichten zwischen Spieler und Server. */
 public final class Netz {
-	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9;      // Aktion
-	public static final int MENUE = 0, TREFFER = 1, KOPF = 2, AUS = 3;                                                                    // Zeichen
+	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11;      // Aktion
+	public static final int MENUE = 0, TREFFER = 1, KOPF = 2, AUS = 3, BLEND = 100;                                                                    // Zeichen
 
 	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> typ(String n) { return new CustomPacketPayload.Type<>(Clutch.id(n)); }
 

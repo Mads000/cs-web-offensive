@@ -1,5 +1,8 @@
 package de.clutch;
 
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -17,14 +20,20 @@ import net.minecraft.world.phys.Vec3;
 public class Taeter extends Figur {
 	public static final int RUHIG = 0, ALARM = 1, ERGEBEN = 2, GEFESSELT = 3;
 	boolean wache;                       // bewacht eine Geisel und verlässt den Raum nicht
+	boolean leise;                       // von hinten mit dem Messer erwischt, macht keinen Lärm
 	boolean boss;                        // gibt angeschlagen auf, statt umzufallen
 	private Vec3 spur;                   // zuletzt gesehen oder gehört
-	private int gesehen, pause, salve, warten = 40, gerufen;
+	private static final EntityDataAccessor<Boolean> BLIND = SynchedEntityData.defineId(Taeter.class, EntityDataSerializers.BOOLEAN);
+	private int blind, gesehen, pause, salve, warten = 40, gerufen;
 
 	public Taeter(EntityType<? extends Taeter> t, Level w) { super(t, w); }
 	@Override public boolean ergeben() { return lage() == ERGEBEN; }
 	@Override public boolean gefesselt() { return lage() == GEFESSELT; }
 	@Override public String hinweis() { return lage() == ERGEBEN ? "clutch.taste.festnehmen" : null; }
+	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(BLIND, false); }
+	/** Von einer Blendgranate getroffen: hält sich die Augen zu. */
+	public boolean geblendet() { return entityData.get(BLIND); }
+	void blenden(int takte) { if (frei()) { blind = Math.max(blind, takte); entityData.set(BLIND, true); getNavigation().stop(); } }
 	boolean frei() { return isAlive() && lage() < ERGEBEN; }
 	void bewaffnen(Waffe w) { setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(w)); setDropChance(EquipmentSlot.MAINHAND, 0); }
 
@@ -35,6 +44,7 @@ public class Taeter extends Figur {
 	boolean rufen(ServerPlayer p) {
 		if (!frei()) return false;
 		float mut = lage() == RUHIG ? 0.6f : 0.25f;                          // überrascht gibt er eher auf
+		if (blind > 0) mut += 0.45f;
 		if (getHealth() < getMaxHealth() * 0.6f) mut += 0.35f;
 		if (Mission.mutlos()) mut += 0.2f;
 		mut += 0.12f * gerufen++;                                             // dranbleiben hilft
@@ -42,7 +52,7 @@ public class Taeter extends Figur {
 		if (random.nextFloat() >= mut) { alarm(p.position()); return false; }
 		aufgeben(); return true;
 	}
-	private void aufgeben() { entityData.set(LAGE, ERGEBEN); setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY); getNavigation().stop(); }
+	private void aufgeben() { entityData.set(LAGE, ERGEBEN); entityData.set(BLIND, false); setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY); getNavigation().stop(); }
 
 	@Override protected InteractionResult mobInteract(Player p, InteractionHand h) {
 		if (lage() != ERGEBEN || h != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
@@ -53,7 +63,7 @@ public class Taeter extends Figur {
 	private boolean sieht(ServerPlayer p) {
 		if (p == null || !p.isAlive() || p.isSpectator()) return false;
 		double d = distanceTo(p), weit = lage() == ALARM ? 40 : p.isCrouching() ? 12 : 26;
-		if (d > weit || !hasLineOfSight(p)) return false;
+		if (d > weit || !hasLineOfSight(p) || Wurf.verdeckt(getEyePosition(), p.getEyePosition())) return false;
 		Vec3 zu = p.getEyePosition().subtract(getEyePosition()).normalize();
 		return d < 2.5 || Vec3.directionFromRotation(0, getYHeadRot()).dot(zu) > (lage() == ALARM ? -0.2 : 0.35);
 	}
@@ -62,6 +72,7 @@ public class Taeter extends Figur {
 		super.customServerAiStep();
 		if (!Mission.gehoert(this)) { discard(); return; }                   // Rest aus einem abgebrochenen Einsatz
 		if (!frei()) { getNavigation().stop(); return; }
+		if (blind > 0) { if (--blind == 0) entityData.set(BLIND, false); gesehen = 0; if (blind % 14 == 0) { setYRot(getYRot() + random.nextInt(121) - 60); setYHeadRot(getYRot()); } return; }
 		ServerPlayer p = Mission.spieler(); if (pause > 0) pause--;
 		if (sieht(p)) {
 			getLookControl().setLookAt(p, 40, 40); spur = p.position(); gesehen++;
@@ -102,7 +113,7 @@ public class Taeter extends Figur {
 
 	@Override public boolean hurt(DamageSource q, float m) {
 		if (boss && !level().isClientSide && getHealth() - m < 6) { if (frei()) { aufgeben(); setHealth(6); Mission.bossGibtAuf(); } return false; }
-		boolean r = super.hurt(q, m);
+		boolean r = super.hurt(q, m); if (leise) return r;
 		if (r && !level().isClientSide && q.getEntity() != null) alarm(q.getEntity().position());
 		return r;
 	}

@@ -21,6 +21,11 @@ public class Waffe extends Item {
 
 	public Waffe(Werte w, Properties p) { super(p); this.w = w; }
 
+	/** Die Breacher wird Patrone für Patrone geladen, alle anderen tauschen das Magazin. */
+	public boolean einzeln() { return this == Clutch.BREACHER; }
+	public int ladezeit(int fehlt) { return einzeln() ? 14 + 9 * fehlt : w.laden; }
+	public static int fehlt(ItemStack s) { return s.getItem() instanceof Waffe w ? Math.min(w.w.magazin - magazin(s), reserve(s)) : 0; }
+
 	public static int magazin(ItemStack s) { return s.getOrDefault(Clutch.MAGAZIN, 0); }
 	public static int reserve(ItemStack s) { return s.getOrDefault(Clutch.RESERVE, 0); }
 

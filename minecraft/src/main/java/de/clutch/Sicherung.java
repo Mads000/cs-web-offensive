@@ -27,7 +27,8 @@ public class Sicherung extends SavedData {
 		Sicherung s = new Sicherung(); s.uhr = t.getInt("uhr"); CompoundTag alle = t.getCompound("spieler");
 		for (String u : alle.getAllKeys()) if (alle.contains(u, Tag.TAG_COMPOUND)) {
 			CompoundTag c = alle.getCompound(u); Profil p = new Profil(); p.waffe = grenze(c.getInt("waffe"), Clutch.AUSWAHL.size()); p.zweit = grenze(c.getInt("zweit"), Clutch.ZWEIT.size()); p.skin = grenze(c.getInt("skin"), Clutch.SKINS);
-			fuellen(c.getIntArray("lack"), p.lack); fuellen(c.getIntArray("best"), p.best); for (int i = 0; i < p.lack.length; i++) p.lack[i] = grenze(p.lack[i], Clutch.LACKE); s.profile.put(UUID.fromString(u), p);
+			int[] lack = c.getIntArray("lack"); if (lack.length == 7) lack = new int[] { lack[0], lack[1], lack[2], lack[3], lack[4], 0, lack[5], lack[6], 0 };      // Stände vor 0.3 ohne Titan und Goliath
+			fuellen(lack, p.lack); fuellen(c.getIntArray("best"), p.best); for (int i = 0; i < p.lack.length; i++) p.lack[i] = grenze(p.lack[i], Clutch.LACKE); s.profile.put(UUID.fromString(u), p);
 		}
 		return s;
 	}

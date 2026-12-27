@@ -45,10 +45,11 @@ public class Clutch implements ModInitializer {
 	public static final ResourceKey<DamageType> SCHUSS = ResourceKey.create(Registries.DAMAGE_TYPE, id("schuss"));
 
 	/** Patronen im Magazin und in Reserve, gespeichert am Gegenstand. */
-	public static final DataComponentType<Integer> MAGAZIN = zahl("magazin"), RESERVE = zahl("reserve"), LACK = zahl("lack");
+	public static final DataComponentType<Integer> MAGAZIN = zahl("magazin"), RESERVE = zahl("reserve"), LACK = zahl("lack"), LAEDT = zahl("laedt");
 
 	public static final SoundEvent TON_GEWEHR = ton("gewehr"), TON_LEISE = ton("leise"), TON_SCHROT = ton("schrot"), TON_PISTOLE = ton("pistole"),
-		TON_LEER = ton("leer"), TON_LADEN = ton("laden"), TON_ALARM = ton("alarm");
+		TON_LEER = ton("leer"), TON_LADEN = ton("laden"), TON_ALARM = ton("alarm"),
+		TON_MAGRAUS = ton("magraus"), TON_MAGREIN = ton("magrein"), TON_VERSCHLUSS = ton("verschluss"), TON_STIFT = ton("stift"), TON_AUFPRALL = ton("aufprall"), TON_BLITZ = ton("blitz"), TON_RAUCH = ton("rauch"), TON_SPLITTER = ton("splitter"), TON_MESSER = ton("messer"), TON_KLAPPE = ton("klappe");
 
 	// Werte aus der Tabelle EINSATZ des Browserspiels: Schaden dort auf 100 Leben, hier auf 20. Takte: 20 je Sekunde.
 	public static final Waffe RAPTOR = waffe("raptor", new Waffe.Werte(9.6f, 1, 2, 30, 90, 48, 0.022f, 0.2f, 1.1f, true, 60, TON_GEWEHR));
@@ -58,8 +59,12 @@ public class Clutch implements ModInitializer {
 	public static final Waffe STRIKER = waffe("striker", new Waffe.Werte(6.4f, 1, 3, 17, 51, 34, 0.02f, 0.28f, 1.4f, false, 45, TON_PISTOLE));
 	public static final Waffe REAPER = waffe("reaper", new Waffe.Werte(10.4f, 1, 2, 30, 90, 50, 0.026f, 0.22f, 1.6f, true, 60, TON_GEWEHR));
 	public static final Waffe LONGBOW = waffe("longbow", new Waffe.Werte(26f, 1, 26, 5, 15, 56, 0.07f, 0.02f, 4.5f, false, 75, TON_SCHROT));
+	public static final Waffe TITAN = waffe("titan", new Waffe.Werte(40f, 1, 30, 10, 30, 72, 0.08f, 0.01f, 6f, false, 90, TON_SCHROT));
+	public static final Waffe GOLIATH = waffe("goliath", new Waffe.Werte(12.6f, 1, 6, 7, 35, 44, 0.014f, 0.35f, 3.4f, false, 65, TON_PISTOLE));
+	public static final List<Granate> GRANATEN = List.of(granate("blitz", Granate.BLITZ, 3), granate("rauch", Granate.RAUCH, 3), granate("splitter", Granate.SPLITTER, 2));
+	public static final Messer MESSER = Registry.register(BuiltInRegistries.ITEM, id("messer"), new Messer(new Item.Properties().stacksTo(1)));
 	/** Hauptwaffen und Zweitwaffen, zwischen denen man in der Waffenkammer wählt. */
-	public static final List<Waffe> AUSWAHL = List.of(RAPTOR, PHANTOM, BREACHER, REAPER, LONGBOW), ZWEIT = List.of(WHISPER, STRIKER);
+	public static final List<Waffe> AUSWAHL = List.of(RAPTOR, PHANTOM, BREACHER, REAPER, LONGBOW, TITAN), ZWEIT = List.of(WHISPER, STRIKER, GOLIATH);
 
 	public static final EntityType<Taeter> TAETER = figur("taeter", Taeter::new);
 	public static final EntityType<Geisel> GEISEL = figur("geisel", Geisel::new);
@@ -67,12 +72,15 @@ public class Clutch implements ModInitializer {
 	public static final EntityType<Puppe> PUPPE = figur("puppe", Puppe::new);
 	public static final EntityType<Ding> DING = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("ding"), EntityType.Builder.of(Ding::new, MobCategory.MISC).sized(0.8f, 0.6f).noSave().clientTrackingRange(8).build("ding"));
 
+	public static final EntityType<Wurf> WURF = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("wurf"), EntityType.Builder.of(Wurf::new, MobCategory.MISC).sized(0.2f, 0.2f).noSave().clientTrackingRange(8).updateInterval(2).build("wurf"));
+
 	private static <T extends Figur> EntityType<T> figur(String n, EntityType.EntityFactory<T> f) {
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, id(n), EntityType.Builder.of(f, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).noSave().clientTrackingRange(10).build(n));
 	}
 	public static ResourceLocation id(String s) { return ResourceLocation.fromNamespaceAndPath("clutch", s); }
 	private static SoundEvent ton(String s) { return Registry.register(BuiltInRegistries.SOUND_EVENT, id(s), SoundEvent.createVariableRangeEvent(id(s))); }
 	private static Waffe waffe(String s, Waffe.Werte w) { return Registry.register(BuiltInRegistries.ITEM, id(s), new Waffe(w, new Item.Properties().stacksTo(1).component(MAGAZIN, w.magazin()).component(RESERVE, w.reserve()))); }
+	private static Granate granate(String s, int art, int vorrat) { return Registry.register(BuiltInRegistries.ITEM, id(s), new Granate(art, vorrat, new Item.Properties().stacksTo(16))); }
 	private static DataComponentType<Integer> zahl(String s) {
 		return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id(s), DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 	}
@@ -83,7 +91,7 @@ public class Clutch implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(PASSANT, Figur.werte(20, 0.27)); FabricDefaultAttributeRegistry.register(PUPPE, Figur.werte(20, 0));
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("stadt"), StadtGenerator.CODEC);
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("clutch"), FabricItemGroup.builder().title(Component.translatable("itemGroup.clutch"))
-			.icon(() -> new ItemStack(RAPTOR)).displayItems((p, aus) -> { AUSWAHL.forEach(aus::accept); ZWEIT.forEach(aus::accept); }).build());
+			.icon(() -> new ItemStack(RAPTOR)).displayItems((p, aus) -> { AUSWAHL.forEach(aus::accept); ZWEIT.forEach(aus::accept); GRANATEN.forEach(aus::accept); aus.accept(MESSER); }).build());
 
 		PayloadTypeRegistry.playC2S().register(Netz.Schuss.TYP, Netz.Schuss.CODEC);
 		PayloadTypeRegistry.playC2S().register(Netz.Aktion.TYP, Netz.Aktion.CODEC);
@@ -96,7 +104,7 @@ public class Clutch implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(Netz.Aktion.TYP, (n, k) -> aktion(k.player(), n));
 
 		ServerTickEvents.END_SERVER_TICK.register(s -> { Schuetze.takt(s); Mission.takt(); Leben.takt(s); });
-		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Mission.vergessen(); Schuetze.leeren(); Leben.leeren(); });
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> { Mission.vergessen(); Schuetze.leeren(); Wurf.leeren(); Leben.leeren(); });
 		ServerPlayConnectionEvents.JOIN.register((h, aus, s) -> {
 			if (Stadt.ist(s.overworld())) { Leben.willkommen(h.player); Sicherung.melden(h.player); } else h.player.sendSystemMessage(Component.translatable("clutch.willkommen"));
 		});
@@ -116,6 +124,8 @@ public class Clutch implements ModInitializer {
 	private static void aktion(ServerPlayer p, Netz.Aktion n) {
 		switch (n.art()) {
 			case Netz.LADEN -> { Schuetze.laden(p); return; }
+			case Netz.MESSER -> { Messer.stechen(p); return; }
+			case Netz.WURF -> { Wurf.werfen(p); return; }
 			case Netz.RUFEN -> { Mission.rufen(p); return; }
 			case Netz.START -> { Mission.starten(p, n.a(), n.b()); return; }
 			case Netz.ABBRUCH -> { Mission.abbrechen(p); return; }

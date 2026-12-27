@@ -40,5 +40,65 @@
   "sounds": [
    "clutch:alarm"
   ]
+ },
+ "magraus": {
+  "subtitle": "subtitles.clutch.magraus",
+  "sounds": [
+   "clutch:magraus"
+  ]
+ },
+ "magrein": {
+  "subtitle": "subtitles.clutch.magrein",
+  "sounds": [
+   "clutch:magrein"
+  ]
+ },
+ "verschluss": {
+  "subtitle": "subtitles.clutch.verschluss",
+  "sounds": [
+   "clutch:verschluss"
+  ]
+ },
+ "stift": {
+  "subtitle": "subtitles.clutch.stift",
+  "sounds": [
+   "clutch:stift"
+  ]
+ },
+ "aufprall": {
+  "subtitle": "subtitles.clutch.aufprall",
+  "sounds": [
+   "clutch:aufprall"
+  ]
+ },
+ "blitz": {
+  "subtitle": "subtitles.clutch.blitz",
+  "sounds": [
+   "clutch:blitz"
+  ]
+ },
+ "rauch": {
+  "subtitle": "subtitles.clutch.rauch",
+  "sounds": [
+   "clutch:rauch"
+  ]
+ },
+ "splitter": {
+  "subtitle": "subtitles.clutch.splitter",
+  "sounds": [
+   "clutch:splitter"
+  ]
+ },
+ "messer": {
+  "subtitle": "subtitles.clutch.messer",
+  "sounds": [
+   "clutch:messer"
+  ]
+ },
+ "klappe": {
+  "subtitle": "subtitles.clutch.klappe",
+  "sounds": [
+   "clutch:klappe"
+  ]
  }
 }

@@ -1,0 +1,21 @@
+CLUTCH FÜR MINECRAFT @V@
+
+Du brauchst nur Minecraft Java Edition. Fabric und alles andere bringt Clutch mit.
+
+WINDOWS
+1. Die ZIP entpacken: Rechtsklick, "Alle extrahieren".
+2. Den Minecraft-Launcher schließen.
+3. "Clutch installieren.bat" doppelklicken.
+   Warnt Windows, weil die Datei aus dem Internet kommt: "Weitere Informationen", dann "Trotzdem ausführen".
+4. Den Launcher öffnen, links neben SPIELEN das Profil "Clutch" wählen und starten.
+Neue Fassung? Einfach genauso noch einmal installieren. Dein Spielstand bleibt.
+
+MAC UND LINUX
+Die kostenlose Modrinth App installieren (modrinth.com/app) und die Datei
+"Clutch für Mac und Linux.mrpack" damit öffnen.
+
+LÖSCHEN
+Im Launcher unter "Installationen" das Profil "Clutch" löschen, dann den Ordner .minecraft\clutch.
+
+RUCKELT ES?
+Im Spiel unter Einstellungen die Lichteffekte auf "Mittel" oder "Aus" stellen.

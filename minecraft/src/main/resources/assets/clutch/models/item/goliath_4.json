@@ -1,0 +1,6 @@
+{
+ "parent": "clutch:item/goliath",
+ "textures": {
+  "w": "clutch:item/waffen_4"
+ }
+}

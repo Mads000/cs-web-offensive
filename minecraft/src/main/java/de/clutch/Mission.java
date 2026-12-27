@@ -83,7 +83,7 @@ public final class Mission {
 		if (k.art().equals("bombe")) fristBis = ZUENDER * 20;
 		taeter.forEach(welt::addFreshEntity); geiseln.forEach(welt::addFreshEntity); dinge.forEach(welt::addFreshEntity);
 	}
-	private static final Waffe[] W = { Clutch.STRIKER, Clutch.STRIKER, Clutch.PHANTOM, Clutch.BREACHER, Clutch.REAPER };
+	private static final Waffe[] W = { Clutch.STRIKER, Clutch.STRIKER, Clutch.PHANTOM, Clutch.BREACHER, Clutch.REAPER, Clutch.GOLIATH };
 	private Taeter neu(int[] o, Random z) { Taeter t = setzen(Clutch.TAETER.create(welt), o, z); t.haut(z.nextInt(3)); t.bewaffnen(W[taeter.size() % W.length]); taeter.add(t); return t; }
 	private void chef(int[] o, Random z) { boss = neu(o, z); boss.boss = boss.wache = true; boss.haut(3); boss.bewaffnen(Clutch.REAPER); boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(50); boss.setHealth(50); }
 	private static <T extends Mob> T setzen(T m, int[] o, Random z) {
@@ -166,6 +166,7 @@ public final class Mission {
 		if (t == an.boss) { an.punkte += 700; if (an.k.art().equals("zugriff")) an.sicher = 1; }
 		if (an.k.art().equals("bombe")) an.dinge.stream().filter(d -> d.art() == Ding.KOFFER && !d.echt).findFirst().ifPresent(d -> { d.art(Ding.LEER); an.frei++; sagen(an.wer, "clutch.bombe.verrat", ChatFormatting.AQUA); });
 	}
+	static void leise(ServerPlayer p) { if (im(p)) { an.punkte += 60; sagen(p, "clutch.messer.leise", ChatFormatting.AQUA); } }
 	static void bossGibtAuf() { if (an != null) sagen(an.wer, "clutch.boss.gibtauf", ChatFormatting.AQUA); }
 	static void befreit() { if (an != null) { an.frei++; sagen(an.wer, "clutch.befreit", ChatFormatting.GREEN); } }
 	static void gerettet() { if (an != null) { an.sicher++; an.punkte += 400; sagen(an.wer, "clutch.gerettet", ChatFormatting.GREEN); } }

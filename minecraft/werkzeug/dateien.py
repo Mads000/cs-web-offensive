@@ -8,36 +8,69 @@ def js(p, d): json.dump(d, open(os.path.join(A, p), 'w'), ensure_ascii=False, in
 
 # ── Waffen: Quader entlang z, Lauf nach Norden; Farben liegen als Felder in einer Textur ──
 FARB = dict(s=(38, 40, 44), g=(62, 66, 72), h=(92, 97, 104), k=(24, 25, 28), t=(128, 112, 84), o=(217, 98, 58), b=(110, 74, 44), l=(70, 190, 230))
-bild = Image.new('RGBA', (16, 16)); z = ImageDraw.Draw(bild); ORT = {}
-for i, (k, c) in enumerate(FARB.items()):
-    x, y = i % 4 * 4, i // 4 * 4; ORT[k] = (x, y); z.rectangle((x, y, x + 3, y + 3), fill=c); z.point((x + 1, y + 1), tuple(min(255, v + 12) for v in c)); z.point((x + 2, y + 2), tuple(max(0, v - 8) for v in c))
-bild.save(A + '/textures/item/waffen.png')
+ORT = {k: (i % 4 * 4, i // 4 * 4) for i, k in enumerate(FARB)}
+def waffenbild(farben):
+    """Atlas 64 x 64: je Farbe ein Feld von 16 Bildpunkten mit heller Oberkante, dunkler Unterkante und Körnung; Holz bekommt Maserung, Schwarz ein Griffmuster"""
+    b = Image.new('RGBA', (64, 64)); a = np.array(b).astype(int); r = np.random.default_rng(8)
+    for k, c in farben.items():
+        x, y = ORT[k][0] * 4, ORT[k][1] * 4; f = np.ones((16, 16)); f += r.normal(0, .035, (16, 16))
+        if k == 'b': f += .13 * np.sin(np.arange(16) * 1.9 + r.random(16) * 1.2)[:, None] + r.normal(0, .03, (16, 1))
+        elif k == 'k': f[::3, 1::3] *= 1.28; f[1::3, 2::3] *= .8
+        elif k in 'sgh': f += .05 * np.sin(np.arange(16)[None] * .7 + r.random((16, 1)) * 3)
+        f[0] *= 1.34; f[:, 0] *= 1.16; f[-1] *= .68; f[:, -1] *= .8
+        if k == 'l': f = 1.25 - np.add.outer(np.arange(16), np.arange(16)) / 34; f[2:5, 3:6] = 1.6
+        a[y:y + 16, x:x + 16, :3] = np.clip(np.array(c)[None, None] * f[..., None], 0, 255); a[y:y + 16, x:x + 16, 3] = 255
+    return Image.fromarray(a.astype(np.uint8))
+waffenbild(FARB).save(A + '/textures/item/waffen.png')
 LACK = [dict(s=(150, 36, 34), g=(40, 42, 46), t=(196, 60, 44), b=(120, 30, 30), o=(250, 240, 225)), dict(s=(176, 150, 104), g=(128, 106, 70), t=(206, 184, 138), b=(96, 76, 50)),   # Rot, Wüste
         dict(s=(214, 224, 232), g=(120, 142, 160), t=(238, 244, 248), b=(150, 170, 186), k=(60, 72, 84)), dict(s=(28, 26, 44), g=(60, 40, 110), t=(180, 40, 220), b=(40, 220, 200), o=(60, 255, 210), h=(120, 80, 220)), dict(s=(214, 164, 50), g=(168, 118, 30), t=(240, 204, 96), b=(60, 44, 26), k=(48, 38, 26))]   # Arktis, Neon, Gold
-for n, l in enumerate(LACK, 1):
-    b2 = bild.copy(); d2 = ImageDraw.Draw(b2)
-    for i, k in enumerate(FARB):
-        if k in l: x, y = i % 4 * 4, i // 4 * 4; c = l[k]; d2.rectangle((x, y, x + 3, y + 3), fill=c); d2.line((x, y + 3, x + 3, y), fill=tuple(min(255, v + 22) for v in c)); d2.point((x + 2, y + 2), tuple(max(0, v - 14) for v in c))
-    b2.save(A + f'/textures/item/waffen_{n}.png')
-W = {  # Farbe, von x y z, bis x y z (Mitte x = 8, Griff um z = 9)
- 'raptor': [('s', 7, 7, 4, 9, 9.5, 12), ('t', 7.1, 7.2, -2, 8.9, 9.3, 4), ('g', 7.6, 8, -7, 8.4, 8.8, -2), ('k', 7.4, 7.8, -9, 8.6, 9, -7), ('k', 7.3, 3.5, 5, 8.7, 7, 7.5), ('t', 7.3, 4.2, 10, 8.7, 7, 11.8), ('g', 7.5, 8, 12, 8.5, 9, 15), ('t', 7.2, 5.6, 15, 8.8, 9.4, 18), ('g', 7.5, 9.5, 3, 8.5, 10, 11), ('k', 7.2, 10, 5.5, 8.8, 11.8, 8.5), ('l', 7.5, 10.3, 5.4, 8.5, 11.4, 5.5), ('o', 6.95, 8.2, 8, 7, 8.8, 10)],
- 'phantom': [('s', 7, 7, 4, 9, 9.3, 12), ('g', 7.2, 7.2, 0, 8.8, 9, 4), ('k', 7.1, 7.3, -7, 8.9, 9.1, 0), ('k', 7.4, 3, 4.5, 8.6, 7, 6.3), ('s', 7.3, 4, 9.6, 8.7, 7, 11.4), ('g', 7.6, 8, 12, 8.4, 8.8, 16), ('s', 7.2, 6, 16, 8.8, 9.2, 17), ('k', 7.4, 9.3, 6, 8.6, 10.6, 8), ('l', 7.6, 9.6, 5.9, 8.4, 10.4, 6), ('o', 6.95, 8, 8, 7, 8.5, 10)],
- 'breacher': [('s', 7, 7, 4, 9, 9.4, 11), ('g', 7.5, 8.2, -9, 8.5, 9.2, 4), ('g', 7.6, 7, -7, 8.4, 7.9, 4), ('b', 7, 6.6, -4, 9, 8.2, 1), ('b', 7.3, 5, 10.5, 8.7, 8.4, 13), ('b', 7.2, 5, 13, 8.8, 8.6, 18), ('k', 7.6, 9.2, -8.6, 8.4, 9.7, -8), ('o', 8.95, 7.6, 5, 9.1, 8.3, 9)],
- 'reaper': [('s', 7, 7, 3, 9, 9.4, 12), ('b', 7.1, 7, -2, 8.9, 8.6, 3), ('b', 7.3, 8.6, -2, 8.7, 9.6, 3), ('g', 7.6, 7.9, -8, 8.4, 8.7, -2), ('k', 7.4, 7.7, -9.5, 8.6, 8.9, -8), ('k', 7.7, 8.7, -7.5, 8.3, 10.2, -7), ('g', 7.3, 4.6, 4.2, 8.7, 7, 6.6), ('g', 7.3, 2.8, 2.8, 8.7, 5, 5.2), ('b', 7.3, 4, 10, 8.7, 7, 11.8), ('b', 7.2, 5.8, 12, 8.8, 8.8, 18), ('k', 7.4, 9.4, 4, 8.6, 10.2, 6), ('o', 6.95, 8, 8, 7, 8.6, 10)],
- 'longbow': [('t', 7, 6.8, 2, 9, 8.8, 13), ('g', 7.5, 8, -13, 8.5, 9, 3), ('k', 7.3, 7.8, -15, 8.7, 9.2, -13), ('t', 7.2, 6.6, -4, 8.8, 8, 2), ('t', 7.2, 5, 13, 8.8, 8.8, 19), ('t', 7.3, 4, 10.4, 8.7, 7, 12.2), ('k', 7.4, 5, 5, 8.6, 7, 7.4), ('k', 7.1, 10, 2, 8.9, 11.9, 10), ('l', 7.4, 10.3, 1.9, 8.6, 11.6, 2), ('g', 7.6, 8.8, 3.6, 8.4, 10, 4.4), ('g', 7.6, 8.8, 7.6, 8.4, 10, 8.4), ('h', 9, 8, 8, 10.4, 8.6, 8.6)],
- 'whisper': [('s', 7.2, 7.4, 3, 8.8, 9.2, 10), ('k', 7.2, 7.5, -4, 8.8, 9.1, 3), ('g', 7.3, 6.6, 4, 8.7, 7.4, 9.5), ('k', 7.3, 3, 7.6, 8.7, 6.8, 9.8), ('g', 7.7, 9.2, 9, 8.3, 9.6, 9.6), ('g', 7.7, 5.6, 5.6, 8.3, 5.9, 7.6)],
- 'striker': [('g', 7.2, 7.4, 2, 8.8, 9.2, 10), ('s', 7.3, 6.6, 3, 8.7, 7.4, 9.5), ('s', 7.3, 3, 7.6, 8.7, 6.8, 9.8), ('k', 7.6, 7.9, 1.7, 8.4, 8.6, 2), ('g', 7.7, 9.2, 9, 8.3, 9.6, 9.6), ('s', 7.7, 5.6, 5.6, 8.3, 5.9, 7.6)]}
-for n, teile in W.items():
+for n, l in enumerate(LACK, 1): waffenbild({**FARB, **l}).save(A + f'/textures/item/waffen_{n}.png')
+# Teil:Farbe, von x y z, bis x y z (Mitte x = 8, Griff um z = 9). Teile: m = Magazin, v = Verschluss oder Schlitten, p = Vorderschaft zum Pumpen; ohne Angabe = fest
+def schiene(z0, z1, y, x0=7.55, x1=8.45): return [('g', x0, y, z0 + i * .9, x1, y + .28, z0 + i * .9 + .5) for i in range(int((z1 - z0) / .9))]
+W = {
+ 'raptor': [('s', 7, 7.2, 4, 9, 9.3, 12), ('g', 7.1, 6.4, 5, 8.9, 7.3, 11.6), ('t', 7.1, 7.2, -2.6, 8.9, 9.2, 4), ('k', 7.05, 7.9, -2, 8.95, 8.1, 3.6), ('k', 7.05, 8.5, -2, 8.95, 8.7, 3.6), ('g', 7.65, 8, -7, 8.35, 8.7, -2.6), ('g', 7.4, 8.6, -5.4, 8.6, 9.5, -4.8), ('k', 7.4, 7.75, -9.4, 8.6, 8.95, -7), ('h', 7.3, 7.95, -8.8, 8.7, 8.15, -8.4), ('h', 7.3, 7.95, -8, 8.7, 8.15, -7.6),
+            ('m:k', 7.35, 4.6, 5.2, 8.65, 7.2, 7.4), ('m:k', 7.35, 3, 4.7, 8.65, 4.7, 6.9), ('m:h', 7.3, 2.8, 4.6, 8.7, 3.1, 7), ('t', 7.3, 5.4, 9.9, 8.7, 7, 11.7), ('t', 7.3, 3.8, 10.5, 8.7, 5.5, 12.2), ('k', 7.6, 5.5, 8, 8.4, 5.75, 9.9), ('h', 7.8, 5.8, 8.8, 8.2, 6.5, 9.1),
+            ('g', 7.5, 8, 12, 8.5, 8.9, 14.5), ('t', 7.2, 6, 14.4, 8.8, 9.3, 17.4), ('k', 7.1, 5.7, 17.4, 8.9, 9.4, 18), ('t', 7.4, 5.2, 15.5, 8.6, 6.1, 17.4), *schiene(-2, 11.6, 9.3), ('k', 7.2, 9.6, 5.2, 8.8, 10, 8.6), ('k', 7, 10, 5.4, 9, 10.3, 8.4), ('k', 7, 10.3, 5.4, 7.25, 12, 8.4), ('k', 8.75, 10.3, 5.4, 9, 12, 8.4), ('k', 7, 12, 5.4, 9, 12.25, 8.4),
+            ('v:h', 7.2, 8.9, 11.6, 8.8, 9.25, 12.6), ('v:k', 8.95, 8.1, 6.6, 9.1, 8.8, 9), ('o', 6.94, 8.3, 9.2, 7, 8.7, 10.8), ('k', 7.5, 5.6, -1.4, 8.5, 7.2, -.2)],
+ 'phantom': [('s', 7, 7, 4, 9, 9.2, 12), ('g', 7.15, 7.2, 0, 8.85, 9, 4), ('h', 7.1, 7.6, .4, 8.9, 7.8, 3.6), ('h', 7.1, 8.2, .4, 8.9, 8.4, 3.6), ('k', 7.1, 7.3, -7.4, 8.9, 9.1, 0), ('g', 7.05, 7.25, -7.6, 8.95, 9.15, -7), ('g', 7.05, 7.25, -.4, 8.95, 9.15, 0),
+             ('m:k', 7.45, 4.6, 4.6, 8.55, 7.1, 6.2), ('m:k', 7.45, 2.6, 4, 8.55, 4.7, 5.6), ('m:h', 7.4, 2.4, 3.9, 8.6, 2.7, 5.7), ('s', 7.3, 5.4, 9.6, 8.7, 7, 11.3), ('s', 7.3, 3.8, 10, 8.7, 5.5, 11.8), ('k', 7.6, 5.4, 7.6, 8.4, 5.65, 9.6), ('h', 7.8, 5.7, 8.5, 8.2, 6.4, 8.8),
+             ('g', 7.65, 8.2, 12, 7.95, 8.6, 16), ('g', 8.05, 8.2, 12, 8.35, 8.6, 16), ('s', 7.2, 5.8, 16, 8.8, 9.2, 16.9), *schiene(4.2, 11.6, 9.2), ('k', 7.1, 9.5, 6, 8.9, 9.8, 8), ('k', 7.1, 9.8, 6, 7.35, 11.2, 8), ('k', 8.65, 9.8, 6, 8.9, 11.2, 8), ('k', 7.1, 11.2, 6, 8.9, 11.45, 8), ('v:h', 6.5, 8.4, 2.4, 7.2, 8.8, 3), ('o', 6.94, 8, 8.6, 7, 8.4, 10.2)],
+ 'breacher': [('s', 7, 7, 4, 9, 9.3, 11), ('h', 8.95, 7.6, 5, 9.06, 8.5, 8), ('g', 7.5, 8.2, -9.4, 8.5, 9.2, 4), ('g', 7.6, 7, -7.4, 8.4, 7.9, 4), ('h', 7.4, 6.9, -7.7, 8.6, 9.3, -7.1), ('p:b', 7, 6.6, -4, 9, 8.1, 1), ('p:k', 6.95, 7, -3.4, 9.05, 7.2, .4), ('p:k', 6.95, 7.5, -3.4, 9.05, 7.7, .4),
+              ('b', 7.3, 5, 10.8, 8.7, 8.4, 13), ('b', 7.2, 5, 13, 8.8, 8.5, 18), ('k', 7.1, 4.8, 18, 8.9, 8.6, 18.6), ('k', 7.6, 5.3, 8.6, 8.4, 5.55, 10.8), ('h', 7.8, 5.6, 9.4, 8.2, 6.9, 9.7), ('o', 7.8, 9.2, -9.2, 8.2, 9.7, -8.8), ('g', 6.6, 7.4, 4.6, 7, 8.6, 9.8), *[('m:o', 6.3, 7.5, 5 + i * 1.2, 6.7, 8.5, 5.8 + i * 1.2) for i in range(4)]],
+ 'reaper': [('s', 7, 7, 3, 9, 8.9, 12), ('g', 7.15, 8.9, 5, 8.85, 9.4, 11.8), ('b', 7.05, 7, -2, 8.95, 8.5, 3), ('b', 7.3, 8.6, -2, 8.7, 9.6, 2.6), ('g', 7.65, 7.9, -8, 8.35, 8.6, -2), ('g', 7.7, 8.8, -4.4, 8.3, 9.4, -2), ('k', 7.4, 7.7, -9.6, 8.6, 8.9, -8), ('k', 7.7, 8.6, -7.4, 8.3, 10.3, -6.8),
+            ('m:g', 7.35, 5.2, 4.6, 8.65, 7.1, 6.9), ('m:g', 7.35, 3.8, 3.8, 8.65, 5.4, 6), ('m:g', 7.35, 2.4, 2.6, 8.65, 4, 5), ('m:h', 7.3, 2.2, 2.4, 8.7, 2.5, 4.8), ('b', 7.3, 5.2, 9.8, 8.7, 7, 11.4), ('b', 7.3, 3.7, 10.4, 8.7, 5.3, 12), ('k', 7.6, 5.4, 7.6, 8.4, 5.65, 9.8), ('h', 7.8, 5.7, 8.5, 8.2, 6.4, 8.8),
+            ('b', 7.2, 6.6, 12, 8.8, 8.8, 14.5), ('b', 7.2, 5.6, 14.5, 8.8, 8.7, 18), ('k', 7.1, 5.4, 18, 8.9, 8.8, 18.5), ('k', 7.4, 9.4, 2.8, 8.6, 10.1, 4.6), ('v:h', 8.9, 8.1, 5.4, 10, 8.5, 6), ('v:k', 8.95, 7.9, 5.4, 9.07, 8.6, 8.6), ('o', 6.94, 7.8, 8.4, 7, 8.3, 10)],
+ 'longbow': [('t', 7, 6.8, 2, 9, 8.5, 13), ('s', 7.2, 8.4, 2.4, 8.8, 9.3, 11.4), ('g', 7.55, 8.2, -13, 8.45, 9.1, 3), ('k', 7.3, 7.9, -15.2, 8.7, 9.3, -13), ('h', 7.2, 8.1, -14.6, 8.8, 8.3, -14.2), ('t', 7.2, 6.6, -4, 8.8, 8, 2), ('t', 7.2, 5, 14.5, 8.8, 8.8, 19), ('t', 7.3, 6.6, 13, 8.7, 8.5, 14.6), ('k', 7.1, 4.9, 19, 8.9, 8.9, 19.5), ('b', 7.3, 8.8, 14.8, 8.7, 9.7, 18), ('t', 7.3, 4, 11, 8.7, 7, 12.8),
+             ('m:k', 7.4, 4.8, 5, 8.6, 7, 7.6), ('m:h', 7.35, 4.6, 4.9, 8.65, 4.9, 7.7), ('k', 7.6, 5.5, 8.6, 8.4, 5.75, 11), ('h', 7.8, 5.8, 9.6, 8.2, 6.6, 9.9), ('k', 7.2, 10, 3, 8.8, 11.7, 9.6), ('k', 7, 9.8, 1, 9, 11.9, 3), ('k', 7.1, 9.9, 9.6, 8.9, 11.8, 11), ('l', 7.3, 10.1, .9, 8.7, 11.6, 1.05), ('l', 7.4, 10.2, 10.95, 8.6, 11.5, 11.1), ('g', 7.6, 9.2, 3.6, 8.4, 10, 4.4), ('g', 7.6, 9.2, 8.2, 8.4, 10, 9), ('h', 7.7, 11.6, 5.8, 8.3, 12.1, 6.6),
+             ('v:h', 7.7, 8.7, 9, 8.3, 9.2, 12.4), ('v:h', 8.6, 8.2, 11.2, 10.2, 8.6, 11.7), ('v:k', 9.9, 7.8, 11, 10.7, 8.6, 11.9), ('g', 7.1, 5.2, -3.6, 7.4, 6.7, -3.2), ('g', 8.6, 5.2, -3.6, 8.9, 6.7, -3.2), ('o', 6.94, 7.3, 6, 7, 7.8, 9)],
+ 'titan': [('g', 6.9, 6.8, 1, 9.1, 9, 13), ('s', 7.1, 9, 1.6, 8.9, 9.7, 12), ('k', 7.4, 8, -14, 8.6, 9.2, 1), ('h', 7.3, 8.5, -12.6, 8.7, 8.7, 0), ('k', 7, 7.6, -17, 9, 9.6, -14), ('h', 6.9, 8.2, -16.4, 9.1, 8.5, -15.9), ('h', 6.9, 8.2, -15.3, 9.1, 8.5, -14.8), ('g', 7.1, 6.6, -5, 8.9, 8.1, 1), *schiene(-4.6, .6, 9.2),
+           ('m:k', 7.25, 4.2, 4.2, 8.75, 6.9, 7.6), ('m:h', 7.2, 4, 4.1, 8.8, 4.3, 7.7), ('g', 7.3, 5.4, 10.2, 8.7, 7, 12), ('k', 7.3, 3.8, 10.6, 8.7, 5.5, 12.5), ('k', 7.6, 5.4, 8, 8.4, 5.65, 10.2), ('h', 7.8, 5.7, 9, 8.2, 6.5, 9.3), ('g', 7.3, 7.4, 13, 8.7, 8.6, 15), ('g', 7.1, 5, 15, 8.9, 9.3, 19.4), ('k', 7, 4.8, 19.4, 9, 9.5, 20.2), ('k', 7.3, 9.3, 15.4, 8.7, 10.1, 18.6),
+           ('k', 7.1, 10.3, 2.6, 8.9, 12.1, 9.4), ('k', 6.8, 10, -.4, 9.2, 12.5, 2.6), ('k', 7, 10.2, 9.4, 9, 12.2, 11.4), ('l', 7.1, 10.3, -.5, 8.9, 12.2, -.35), ('l', 7.3, 10.5, 11.35, 8.7, 11.9, 11.5), ('s', 7.5, 9.7, 3.2, 8.5, 10.4, 4.2), ('s', 7.5, 9.7, 8, 8.5, 10.4, 9), ('h', 8.9, 10.9, 5.4, 9.4, 11.6, 6.2),
+           ('v:h', 7.6, 8.8, 9.6, 8.4, 9.4, 13), ('v:h', 8.7, 8.4, 11.8, 10.5, 8.8, 12.3), ('v:k', 10.2, 8, 11.6, 11, 8.8, 12.5), ('g', 6.8, 4.6, -4.8, 7.2, 6.8, -4.3), ('g', 8.8, 4.6, -4.8, 9.2, 6.8, -4.3), ('o', 6.84, 7.4, 3, 6.9, 8, 9)],
+ 'whisper': [('s', 7.25, 6.7, 2.6, 8.75, 7.6, 9.8), ('v:s', 7.2, 7.6, 2.6, 8.8, 9.2, 10), ('v:k', 7.15, 7.8, 8, 8.85, 9, 9.6), ('k', 7.2, 7.5, -4.4, 8.8, 9.1, 2.6), ('h', 7.15, 7.7, -4.6, 8.85, 7.9, -4), ('h', 7.15, 7.7, 1.6, 8.85, 7.9, 2.4), ('k', 7.3, 4.8, 7.4, 8.7, 6.8, 9.6), ('k', 7.3, 3.1, 7.9, 8.7, 4.9, 10.1), ('m:h', 7.35, 2.8, 7.9, 8.65, 3.2, 10.2), ('m:g', 7.5, 3.2, 8.1, 8.5, 6.4, 9.6), ('v:o', 7.7, 9.2, 9, 8.3, 9.6, 9.5), ('v:o', 7.85, 9.2, 3, 8.15, 9.6, 3.4), ('g', 7.65, 5.4, 5.4, 8.35, 5.65, 7.6), ('h', 7.8, 5.7, 6.4, 8.2, 6.7, 6.7), ('g', 7.6, 6, 3, 8.4, 6.7, 5)],
+ 'striker': [('s', 7.3, 6.6, 2.4, 8.7, 7.5, 9.6), ('v:g', 7.2, 7.5, 1.8, 8.8, 9.1, 10), ('v:k', 7.15, 7.7, 8, 8.85, 8.9, 9.6), ('v:h', 8.7, 8, 5, 8.83, 8.9, 7), ('k', 7.6, 7.8, 1.6, 8.4, 8.5, 2), ('s', 7.3, 4.8, 7.4, 8.7, 6.8, 9.6), ('s', 7.3, 3.1, 7.9, 8.7, 4.9, 10.1), ('k', 7.25, 4, 8.4, 8.75, 5.8, 9.4), ('m:k', 7.35, 2.7, 7.8, 8.65, 3.2, 10.2), ('m:g', 7.5, 3.2, 8.1, 8.5, 6.4, 9.6), ('v:o', 7.7, 9.1, 9, 8.3, 9.5, 9.5), ('v:o', 7.85, 9.1, 2.4, 8.15, 9.5, 2.8), ('s', 7.65, 5.4, 5.4, 8.35, 5.65, 7.6), ('h', 7.8, 5.7, 6.4, 8.2, 6.7, 6.7)],
+ 'goliath': [('g', 7.1, 6.7, .6, 8.9, 7.9, 10), ('v:g', 7, 7.9, -1, 9, 10, 10.2), ('v:h', 7.2, 10, -.6, 8.8, 10.3, 9.6), ('v:k', 6.94, 8.2, 7.8, 9.06, 9.7, 9.8), ('v:k', 6.94, 8.4, -.4, 9.06, 9.2, 2), ('k', 7.5, 8.2, -1.3, 8.5, 9.2, -.9), ('b', 7.2, 4.8, 7.4, 8.8, 6.9, 10), ('b', 7.2, 2.7, 8, 8.8, 4.9, 10.6), ('o', 7.1, 4.4, 8.6, 8.9, 5.2, 9.4), ('m:h', 7.3, 2.3, 7.9, 8.7, 2.8, 10.7), ('m:g', 7.5, 2.8, 8.2, 8.5, 6.4, 10), ('v:o', 7.7, 10.2, 9, 8.3, 10.7, 9.5), ('v:o', 7.8, 10.2, -.6, 8.2, 10.7, -.1), ('g', 7.6, 5.2, 5, 8.4, 5.5, 7.6), ('h', 7.8, 5.6, 6.2, 8.2, 6.8, 6.5)]}
+GRANATE = {
+ 'blitz': [('h', 7, 5, 7, 9, 10, 9), ('k', 6.8, 5.2, 6.8, 9.2, 5.8, 9.2), ('k', 6.8, 9.2, 6.8, 9.2, 9.8, 9.2), ('l', 6.9, 7, 6.9, 9.1, 8, 9.1), ('g', 7.4, 10, 7.4, 8.6, 11, 8.6), ('s:h', 8.6, 7.6, 7.6, 9.3, 11.2, 8.4), ('r:o', 6.2, 10.2, 7.8, 7.4, 11.4, 8.2)],
+ 'rauch': [('g', 6.9, 4.8, 6.9, 9.1, 10, 9.1), ('t', 6.8, 7.8, 6.8, 9.2, 9, 9.2), ('k', 6.8, 4.8, 6.8, 9.2, 5.2, 9.2), ('g', 7.4, 10, 7.4, 8.6, 11, 8.6), ('s:h', 8.6, 7.6, 7.6, 9.4, 11.2, 8.4), ('r:o', 6.2, 10.2, 7.8, 7.4, 11.4, 8.2)],
+ 'splitter': [('t', 6.6, 5.4, 6.6, 9.4, 8.6, 9.4), ('k', 6.5, 6.6, 6.5, 9.5, 6.9, 9.5), ('t', 7, 4.8, 7, 9, 9.4, 9), ('g', 7.4, 9.4, 7.4, 8.6, 10.6, 8.6), ('s:h', 8.6, 7, 7.6, 9.8, 10.8, 8.4), ('r:o', 6.2, 9.8, 7.8, 7.4, 11, 8.2)]}
+MESSER = [('klinge:h', 7.8, 8.6, .6, 8.2, 9.9, 7.4), ('klinge:h', 7.9, 8.3, 1.4, 8.1, 8.6, 6.8), ('griff:k', 7.65, 8.3, 7.4, 8.35, 9.05, 13.6), ('griff:k', 7.65, 9.2, 7.4, 8.35, 9.95, 13.6), ('zapfen:o', 7.6, 8.8, 7, 8.4, 9.4, 7.6)]
+PISTOLE = ('whisper', 'striker', 'goliath')
+js('waffen.json', {n: [dict(teil=k.split(':')[0] if ':' in k else '', feld=[v / 16 for v in ORT[k.split(':')[-1]]], von=[round(v, 3) for v in q[:3]], bis=[round(v, 3) for v in q[3:]]) for k, *q in t] for n, t in {**W, **GRANATE, 'messer': MESSER}.items()})   # für die bewegte Waffe in der Hand
+for n, teile in {**W, **GRANATE, 'messer': MESSER}.items():
     el = []
     for k, *q in teile:
-        u, v = ORT[k]; uv = [u, v, u + 4, v + 4]
-        el.append({'from': q[:3], 'to': q[3:], 'faces': {f: {'uv': uv, 'texture': '#w'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}})
-    lang = n not in ('whisper', 'striker'); g = 0.85 if lang else 0.8
-    for i in range(1, 6): js(f'models/item/{n}_{i}.json', {'parent': f'clutch:item/{n}', 'textures': {'w': f'clutch:item/waffen_{i}'}})
-    js(f'models/item/{n}.json', {'overrides': [{'predicate': {'clutch:lack': i / 10}, 'model': f'clutch:item/{n}_{i}'} for i in range(1, 6)], 'gui_light': 'front', 'textures': {'w': 'clutch:item/waffen', 'particle': 'clutch:item/waffen'}, 'elements': el, 'display': {
+        u, v = ORT[k.split(':')[-1]]; uv = [u, v, u + 4, v + 4]
+        el.append({'from': [round(e, 3) for e in q[:3]], 'to': [round(e, 3) for e in q[3:]], 'faces': {f: {'uv': uv, 'texture': '#w'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}})
+    wurf = n in GRANATE or n == 'messer'; lang = n not in PISTOLE and not wurf; g = 0.85 if lang else 0.8; gross = .52 if n == 'titan' else 0.62 if lang else 1
+    if not wurf:
+        for i in range(1, 6): js(f'models/item/{n}_{i}.json', {'parent': f'clutch:item/{n}', 'textures': {'w': f'clutch:item/waffen_{i}'}})
+    js(f'models/item/{n}.json', {**({} if wurf else {'overrides': [{'predicate': {'clutch:lack': i / 10}, 'model': f'clutch:item/{n}_{i}'} for i in range(1, 6)]}), 'gui_light': 'front', 'textures': {'w': 'clutch:item/waffen', 'particle': 'clutch:item/waffen'}, 'elements': el, 'display': {
         'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 3.5, -1], 'scale': [g] * 3}, 'thirdperson_lefthand': {'rotation': [0, 0, 0], 'translation': [0, 3.5, -1], 'scale': [g] * 3},
-        'firstperson_righthand': {'rotation': [0, 2, 0], 'translation': [-1, 3.6, -2.5], 'scale': [0.8] * 3}, 'firstperson_lefthand': {'rotation': [0, -2, 0], 'translation': [-1, 3.6, -2.5], 'scale': [0.8] * 3},
-        'gui': {'rotation': [0, 90, 0], 'translation': [(-1 if lang else 1), (0 if lang else 1), 0], 'scale': [0.62 if lang else 1] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [0.6] * 3}, 'fixed': {'rotation': [0, 90, 0], 'scale': [0.7] * 3}}})
+        'gui': {'rotation': [0, 90, 0] if not wurf else [20, 30, 0], 'translation': [(-1 if lang else 1), (0 if lang else 1), 0] if not wurf else [0, 0, 0], 'scale': [gross if not wurf else 1.5] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [0.6] * 3}, 'fixed': {'rotation': [0, 90, 0], 'scale': [0.7] * 3}}})
+
+r = np.random.default_rng(3); yy, xx = np.mgrid[0:64, 0:64] / 31.5 - 1; d = sum(np.kron(r.random((64 // k, 64 // k)), np.ones((k, k))) * k for k in (16, 8, 4, 2)) / 30
+wolke = np.zeros((64, 64, 4), np.uint8); wolke[..., :3] = np.clip(205 + 45 * (d - .5) * 2 - 18 * yy, 0, 255)[..., None]; wolke[..., 3] = np.clip((1.05 - np.hypot(xx, yy) - .35 * d) * 330, 0, 235); Image.fromarray(wolke).save(A + '/textures/entity/rauch.png')
 
 # ── Häute im Spielerformat 64x64 ──
 def haut(name, farben, malen):
@@ -125,7 +158,13 @@ def klick(n, wann, f):
     t = np.arange(n) / R - wann; return np.where(t > 0, np.exp(-np.clip(t, 0, None) * 130) * (np.sin(2 * np.pi * f * t) + .8 * rausch(n, 5000)), 0)
 ton('leer', klick(R // 8, .005, 2400)); n = int(R * 1.7); ton('laden', klick(n, .15, 1500) + .8 * klick(n, .22, 900) + 1.1 * klick(n, .95, 1200) + klick(n, 1.4, 2000) + .9 * klick(n, 1.5, 1300))
 t = np.arange(int(R * 1.8)) / R; ton('alarm', np.sign(np.sin(2 * np.pi * np.cumsum(np.where((t * 2.5) % 1 < .5, 620, 830)) / R)) * .3 * np.clip((1.8 - t) * 4, 0, 1) + .5 * np.sin(2 * np.pi * np.cumsum(np.where((t * 2.5) % 1 < .5, 620, 830)) / R) * np.clip((1.8 - t) * 4, 0, 1))
-js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm')})
+def stossen(n, wann, f, ab=60): t = np.arange(n) / R - wann; return np.where(t > 0, np.exp(-np.clip(t, 0, None) * ab) * (np.sin(2 * np.pi * f * t) + .7 * rausch(n, 3500)), 0)
+n = R // 3; ton('magraus', stossen(n, .01, 900) + .7 * stossen(n, .07, 520, 40)); ton('magrein', stossen(n, .01, 620, 45) + 1.2 * stossen(n, .09, 1100, 90)); ton('verschluss', stossen(n, .01, 1500, 80) + 1.2 * stossen(n, .15, 1000, 60) + .4 * stossen(n, .16, 3100, 90))
+ton('stift', stossen(R // 4, .01, 3600, 90) + .8 * stossen(R // 4, .06, 2700, 60)); ton('aufprall', stossen(R // 4, .005, 1750, 45) + .5 * stossen(R // 4, .005, 2630, 30))
+t = np.arange(int(R * 2.6)) / R; ton('blitz', np.tanh(3.5 * knall(2.6, 9000, 22, 130, .2)) + .22 * np.sin(2 * np.pi * 3150 * t) * np.clip(t * 8, 0, 1) * np.exp(-t * 1.5)); ton('splitter', np.tanh(4 * knall(2.2, 2600, 9, 52, .6)))
+n = R // 4; t = np.arange(n) / R; ton('messer', rausch(n, 7000) * np.sin(np.pi * np.clip(t / .16, 0, 1)) ** 2 * .8 + .5 * stossen(n, .1, 2100, 70)); ton('klappe', stossen(R // 6, .004, 4200, 110) + .7 * stossen(R // 6, .035, 3300, 90))
+t = np.arange(int(R * 3.5)) / R; ton('rauch', rausch(len(t), 9000) * np.clip(t * 12, 0, 1) * np.exp(-t * .9))
+js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm', 'magraus', 'magrein', 'verschluss', 'stift', 'aufprall', 'blitz', 'rauch', 'splitter', 'messer', 'klappe')})
 
 # ── Texte ──
 T = {
@@ -150,6 +189,11 @@ T = {
  'clutch.menue.eingang': ('Einstieg', 'Entry'), 'clutch.menue.waffe': ('Waffe', 'Weapon'), 'clutch.menue.start': ('Einsatz starten', 'Start mission'), 'clutch.menue.abbruch': ('Einsatz abbrechen', 'Abort mission'),
  'subtitles.clutch.gewehr': ('Gewehrschuss', 'Rifle shot'), 'subtitles.clutch.leise': ('Gedämpfter Schuss', 'Suppressed shot'), 'subtitles.clutch.schrot': ('Schrotschuss', 'Shotgun blast'), 'subtitles.clutch.pistole': ('Pistolenschuss', 'Pistol shot'), 'subtitles.clutch.leer': ('Magazin leer', 'Empty click'), 'subtitles.clutch.laden': ('Nachladen', 'Reloading'), 'subtitles.clutch.alarm': ('Alarm', 'Alarm')}
 T.update({
+ 'item.clutch.titan': ('Titan .338',) * 2, 'item.clutch.goliath': ('Goliath .50',) * 2, 'item.clutch.titan.info': ('Schweres Scharfschützengewehr. Durchschlägt alles, weithin zu hören.', 'Heavy sniper rifle. Stops anything, heard for miles.'), 'item.clutch.goliath.info': ('Sieben Schuss mit der Wucht eines Gewehrs.', 'Seven rounds that hit like a rifle.'),
+ 'item.clutch.blitz': ('Blendgranate', 'Flashbang'), 'item.clutch.rauch': ('Rauchgranate', 'Smoke grenade'), 'item.clutch.splitter': ('Splittergranate', 'Frag grenade'), 'item.clutch.blitz.info': ('Blendet alle, die hinsehen.', 'Blinds everyone who looks.'), 'item.clutch.rauch.info': ('Nimmt Gegnern die Sicht.', 'Blocks enemy sight.'), 'item.clutch.splitter.info': ('Trifft alle im Umkreis, auch Geiseln.', 'Hits everyone nearby, hostages too.'),
+ 'item.clutch.messer': ('Butterfly',) * 2, 'key.clutch.messer': ('Messer', 'Knife'), 'clutch.taste.messer': ('Von hinten ausschalten', 'Take down from behind'), 'clutch.taste.messer.kurz': ('Messer', 'Knife'), 'clutch.messer.leise': ('Lautlos ausgeschaltet.', 'Silent takedown.'), 'subtitles.clutch.messer': ('Messerstich', 'Knife'), 'subtitles.clutch.klappe': ('Butterfly klappt', 'Butterfly flips'),
+ 'entity.clutch.wurf': ('Granate', 'Grenade'), 'clutch.taste.werfen': ('Werfen', 'Throw'), 'clutch.taste.granate': ('Granaten', 'Grenades'),
+ 'subtitles.clutch.magraus': ('Magazin fällt', 'Magazine drops'), 'subtitles.clutch.magrein': ('Magazin rastet ein', 'Magazine clicks in'), 'subtitles.clutch.verschluss': ('Waffe wird durchgeladen', 'Weapon is racked'), 'subtitles.clutch.stift': ('Sicherungsstift gezogen', 'Pin pulled'), 'subtitles.clutch.aufprall': ('Granate prallt auf', 'Grenade bounces'), 'subtitles.clutch.blitz': ('Blendgranate', 'Flashbang'), 'subtitles.clutch.rauch': ('Rauch zischt', 'Smoke hisses'), 'subtitles.clutch.splitter': ('Explosion', 'Explosion'),
  'entity.clutch.passant': ('Passant', 'Pedestrian'), 'entity.clutch.puppe': ('Skin', 'Skin'), 'entity.clutch.ding': ('Fund', 'Item'), 'item.clutch.reaper': ('Reaper 47',) * 2, 'item.clutch.longbow': ('Longbow SR-7',) * 2,
  'item.clutch.reaper.info': ('Viel Wucht, tritt aber kräftig nach oben.', 'Hits hard, but kicks upwards.'), 'item.clutch.longbow.info': ('Ein Treffer genügt. Für Dächer und lange Gassen.', 'One hit is enough. For rooftops and long alleys.'),
  'key.clutch.menue': ('Missionen', 'Missions'), 'key.clutch.karte': ('Stadtkarte', 'City map'),

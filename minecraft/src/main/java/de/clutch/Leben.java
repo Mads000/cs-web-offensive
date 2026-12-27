@@ -35,10 +35,12 @@ final class Leben {
 	}
 	static void uhr(ServerLevel w, int nr) { w.setDayTime(UHR[Math.clamp(nr, 0, 2)]); }
 
-	/** Platz 1 und 2 Waffen, Platz 3 freie Hände. */
+	/** Platz 1 und 2 Waffen, Platz 3 im Einsatz das Butterfly, sonst freie Hände, Platz 4 bis 6 Granaten. */
 	static void ausruesten(ServerPlayer p, int platz) {
 		Sicherung.Profil f = Sicherung.profil(p); p.closeContainer(); p.getInventory().clearContent();
 		p.getInventory().setItem(0, waffe(Clutch.AUSWAHL.get(f.waffe), f.lack[f.waffe])); p.getInventory().setItem(1, waffe(Clutch.ZWEIT.get(f.zweit), f.lack[Clutch.AUSWAHL.size() + f.zweit]));
+		if (Mission.im(p)) p.getInventory().setItem(2, new ItemStack(Clutch.MESSER));
+		for (Granate g : Clutch.GRANATEN) p.getInventory().setItem(3 + g.art, new ItemStack(g, g.vorrat));
 		p.getInventory().selected = platz; p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(platz)); p.inventoryMenu.broadcastFullState();
 	}
 	private static ItemStack waffe(Waffe w, int lack) { ItemStack s = new ItemStack(w); s.set(Clutch.LACK, lack); return s; }
@@ -50,6 +52,7 @@ final class Leben {
 			if (p.level() != w || p.isSpectator() || Mission.im(p)) continue;
 			if (t % 20 == 0) { p.getFoodData().setFoodLevel(20); if (p.getHealth() < p.getMaxHealth()) p.heal(2); }
 			if (t % 40 == 0) for (int i = 0; i < 3; i++) if (p.getInventory().getItem(i).getItem() instanceof Waffe wa) p.getInventory().getItem(i).set(Clutch.RESERVE, wa.w.reserve());
+			if (t % 40 == 0 && !p.isCreative()) for (Granate g : Clutch.GRANATEN) if (p.getInventory().getItem(3 + g.art).getCount() < g.vorrat && !p.getCooldowns().isOnCooldown(g)) p.getInventory().setItem(3 + g.art, new ItemStack(g, g.vorrat));
 			if (p.getY() < Stadt.Y0 - 6 || p.getX() < 0 || p.getZ() < 0 || p.getX() > Stadt.SX || p.getZ() > Stadt.SZ) heim(p);
 		}
 		if (t % 10 != 0 || s.getPlayerList().getPlayerCount() == 0) return;
