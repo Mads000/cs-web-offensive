@@ -35,9 +35,9 @@ import java.util.Map;
 import java.util.UUID;
 
 public class ClutchClient implements ClientModInitializer {
-	private static final Netz.Profil LEER = new Netz.Profil(0, 0, 0, 0, 0, 0, new int[Clutch.AUSWAHL.size() + Clutch.ZWEIT.size()], new int[Stadt.A.missionen().size()]);
+	private static final Netz.Profil LEER = new Netz.Profil(0, 0, 0, 0, 0, 0, 1, new int[Clutch.AUSWAHL.size() + Clutch.ZWEIT.size()], new int[Stadt.A.missionen().size()]);
 	static Netz.Stand stand = Netz.Stand.KEINER; static Netz.Profil profil = LEER; private static final Map<UUID, Integer> haeute = new HashMap<>();
-	static KeyMapping laden, rufen, menue, karte, messer;
+	static KeyMapping laden, rufen, menue, karte, messer, garage; private static boolean faehrt;
 	/** Auftrag aus einem Bauplan (stand.mission = -1) oder null; letzter Funkspruch mit Restzeit. */
 	static Netz.Lage lage; static Netz.Funk funk; static int funkZeit, selfie;
 	static int takt, treffer, trefferArt;
@@ -74,9 +74,9 @@ public class ClutchClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		for (var b : de.clutch.Bloecke.ALLE) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(b, net.minecraft.client.renderer.RenderType.cutoutMipped());
-		laden = taste("laden", GLFW.GLFW_KEY_R); rufen = taste("rufen", GLFW.GLFW_KEY_G); menue = taste("menue", GLFW.GLFW_KEY_K); karte = taste("karte", GLFW.GLFW_KEY_M); messer = taste("messer", GLFW.GLFW_KEY_V); Einstellungen.laden();
+		laden = taste("laden", GLFW.GLFW_KEY_R); rufen = taste("rufen", GLFW.GLFW_KEY_G); menue = taste("menue", GLFW.GLFW_KEY_K); karte = taste("karte", GLFW.GLFW_KEY_M); messer = taste("messer", GLFW.GLFW_KEY_V); garage = taste("garage", GLFW.GLFW_KEY_H); Einstellungen.laden();
 		EntityRendererRegistry.register(Clutch.TAETER, k -> new FigurRenderer<>(k, "taeter")); EntityRendererRegistry.register(Clutch.GEISEL, k -> new FigurRenderer<>(k, "skin"));
-		EntityRendererRegistry.register(Clutch.PASSANT, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.PUPPE, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.DING, DingRenderer::new); EntityRendererRegistry.register(Clutch.WURF, WurfRenderer::new); EntityRendererRegistry.register(Clutch.SCHEIBE, ScheibeRenderer::new);
+		EntityRendererRegistry.register(Clutch.PASSANT, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.PUPPE, k -> new FigurRenderer<>(k, "skin")); EntityRendererRegistry.register(Clutch.DING, DingRenderer::new); EntityRendererRegistry.register(Clutch.WURF, WurfRenderer::new); EntityRendererRegistry.register(Clutch.FAHRZEUG, FahrzeugRenderer::new); EntityRendererRegistry.register(Clutch.SCHEIBE, ScheibeRenderer::new);
 		for (var l : java.util.List.of(Clutch.AUSWAHL, Clutch.ZWEIT)) for (Waffe w : l) ItemProperties.register(w, Clutch.id("lack"), (s, welt, wer, n) -> s.getOrDefault(Clutch.LACK, 0) / 10f);
 
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> { if (mc.player != null && stadt() && !mc.player.isCreative() && mc.screen == null) tasten(mc); });
@@ -87,7 +87,9 @@ public class ClutchClient implements ClientModInitializer {
 			if (funkZeit > 0 && --funkZeit == 0) funk = null;
 			if (selfie > 0) { if (selfie-- == 60) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); else if (selfie == 25 && mc.player != null) { blende = 8; mc.player.playSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE, 1, 1.6f); } else if (selfie == 0) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); }
 			if (mc.player == null) return;
-			Hand.takt(mc.player);
+			Hand.takt(mc.player); if (stadt()) MotorTon.takt(mc); boolean sitzt = mc.player.getVehicle() instanceof de.clutch.Fahrzeug; de.clutch.Fahrzeug.handbremse = sitzt && mc.screen == null && mc.options.keyJump.isDown();
+			if (sitzt != faehrt) { faehrt = sitzt; mc.options.setCameraType(sitzt ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON); if (sitzt) mc.player.setXRot(12); }
+			while (garage.consumeClick()) if (sitzt) senden(Netz.HUPE, 0, 0); else if (stadt() && (stand.phase() == 0 || stand.mission() < 0 && lage != null && lage.neben())) mc.setScreen(new Garage());
 			while (laden.consumeClick()) senden(Netz.LADEN, 0, 0);
 			while (messer.consumeClick()) if (stand.phase() == 1) Hand.stechen(mc.player);
 			while (rufen.consumeClick()) senden(Netz.RUFEN, 0, 0);
@@ -114,8 +116,9 @@ public class ClutchClient implements ClientModInitializer {
 	/** E benutzt in der Stadt, was vor einem liegt; Wegwerfen und Handwechsel sind dort aus. */
 	private static void tasten(Minecraft mc) {
 		LocalPlayer p = mc.player; var z = Stadt.A.zentrale(); hinweis = null; Runnable los = null;
+		if (p.getVehicle() instanceof de.clutch.Fahrzeug) { while (mc.options.keyInventory.consumeClick()) senden(Netz.AUSSTEIGEN, 0, 0); while (mc.options.keyDrop.consumeClick()) { } while (mc.options.keySwapOffhand.consumeClick()) { } return; }
 		if (mc.hitResult instanceof EntityHitResult t) {
-			Entity e = t.getEntity(); String h = e instanceof Figur f ? f.hinweis() : e instanceof Ding d ? d.hinweis() : null;
+			Entity e = t.getEntity(); String h = e instanceof Figur f ? f.hinweis() : e instanceof Ding d ? d.hinweis() : e instanceof de.clutch.Fahrzeug a ? a.hinweis() : null;
 			if (h == null && e instanceof de.clutch.Taeter t2 && de.clutch.Messer.dahinter(p, t2)) { hinweis = "taste.messer"; los = () -> Hand.stechen(p); }
 			if (h != null) { hinweis = h.substring(7); los = e instanceof Puppe u ? () -> mc.setScreen(new Ausruestung(0, null).zeigen(u.haut())) : () -> { mc.gameMode.interact(p, e, InteractionHand.MAIN_HAND); p.swing(InteractionHand.MAIN_HAND); }; }
 		}

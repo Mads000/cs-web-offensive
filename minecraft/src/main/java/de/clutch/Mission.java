@@ -212,6 +212,8 @@ public class Mission {
 	/** Nicht in der lebendigen Stadt, sondern in einem Einsatz, für den Passanten und Zentrale ruhen. */
 	static boolean fern(ServerPlayer p) { return im(p) && !an.nebenbei(); }
 	boolean nebenbei() { return false; }
+	/** Spielt der Auftrag auf den Straßen, sodass der Verkehr weiterläuft? */
+	boolean unterwegs() { return false; }
 	boolean hat(Entity e) { return taeter.contains(e) || geiseln.contains(e) || dinge.contains(e); }
 	static boolean gehoert(Entity e) { return an != null && an.hat(e); }
 	static ServerPlayer spieler() { return an == null || an.ende >= 0 ? null : an.wer; }

@@ -164,7 +164,11 @@ ton('stift', stossen(R // 4, .01, 3600, 90) + .8 * stossen(R // 4, .06, 2700, 60
 t = np.arange(int(R * 2.6)) / R; ton('blitz', np.tanh(3.5 * knall(2.6, 9000, 22, 130, .2)) + .22 * np.sin(2 * np.pi * 3150 * t) * np.clip(t * 8, 0, 1) * np.exp(-t * 1.5)); ton('splitter', np.tanh(4 * knall(2.2, 2600, 9, 52, .6)))
 n = R // 4; t = np.arange(n) / R; ton('messer', rausch(n, 7000) * np.sin(np.pi * np.clip(t / .16, 0, 1)) ** 2 * .8 + .5 * stossen(n, .1, 2100, 70)); ton('klappe', stossen(R // 6, .004, 4200, 110) + .7 * stossen(R // 6, .035, 3300, 90))
 t = np.arange(int(R * 3.5)) / R; ton('rauch', rausch(len(t), 9000) * np.clip(t * 12, 0, 1) * np.exp(-t * .9))
-js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm', 'magraus', 'magrein', 'verschluss', 'stift', 'aufprall', 'blitz', 'rauch', 'splitter', 'messer', 'klappe')})
+_n = R; _t = np.arange(_n) / R; ton('motor', sum(np.sin(2 * np.pi * f * _t + p) * a for f, a, p in ((55, 1, 0), (110, .7, 1), (165, .45, 2), (220, .3, .5), (83, .25, 1.5))) * (1 + .35 * np.sin(2 * np.pi * 27 * _t)) + .12 * np.tile(rausch(_n // 10, 900), 10)[:_n])
+ton('blech', knall(.5, 3500, 14, 90, .15) + sum(np.sin(2 * np.pi * f * np.arange(int(R * .5)) / R) * np.exp(-np.arange(int(R * .5)) / R * 12) * .3 for f in (620, 910, 1430)))
+_t = np.arange(int(R * .55)) / R; ton('hupe', (np.sign(np.sin(2 * np.pi * 392 * _t)) + np.sign(np.sin(2 * np.pi * 494 * _t))) * np.minimum(1, np.minimum(_t * 40, (.55 - _t) * 40)))
+_t = np.arange(int(R * 1.6)) / R; ton('sirene', np.sin(2 * np.pi * np.where((_t % .8) < .4, 440, 585) * _t) * np.minimum(1, (1.6 - _t) * 20) + .3 * np.sign(np.sin(2 * np.pi * np.where((_t % .8) < .4, 440, 585) * _t)))
+js('sounds.json', {n: {'subtitle': 'subtitles.clutch.' + n, 'sounds': ['clutch:' + n]} for n in ('gewehr', 'leise', 'schrot', 'pistole', 'leer', 'laden', 'alarm', 'magraus', 'magrein', 'verschluss', 'stift', 'aufprall', 'blitz', 'rauch', 'splitter', 'messer', 'klappe', 'motor', 'blech', 'hupe', 'sirene')})
 
 # ── Texte ──
 T = {
@@ -172,7 +176,7 @@ T = {
  'item.clutch.raptor': ('Raptor MK4',) * 2, 'item.clutch.phantom': ('Phantom 9',) * 2, 'item.clutch.breacher': ('Breacher 12',) * 2, 'item.clutch.whisper': ('Whisper .45',) * 2, 'item.clutch.striker': ('Striker 17',) * 2,
  'item.clutch.raptor.info': ('Für jede Lage, aber laut.', 'For any situation, but loud.'), 'item.clutch.phantom.info': ('Schallgedämpft und ruhig.', 'Suppressed and steady.'), 'item.clutch.breacher.info': ('Stoppt jeden im Raum, schwach auf Distanz.', 'Stops anyone in a room, weak at range.'),
  'item.clutch.whisper.info': ('Schallgedämpft, 12 Schuss.', 'Suppressed, 12 rounds.'), 'item.clutch.striker.info': ('Schnell und 17 Schuss, dafür laut.', 'Fast, 17 rounds, but loud.'),
- 'key.categories.clutch': ('Clutch', 'Clutch'), 'key.clutch.laden': ('Nachladen', 'Reload'), 'key.clutch.rufen': ('„Hände hoch!“ rufen', 'Shout "Hands up!"'), 'key.clutch.menue': ('Missionen', 'Missions'),
+ 'key.categories.clutch': ('Clutch', 'Clutch'), 'key.clutch.laden': ('Nachladen', 'Reload'), 'key.clutch.rufen': ('„Hände hoch!“ rufen', 'Shout "Hands up!"'), 'entity.clutch.fahrzeug': ('Fahrzeug', 'Vehicle'), 'entity.clutch.scheibe': ('Zielscheibe', 'Target'), 'subtitles.clutch.motor': ('Motor', 'Engine'), 'subtitles.clutch.blech': ('Zusammenstoß', 'Crash'), 'subtitles.clutch.hupe': ('Hupe', 'Horn'), 'subtitles.clutch.sirene': ('Sirene', 'Siren'), 'key.clutch.garage': ('Garage / Hupe', 'Garage / horn'), 'key.clutch.menue': ('Missionen', 'Missions'),
  'clutch.willkommen': ('Clutch ist geladen. Mit K öffnest du die Missionen.', 'Clutch is loaded. Press K to open the missions.'), 'clutch.neubau': ('Altstadt neu gebaut.', 'Old town rebuilt.'),
  'clutch.folge': ('Folge 1: Geiselnahme', 'Episode 1: Hostage Crisis'), 'clutch.ort': ('Altstadt bei Nacht', 'Old town at night'),
  'clutch.lage': ('Acht Täter halten in der Altstadt drei Geiseln fest. Niemand weiß, in welchen Häusern. Lösen sie Alarm aus, bleiben dir zweieinhalb Minuten.', 'Eight suspects are holding three hostages in the old town. Nobody knows in which houses. Once they raise the alarm, you have two and a half minutes.'),
@@ -221,6 +225,7 @@ for k, m in MI.items():
     T[f'clutch.m.{k}'] = m['n']; T[f'clutch.m.{k}.folge'] = m['folge']; T[f'clutch.m.{k}.ort'] = m['ort']; T[f'clutch.m.{k}.lage'] = m['lage']
     for i in range(3):
         if f'e{i}' in m: a, b, c, d = m[f'e{i}']; T[f'clutch.m.{k}.e{i}'] = (a, b); T[f'clutch.m.{k}.e{i}.info'] = (c, d)
+_g = np.full((16, 16, 4), 255, np.uint8); _g[..., :3] = (238 + np.linspace(17, 0, 16)[:, None] * np.ones(16))[..., None]; _g[0, :, :3] = _g[-1, :, :3] = _g[:, 0, :3] = _g[:, -1, :3] = 222; Image.fromarray(_g).save(os.path.join(A, 'textures/entity/lack.png'))   # Autolack, wird eingefärbt
 _s = Image.new('RGBA', (32, 64)); _d = ImageDraw.Draw(_s); _d.rectangle((14, 52, 17, 63), fill=(92, 66, 42)); _d.rounded_rectangle((3, 18, 28, 56), 5, fill=(238, 232, 214), outline=(40, 40, 44)); _d.ellipse((9, 2, 22, 18), fill=(238, 232, 214), outline=(40, 40, 44))
 for _r, _f in ((9, (200, 60, 44)), (6, (238, 232, 214)), (3, (200, 60, 44))): _d.ellipse((15.5 - _r, 34 - _r, 15.5 + _r, 34 + _r), fill=_f)
 _d.ellipse((13, 8, 18, 13), fill=(200, 60, 44)); _s.save(os.path.join(A, 'textures/entity/scheibe.png'))

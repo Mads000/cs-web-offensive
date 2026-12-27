@@ -423,20 +423,11 @@ def gruen(x, z, r, wald=False):
 # ── Straßenmöbel ──
 def laterne(x, z, dx=0, dz=0):
     f = {(0, -1): 'north', (0, 1): 'south', (-1, 0): 'west', (1, 0): 'east'}.get((dx, dz), 'north'); s(x, EG, z, f'clutch:laterne_fuss[facing={f}]'); [s(x, y, z, f'clutch:laterne_mast[facing={f}]') for y in range(EG + 1, EG + 5)]; s(x, EG + 5, z, f'clutch:laterne_kopf[facing={f}]')
-AUTO = ['red', 'blue', 'white', 'black', 'light_gray', 'yellow', 'green', 'cyan', 'orange']
+AUTOS = []
 def auto(x, z, quer, r, farbe=None):
-    """geparktes Auto, 6 lang, 3 breit"""
-    c = (farbe or r.choice(AUTO)) + '_concrete'; P = (lambda l, b: (x + l, z + b)) if quer else (lambda l, b: (x + b, z + l)); vor, hin = ('east', 'west') if quer else ('south', 'north'); re, li = ('south', 'north') if quer else ('east', 'west')
-    if any(not leer(*[P(l, b)[0], EG + y, P(l, b)[1]]) for l in range(6) for b in range(3) for y in (0, 1)): return False
-    for l in range(6):
-        for b in range(3): X, Z = P(l, b); s(X, EG, Z, c)
-    for l in (1, 4):
-        for b, f in ((0, li), (2, re)): X, Z = P(l, b); s(X, EG, Z, 'black_concrete')
-    for l in (1, 2, 3):
-        for b in range(3): X, Z = P(l, b); s(X, EG + 1, Z, 'gray_stained_glass'); s(X, EG + 2, Z, 'smooth_stone_slab[type=bottom]' if 0 else 'polished_blackstone_slab[type=bottom]' if c.startswith('black') else 'smooth_quartz_slab[type=bottom]')
-    for b in range(3): X, Z = P(4, b); s(X, EG + 1, Z, f'dark_oak_trapdoor[half=bottom,open=false]' if 0 else 'air')
-    for b in (0, 2): X, Z = P(5, b); s(X, EG, Z, 'ochre_froglight'); X, Z = P(0, b); s(X, EG, Z, 'red_nether_bricks')
-    return True
+    """Parkplatz für ein Auto, 6 lang, 3 breit; der Wagen selbst ist eine Figur der Mod"""
+    if any(not leer(x + (l if quer else b), EG + y, z + (b if quer else l)) for l in range(6) for b in range(3) for y in (0, 1)): return False
+    AUTOS.append([x + (3 if quer else 1.5), z + (1.5 if quer else 3), 90 if quer else 0]); return True
 def bank(x, z, f):
     dx, dz = (1, 0) if f in ('north', 'south') else (0, 1); BAENKE.append((x + dx, z + dz, YAW[f]))
     for k in range(3): a(x + dx * k, EG, z + dz * k, f'clutch:bank_holz[facing={GEG[f]}]')

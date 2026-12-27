@@ -49,6 +49,8 @@ final class Anzeige {
 			for (int i = 3; i < 7; i++) { g.fill(x - i - 1, y - i - 1, x - i, y - i, c); g.fill(x + i - 1, y - i - 1, x + i, y - i, c); g.fill(x - i - 1, y + i - 1, x - i, y + i, c); g.fill(x + i - 1, y + i - 1, x + i, y + i, c); }
 		}
 		if (ClutchClient.stand.phase() == 1) { if (ClutchClient.stand.mission() < 0) werk(g, f, ClutchClient.stand, b, h); else auftrag(g, f, ClutchClient.stand, b, h); }
+		if (p.getVehicle() instanceof de.clutch.Fahrzeug a) { Component c = Component.literal("" + Math.round(Math.abs(a.tempo) * 88)); int x = b / 2 - 40, y = h - 52; Stil.kasten(g, x, y, 80, 28, 0xA0101418); Stil.gross(g, f, c, x + 34 - f.width(c) * 2, y + 7, 2, Stil.TEXT); g.drawString(f, "km/h", x + 42, y + 14, Stil.MATT); g.fill(x, y + 26, x + Math.round(74 * Math.min(1, Math.abs(a.tempo) / a.typ().spitze())), y + 28, Stil.AKZENT); }
+		for (var a : p.clientLevel.getEntitiesOfClass(de.clutch.Fahrzeug.class, p.getBoundingBox().inflate(190), a -> a.leben() < 100 && a.getFirstPassenger() instanceof de.clutch.Passant)) { int x = b / 2 - 60; g.drawCenteredString(f, Stil.t("flucht.wagen"), b / 2, 40, 0xFFFF6040); Stil.kasten(g, x, 51, 120, 6, 0xC0101418); g.fill(x + 1, 52, x + 1 + 118 * a.leben() / 100, 56, 0xFFFF6040); break; }
 		if (stadt) { geld(g, f, b); funk(g, f, b, h); }
 	}
 	private static void waffe(GuiGraphics g, Font f, LocalPlayer p, ItemStack st, Waffe w, int b, int h) {
@@ -133,12 +135,16 @@ final class Anzeige {
 		Options o = mc.options;
 		if (ClutchClient.hinweis != null) { Component c = Stil.t(ClutchClient.hinweis); int l = f.width(c) + 26, x = b / 2 - l / 2, y = h - 62; Stil.kasten(g, x - 6, y - 4, l + 14, 21, 0xC0101418); g.fill(x - 6, y - 4, x - 4, y + 17, Stil.AKZENT); Stil.taste(g, f, name(o.keyInventory), c, x, y); }
 		if (!Einstellungen.hilfe) return;
+		if (p.getVehicle() instanceof de.clutch.Fahrzeug) { leiste(g, f, b, h, List.of(new Taste(Component.literal(taste(o.keyUp) + taste(o.keyLeft) + taste(o.keyDown) + taste(o.keyRight)), Stil.t("taste.gas")), new Taste(name(o.keyJump), Stil.t("taste.handbremse")), new Taste(name(ClutchClient.garage), Stil.t("taste.hupe")), new Taste(name(o.keyAttack), Stil.t("taste.schiessen")), new Taste(name(o.keyInventory), Stil.t("taste.aussteigen")), new Taste(name(ClutchClient.karte), Stil.t("taste.karte")))); return; }
 		List<Taste> l = new ArrayList<>(); boolean waffe = p.getMainHandItem().getItem() instanceof Waffe, einsatz = ClutchClient.stand.phase() == 1;
 		l.add(new Taste(Component.literal(taste(o.keyUp) + taste(o.keyLeft) + taste(o.keyDown) + taste(o.keyRight)), Stil.t("taste.laufen"))); l.add(new Taste(name(o.keySprint), Stil.t("taste.rennen")));
 		if (waffe) { l.add(new Taste(name(o.keyAttack), Stil.t("taste.schiessen"))); l.add(new Taste(name(o.keyUse), Stil.t("taste.zielen"))); l.add(new Taste(name(ClutchClient.laden), Stil.t("taste.laden"))); }
 		if (p.getMainHandItem().getItem() instanceof Granate) l.add(new Taste(name(o.keyAttack), Stil.t("taste.werfen")));
 		if (einsatz) { l.add(new Taste(name(ClutchClient.rufen), Stil.t("taste.rufen"))); l.add(new Taste(name(ClutchClient.messer), Stil.t("taste.messer.kurz"))); l.add(new Taste(name(o.keyShift), Stil.t("taste.schleichen"))); }
-		l.add(new Taste(Component.literal("1-2"), Stil.t("taste.waffe"))); l.add(new Taste(Component.literal("4-6"), Stil.t("taste.granate"))); l.add(new Taste(name(ClutchClient.karte), Stil.t("taste.karte"))); if (!einsatz) l.add(new Taste(name(ClutchClient.menue), Stil.t("taste.missionen")));
+		l.add(new Taste(Component.literal("1-2"), Stil.t("taste.waffe"))); l.add(new Taste(Component.literal("4-6"), Stil.t("taste.granate"))); l.add(new Taste(name(ClutchClient.karte), Stil.t("taste.karte"))); if (!einsatz) { l.add(new Taste(name(ClutchClient.garage), Stil.t("taste.garage"))); l.add(new Taste(name(ClutchClient.menue), Stil.t("taste.missionen"))); }
+		leiste(g, f, b, h, l);
+	}
+	private static void leiste(GuiGraphics g, Font f, int b, int h, List<Taste> l) {
 		int breit = -12; for (Taste t : l) breit += Math.max(13, f.width(t.k) + 6) + 4 + f.width(t.was) + 12;
 		float s = Math.min(1, (b - 12f) / breit); g.fill(0, h - 17, b, h, 0x90101418); g.pose().pushPose(); g.pose().translate((b - breit * s) / 2, h - 8.5f - 6.5f * s, 0); g.pose().scale(s, s, 1); int x = 0; for (Taste t : l) x += Stil.taste(g, f, t.k, t.was, x, 0) + 12; g.pose().popPose();
 	}

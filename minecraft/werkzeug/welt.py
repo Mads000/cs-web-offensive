@@ -681,8 +681,9 @@ LADEN = [dict(x=x + .5, z=z + .5, yaw=w, art=i % 4) for i, (x, z, w) in enumerat
 BANK = [[x + .5, EG + .3, z + .5, w] for x, z, w in BAENKE if 'bank_holz' in PAL[V[EG, z, x]] and FREI[V[EG + 1, z, x]]]
 _l = [(x, EG, z) for x, z in geh_frei]; KLAPPEN = [list(m['plaetze'][m['raeume'][-1]][5]) for m in MIS]                  # Filmklappen: eine je großem Haus, der Rest weit verteilt
 while len(KLAPPEN) < 24: KLAPPEN.append(list(max(_l, key=lambda p: min(math.hypot(p[0] - k[0], p[2] - k[2]) for k in KLAPPEN))))
-print(len(LADEN), 'Läden', len(BANK), 'Bänke')
-json.dump(dict(groesse=[SX, SY, SZ], y0=Y0, missionen=MIS, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], laeden=LADEN, baenke=BANK, klappen=KLAPPEN, schiessstand=STAND, orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+STRASSEN = [dict(a=w['a'], b=w['b'], p=[[round(v * 10) for v in W2(p)] for i, p in enumerate(w['p']) if i % 2 == 0 or i == len(w['p']) - 1]) for w in D['wege'] if w['art'] == 'str' and len(w['p']) > 3]
+print(len(STRASSEN), 'Straßen', len(AUTOS), 'Parkplätze', len(LADEN), 'Läden', len(BANK), 'Bänke')
+json.dump(dict(groesse=[SX, SY, SZ], y0=Y0, missionen=MIS, zentrale=ZEN, gehweg=[[x, EG, z] for x, z in geh_frei], laeden=LADEN, baenke=BANK, klappen=KLAPPEN, strassen=STRASSEN, autos=AUTOS, schiessstand=STAND, orte=[dict(name=n, x=int(M + 2 * (O[k]['x0'] + O[k]['b'] / 2)), z=int(M + 2 * (O[k]['y0'] + O[k]['b'] / 2))) for k, n in NAMEN.items()]), open(ZIEL + '/stadt.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 # ── Speichern: je Chunk ein gepacktes Stück ──
 benutzt = np.unique(V); neu = np.zeros(len(PAL), np.uint16); neu[benutzt] = np.arange(len(benutzt)); pal = [PAL[i] for i in benutzt]; Q = neu[V]; assert benutzt[0] == 0
 teile = []; 

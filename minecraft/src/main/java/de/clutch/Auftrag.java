@@ -22,7 +22,7 @@ import java.util.Set;
 final class Auftrag extends Mission {
 	private final Werk w; private final Bauen bau; private int ab, seit; private boolean gefallen;
 	private final Set<Entity> offen = new HashSet<>(); private final List<Figur> figuren = new ArrayList<>(); private final Set<ChunkPos> geladen = new HashSet<>(); private final Map<Entity, Werk.Teil> teile = new java.util.IdentityHashMap<>();
-	private int schrittGesamt;
+	private int schrittGesamt; private final List<Fahrzeug> wagen = new ArrayList<>();
 
 	private Auftrag(ServerPlayer p, Werk w) { super(p, -1, plan(p, w)); this.w = w; bau = w.steine.isEmpty() ? null : new Bauen(welt, w.steine); }
 	private static Stadt.Plan plan(ServerPlayer p, Werk w) {
@@ -59,8 +59,11 @@ final class Auftrag extends Mission {
 		stand(1);
 	}
 	private void ton(float h) { wer.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, h); }
+	@Override boolean unterwegs() { return w.teile.stream().anyMatch(t -> t.art.equals(Werk.FAHRZEUG) || t.art.equals(Werk.FLUCHT)); }
 	private void setzen(Werk.Teil t) {
 		if (t.art.equals(Werk.FUNK)) { funk(wer, t.name, t.text); return; }
+		if (t.art.equals(Werk.FAHRZEUG)) { Fahrzeug f = Clutch.FAHRZEUG.create(welt).machen(t.waffe % Fahrzeug.TYPEN.size(), t.haut % Fahrzeug.FARBEN.length); f.moveTo(t.x, t.y, t.z, t.yaw, 0); f.besitzer = wer; welt.addFreshEntity(f); wagen.add(f); return; }
+		if (t.art.equals(Werk.FLUCHT)) { Fahrzeug f = Verkehr.fliehen(welt, new Vec3(t.x, t.y, t.z), t.waffe % Fahrzeug.TYPEN.size(), t.haut % Fahrzeug.FARBEN.length); wagen.add(f); teile.put(f, t); offen.add(f); return; }
 		halten(t.x, t.z);
 		Entity e = switch (t.art) {
 			case Werk.TAETER, Werk.BOSS -> {
@@ -83,6 +86,7 @@ final class Auftrag extends Mission {
 			for (Ding d : dinge) if (d.echt && d.art() == Ding.KOFFER) { welt.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, d.getX(), d.getY() + 1, d.getZ(), 3, 1, 1, 1, 0); verloren("clutch.verloren.bombe"); return; }
 			verloren("clutch.verloren.uhr"); return;
 		}
+		for (Entity e : offen) if (e instanceof Fahrzeug f && zeit % 20 == 0) { halten(f.getX(), f.getZ()); if (f.distanceToSqr(wer) > 190 * 190) { verloren("clutch.verloren.flucht"); return; } }
 		seit++; offen.removeIf(this::erledigt);
 		if (offen.isEmpty() && seit > (schrittGesamt == 0 ? 60 : 10)) { naechster(); return; }
 		if (zeit % 5 == 0) stand(1);
@@ -95,6 +99,7 @@ final class Auftrag extends Mission {
 				if (d.art() != Ding.ZIEL) yield d.isRemoved() || d.art() == Ding.LEER;
 				Vec3 v = wer.position().subtract(d.position()); boolean da = v.x * v.x + v.z * v.z < (wer.isPassenger() ? 36 : 9) && Math.abs(v.y) < 4; if (da) { nehmen(d); ton(1.6f); melden(d); } yield da;
 			}
+			case Fahrzeug f -> { if (f.leben() == 0) { punkte += 600; melden(f); } yield f.leben() == 0 || f.isRemoved(); }
 			default -> e.isRemoved();
 		};
 	}
@@ -118,7 +123,7 @@ final class Auftrag extends Mission {
 		int fertig = schrittGesamt - offen.size(), f = fristBis < 0 ? -1 : Math.max(0, (fristBis - zeit) / 20);
 		ServerPlayNetworking.send(wer, new Netz.Stand(phase, -1, fertig, schrittGesamt, (int) geiseln.stream().filter(g -> g.lage() == Geisel.FOLGT).count(), uebrig(), zeit / 20, f, gearbeitet * 100 / ENTSCHAERFEN, 0, 0));
 		List<int[]> l = new ArrayList<>(); if (w.wagen != null && geiseln.stream().anyMatch(g -> g.lage() == Geisel.FOLGT)) l.add(new int[] { (int) w.wagen[0], (int) w.wagen[1], (int) w.wagen[2] });
-		for (Entity e : offen) if (l.size() < 12 && (w.neben || e instanceof Passant || e instanceof Ding d && d.art() == Ding.ZIEL)) l.add(new int[] { e.getBlockX(), e.getBlockY(), e.getBlockZ() });
+		for (Entity e : offen) if (l.size() < 12 && (w.neben || e instanceof Fahrzeug || e instanceof Passant || e instanceof Ding d && d.art() == Ding.ZIEL)) l.add(new int[] { e.getBlockX(), e.getBlockY(), e.getBlockZ() });
 		String z = ab >= 1 && ab <= w.schritte.size() ? w.schritte.get(ab - 1) : ""; ServerPlayNetworking.send(wer, new Netz.Lage(w.name, z.isBlank() ? standard() : z, w.neben, l));
 	}
 	/** Zieltext, wenn im Bauplan keiner steht. */
@@ -135,7 +140,7 @@ final class Auftrag extends Mission {
 		if (ende >= 0) return; gefallen = grund.equals("clutch.verloren.spieler"); titel(Component.translatable(w.neben ? "clutch.werk.verpasst" : "clutch.verloren"), Component.translatable(grund), ChatFormatting.RED); stand(2); ende = 50;
 		if (!w.neben) letztes = new Netz.Ende(-1, w.name, false, grund, punkte, "-", fest, aus, zeit / 20, false, false);
 	}
-	@Override void schliessen(boolean heim) { figuren.forEach(Entity::discard); if (bau != null) bau.setzen(false); super.schliessen(heim); }
+	@Override void schliessen(boolean heim) { figuren.forEach(Entity::discard); wagen.forEach(f -> { if (f.getControllingPassenger() == null || !w.neben) { List.copyOf(f.getPassengers()).forEach(e -> { if (e instanceof Passant) e.discard(); else e.stopRiding(); }); f.discard(); } }); if (bau != null) bau.setzen(false); super.schliessen(heim); }
 	@Override void zuletzt(boolean heim) {
 		if (!heim) return; ServerPlayNetworking.send(wer, Netz.Stand.KEINER);
 		if (!w.neben || gefallen) Leben.heim(wer); else Leben.ausruesten(wer, wer.getInventory().selected);

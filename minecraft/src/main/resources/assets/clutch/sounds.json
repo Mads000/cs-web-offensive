@@ -100,5 +100,29 @@
   "sounds": [
    "clutch:klappe"
   ]
+ },
+ "motor": {
+  "subtitle": "subtitles.clutch.motor",
+  "sounds": [
+   "clutch:motor"
+  ]
+ },
+ "blech": {
+  "subtitle": "subtitles.clutch.blech",
+  "sounds": [
+   "clutch:blech"
+  ]
+ },
+ "hupe": {
+  "subtitle": "subtitles.clutch.hupe",
+  "sounds": [
+   "clutch:hupe"
+  ]
+ },
+ "sirene": {
+  "subtitle": "subtitles.clutch.sirene",
+  "sounds": [
+   "clutch:sirene"
+  ]
  }
 }

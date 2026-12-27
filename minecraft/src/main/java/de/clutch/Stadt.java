@@ -33,7 +33,9 @@ public final class Stadt {
 	public record Ort(String name, int x, int z) { }
 	/** Verkäufer hinter seiner Theke; art 0 Café, 1 Imbiss, 2 Kiosk, 3 Ausrüster. */
 	public record Laden(double x, double z, float yaw, int art) { }
-	public record Alles(int[] groesse, int y0, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte, List<Laden> laeden, List<double[]> baenke, List<int[]> klappen) { }
+	/** Straße zwischen zwei Kreuzungen, Punkte in Zehntelblöcken. */
+	public record Strasse(String a, String b, List<int[]> p) { }
+	public record Alles(int[] groesse, int y0, List<Plan> missionen, Zentrale zentrale, List<int[]> gehweg, List<Ort> orte, List<Laden> laeden, List<double[]> baenke, List<int[]> klappen, List<Strasse> strassen, List<double[]> autos) { }
 	public static final Alles A = lesen();
 	public static final int SX = A.groesse[0], SY = A.groesse[1], SZ = A.groesse[2], Y0 = A.y0;
 

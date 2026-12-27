@@ -59,7 +59,7 @@ final class Leben {
 	}
 	static void haendeHoch(ServerPlayer p) { for (Passant k : p.level().getEntitiesOfClass(Passant.class, p.getBoundingBox().inflate(9))) if (k.hasLineOfSight(p)) k.haendeHoch(p.position()); }
 
-	static void leeren() { da.clear(); klappen.clear(); feste = List.of(); passanten.clear(); java.util.Arrays.fill(puppen, null); }
+	static void leeren() { Verkehr.leeren(); da.clear(); klappen.clear(); feste = List.of(); passanten.clear(); java.util.Arrays.fill(puppen, null); }
 
 	static void willkommen(ServerPlayer p) {
 		ServerLevel w = p.serverLevel(); GameRules r = w.getGameRules(); MinecraftServer s = p.server;
@@ -100,6 +100,7 @@ final class Leben {
 		passanten.removeIf(k -> { if (k.isRemoved()) return true; ServerPlayer n = naechster(w, k.position()); if (n == null || n.distanceToSqr(k) > 90 * 90 || Mission.fern(n)) { k.discard(); return true; } return false; });
 		RandomSource z = w.random; List<ServerPlayer> alle = w.players(); if (alle.isEmpty()) return;
 		ServerPlayer p = alle.get(z.nextInt(alle.size()));
+		if (t % 10 == 0) Verkehr.takt(w, p, Sicherung.von(s).uhr == 2);
 		if (Mission.fern(p)) { if (!da.isEmpty()) { da.values().forEach(net.minecraft.world.entity.Entity::discard); da.clear(); } return; }
 		festePlaetze(w, p);
 		if (passanten.size() < (Sicherung.von(s).uhr == 2 ? LEUTE / 2 : LEUTE)) for (int i = 0; i < 12; i++) {

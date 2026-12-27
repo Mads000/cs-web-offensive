@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Mensch in der Stadt: läuft herum oder hat einen festen Platz. Nimmt keinen Schaden, rennt aber vor Schüssen weg. */
 public class Passant extends Figur {
-	public static final int LAEUFT = 0, PERSON = 1, GEBER = 2, LADEN = 3, SITZER = 4, MUSIKER = 5, TAENZER = 6, WARTET = 7;
+	public static final int LAEUFT = 0, PERSON = 1, GEBER = 2, LADEN = 3, SITZER = 4, MUSIKER = 5, TAENZER = 6, WARTET = 7, FAHRER = 8;
 	private static final EntityDataAccessor<Integer> ROLLE = SynchedEntityData.defineId(Passant.class, EntityDataSerializers.INT);
 	private static final int[] MELODIE = { 0, 4, 7, 12, 11, 7, 4, 7, -3, 0, 4, 9, 7, 4, 0, 4, 5, 9, 12, 17, 16, 12, 9, 12, 7, 11, 14, 19, 17, 14, 11, 7 };
 	private int warten, angst, redet, winkt; private float tempo = 0.55f, blick; private Vec3 platz;
@@ -32,13 +32,15 @@ public class Passant extends Figur {
 	public int rolle() { return entityData.get(ROLLE); }
 	/** Fester Platz statt Herumlaufen. */
 	void fest(int rolle, String name) { entityData.set(ROLLE, rolle); if (!name.isBlank()) setCustomName(Component.translatable(name)); haltung(rolle == SITZER ? SITZT : rolle == MUSIKER ? MUSIK : rolle == TAENZER ? TANZT : STEHT); if (rolle == SITZER) setNoGravity(true); }
-	@Override public String hinweis() { return rolle() == LADEN ? "clutch.taste.kaufen" : "clutch.taste.reden"; }
+	@Override public String hinweis() { return rolle() == FAHRER ? null : rolle() == LADEN ? "clutch.taste.kaufen" : "clutch.taste.reden"; }
 	@Override protected InteractionResult mobInteract(Player p, InteractionHand h) {
-		if (h != InteractionHand.MAIN_HAND || angst > 0) return InteractionResult.PASS;
+		if (h != InteractionHand.MAIN_HAND || angst > 0 || rolle() == FAHRER) return InteractionResult.PASS;
 		if (p instanceof ServerPlayer s) Rede.ansprechen(s, this); return InteractionResult.sidedSuccess(level().isClientSide);
 	}
 	/** Bleibt stehen und schaut den Spieler an, solange geredet wird. */
 	void redet(Entity mit) { redet = 100; getNavigation().stop(); if (rolle() != SITZER) { getLookControl().setLookAt(mit, 40, 40); if (rolle() == LAEUFT || rolle() == WARTET) haltung(REDET); } }
+	/** Muss aus dem Auto aussteigen und läuft danach zu Fuß weiter. */
+	void ausgestiegen() { entityData.set(ROLLE, LAEUFT); setNoGravity(false); platz = null; haltung(HOCH); winkt = 60; }
 	void winken() { winkt = 50; haltung(WINKT); }
 	void haendeHoch(Vec3 o) { if (rolle() == LAEUFT || rolle() == WARTET) { haltung(HOCH); winkt = 70; getNavigation().stop(); } }
 	void fliehen(Vec3 o) {
@@ -48,6 +50,7 @@ public class Passant extends Figur {
 	}
 	@Override protected void customServerAiStep() {
 		super.customServerAiStep(); int r = rolle(); if (platz == null) { platz = position(); blick = getYRot(); }
+		if (r == FAHRER) { if (!isPassenger() && tickCount > 5) discard(); return; }
 		if (r == PERSON && !Mission.gehoert(this) || r != PERSON && r != LAEUFT && !Leben.kennt(this)) { discard(); return; }
 		if (angst > 0) angst--;
 		if (winkt > 0) { if (--winkt == 0) haltung(r == LAEUFT ? STEHT : r == SITZER ? SITZT : r == TAENZER ? TANZT : STEHT); return; }

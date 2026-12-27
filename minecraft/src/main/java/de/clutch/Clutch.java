@@ -49,7 +49,7 @@ public class Clutch implements ModInitializer {
 
 	public static final SoundEvent TON_GEWEHR = ton("gewehr"), TON_LEISE = ton("leise"), TON_SCHROT = ton("schrot"), TON_PISTOLE = ton("pistole"),
 		TON_LEER = ton("leer"), TON_LADEN = ton("laden"), TON_ALARM = ton("alarm"),
-		TON_MAGRAUS = ton("magraus"), TON_MAGREIN = ton("magrein"), TON_VERSCHLUSS = ton("verschluss"), TON_STIFT = ton("stift"), TON_AUFPRALL = ton("aufprall"), TON_BLITZ = ton("blitz"), TON_RAUCH = ton("rauch"), TON_SPLITTER = ton("splitter"), TON_MESSER = ton("messer"), TON_KLAPPE = ton("klappe");
+		TON_MAGRAUS = ton("magraus"), TON_MAGREIN = ton("magrein"), TON_VERSCHLUSS = ton("verschluss"), TON_STIFT = ton("stift"), TON_AUFPRALL = ton("aufprall"), TON_BLITZ = ton("blitz"), TON_RAUCH = ton("rauch"), TON_SPLITTER = ton("splitter"), TON_MESSER = ton("messer"), TON_KLAPPE = ton("klappe"), TON_MOTOR = ton("motor"), TON_BLECH = ton("blech"), TON_HUPE = ton("hupe"), TON_SIRENE = ton("sirene");
 
 	// Werte aus der Tabelle EINSATZ des Browserspiels: Schaden dort auf 100 Leben, hier auf 20. Takte: 20 je Sekunde.
 	public static final Waffe RAPTOR = waffe("raptor", new Waffe.Werte(9.6f, 1, 2, 30, 90, 48, 0.022f, 0.2f, 1.1f, true, 60, TON_GEWEHR));
@@ -73,6 +73,7 @@ public class Clutch implements ModInitializer {
 	public static final EntityType<Scheibe> SCHEIBE = figur("scheibe", Scheibe::new);
 	public static final EntityType<Ding> DING = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("ding"), EntityType.Builder.of(Ding::new, MobCategory.MISC).sized(0.8f, 0.6f).noSave().clientTrackingRange(8).build("ding"));
 
+	public static final EntityType<Fahrzeug> FAHRZEUG = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("fahrzeug"), EntityType.Builder.of(Fahrzeug::new, MobCategory.MISC).sized(2.3f, 1.6f).noSave().clientTrackingRange(10).updateInterval(2).build("fahrzeug"));
 	public static final EntityType<Wurf> WURF = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("wurf"), EntityType.Builder.of(Wurf::new, MobCategory.MISC).sized(0.2f, 0.2f).noSave().clientTrackingRange(8).updateInterval(2).build("wurf"));
 
 	private static <T extends Figur> EntityType<T> figur(String n, EntityType.EntityFactory<T> f) {
@@ -134,6 +135,9 @@ public class Clutch implements ModInitializer {
 			case Netz.WURF -> { Wurf.werfen(p); return; }
 			case Netz.RUFEN -> { Mission.rufen(p); return; }
 			case Netz.START -> { if (n.a() >= 0) Mission.starten(p, n.a(), n.b()); else if (Netz.zuletzt != null) Auftrag.starten(p, Netz.zuletzt); return; }
+			case Netz.AUSSTEIGEN -> { p.stopRiding(); return; }
+			case Netz.HUPE -> { if (p.getVehicle() instanceof Fahrzeug f) { f.level().playSound(null, f.blockPosition(), f.art() == Fahrzeug.POLIZEI ? TON_SIRENE : TON_HUPE, net.minecraft.sounds.SoundSource.PLAYERS, 1.5f, f.motorrad() ? 1.3f : 1); Leben.schreck(f.position(), 7); } return; }
+			case Netz.AUTO -> { if (Stadt.ist(p.level())) Verkehr.kaufen(p, n.a(), n.b()); return; }
 			case Netz.ANTWORT -> { Rede.antwort(p, n.a(), n.b()); return; }
 			case Netz.ABBRUCH -> { Mission.abbrechen(p); return; }
 			default -> { }
