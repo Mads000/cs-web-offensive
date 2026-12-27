@@ -64,17 +64,29 @@ public class Mission {
 	/** Ein Transporter rast heran und lädt Gegner aus. */
 	void verstaerken(Vec3 zu, int n) {
 		Fahrzeug[] f = new Fahrzeug[1]; f[0] = Verkehr.bringen(welt, zu, () -> { Random z = new Random(); for (int i = 0; i < n && an == this && ende < 0; i++) {
-			Taeter t = Clutch.TAETER.create(welt); t.haut((Modi.seite(wer) == 1 ? 4 : 0) + z.nextInt(3)); t.bewaffnen(W[1 + z.nextInt(3)]); float y = f[0].getYRot() * net.minecraft.util.Mth.DEG_TO_RAD; double s = i % 2 == 0 ? 2 : -2, v = -1 + i; t.moveTo(f[0].getX() + Math.cos(y) * s - Math.sin(y) * v, f[0].getY(), f[0].getZ() + Math.sin(y) * s + Math.cos(y) * v, f[0].getYRot(), 0); if (!welt.noCollision(t)) t.setPos(f[0].position().add(0, 0.1, 0));
+			Taeter t = Clutch.TAETER.create(welt); t.haut((seite() == 1 ? 4 : 0) + z.nextInt(3)); t.bewaffnen(W[1 + z.nextInt(3)]); float y = f[0].getYRot() * net.minecraft.util.Mth.DEG_TO_RAD; double s = i % 2 == 0 ? 2 : -2, v = -1 + i; t.moveTo(f[0].getX() + Math.cos(y) * s - Math.sin(y) * v, f[0].getY(), f[0].getZ() + Math.sin(y) * s + Math.cos(y) * v, f[0].getYRot(), 0); if (!welt.noCollision(t)) t.setPos(f[0].position().add(0, 0.1, 0));
 			taeter.add(t); if (nr >= 0 && k.art().equals("razzia")) gesamt++; welt.addFreshEntity(t); t.alarm(nah(t) == null ? wer.position() : nah(t).position()); } welt.playSound(null, f[0].blockPosition(), Clutch.TON_BLECH, SoundSource.HOSTILE, 2, 1.1f); });
 		bringer.add(f[0]); jeder(p -> Auftrag.funk(p, "clutch.funk.zentrale", "clutch.verstaerkung." + p.getRandom().nextInt(2)));
 	}
 	/** Ein Hubschrauber der Gegner greift ein. */
 	Hubschrauber luftangriff() { jeder(p -> Auftrag.funk(p, "clutch.funk.zentrale", "clutch.luft.feind")); return Hubschrauber.angreifen(this); }
 	/** In den Folgen legt der Gegner nach dem Alarm nach: erst ein Wagen, in den großen auch ein Hubschrauber. */
-	private void nachlegen() {
-		if (alarm < 0 || nr < 2 || k.id().equals("wohn") || nachschub == 2) return; if (nachschub < 0) nachschub = 0;
-		if (nachschub == 0 && zeit > alarm + 20 * 14) { nachschub = 1; verstaerken(new Vec3(k.sammeln()[0], Stadt.Y0 + 5, k.sammeln()[2]), 3); }
-		else if (nachschub == 1 && zeit > alarm + 20 * 40) { nachschub = 2; if (List.of("lager", "villa", "bank").contains(k.id())) luftangriff(); }
+	private void nachlegen() { if (nr >= 2 && !k.id().equals("wohn")) nachlegen(List.of("lager", "villa", "bank").contains(k.id()), new Vec3(k.sammeln()[0], Stadt.Y0 + 5, k.sammeln()[2])); }
+	void nachlegen(boolean gross, Vec3 zu) {
+		if (alarm < 0 || nachschub == 2) return; if (nachschub < 0) nachschub = 0;
+		if (nachschub == 0 && zeit > alarm + 20 * 14) { nachschub = 1; if (!Bahn.unten(wer)) verstaerken(zu, 3); } else if (nachschub == 1 && zeit > alarm + 20 * 40) { nachschub = 2; if (gross && !Bahn.unten(wer)) luftangriff(); }
+	}
+	/** 1 = Bande, 0 = SWAT. */
+	int seite() { return Modi.seite(wer); }
+	private boolean moment;
+	/** Zur Hälfte jeder Folge passiert einmal etwas Großes, passend zum Ort. */
+	private void wendung() {
+		int fertig = k.art().equals("geiseln") ? frei : k.art().equals("razzia") ? gesamt - uebrig() : frei; if (moment || !(k.id().equals("villa") ? alarm >= 0 && zeit > alarm + 160 : fertig > 0 && fertig * 2 >= gesamt)) return; moment = true; if (k.id().equals("wohn")) return;
+		jeder(p -> Auftrag.funk(p, k.id().equals("villa") ? "Falko" : k.id().equals("klinik") ? "clutch.funk.pilot" : "Mara", "clutch.wendung." + k.id())); switch (k.id()) {
+			case "geisel", "bad" -> verstaerken(new Vec3(k.sammeln()[0], Stadt.Y0 + 5, k.sammeln()[2]), 3);
+			case "klinik" -> { if (!luft) luft(wer); }
+			default -> { Random z = new Random(); for (int i = 0; i < 4; i++) { int[] o = Modi.draussen(z, k.mitte()[0], k.mitte()[1], 16, 46); if (o != null) Knall.zeigen(Vec3.atBottomCenterOf(Stadt.platz(o)).add(0, 1, 0), 30 + i * 13); } }
+		}
 	}
 	/** Kollegen stellen sich hinter den Anführer. */
 	void team(int n, boolean bande) {
@@ -155,6 +167,7 @@ public class Mission {
 		for (int[] o : l) { if (taeter.size() >= stark) break; if (Stadt.platz(o).distSqr(start) >= 22 * 22) neu(o, z); }
 		if (k.art().equals("razzia")) gesamt = taeter.size();
 		if (k.art().equals("bombe")) fristBis = ZUENDER * 20;
+		for (int i = 0; i < 5; i++) { int[] o = Modi.draussen(z, k.mitte()[0], k.mitte()[1], 10, 42); if (o != null && Stadt.platz(o).distSqr(start) > 64) for (int q = 0; q <= z.nextInt(3); q++) Knall.aufstellen(welt, Stadt.platz(o).offset(q % 2, 0, q / 2)); }      // rote Fässer rund ums Haus
 		taeter.forEach(welt::addFreshEntity); geiseln.forEach(welt::addFreshEntity); dinge.forEach(welt::addFreshEntity);
 	}
 	static final Waffe[] W = { Clutch.STRIKER, Clutch.STRIKER, Clutch.PHANTOM, Clutch.BREACHER, Clutch.REAPER, Clutch.GOLIATH };
@@ -180,7 +193,7 @@ public class Mission {
 		boolean durch = switch (k.art()) {
 			case "geiseln" -> sicher >= gesamt; case "razzia" -> uebrig() == 0; case "beweise" -> frei >= gesamt && truppe.stream().anyMatch(p -> p.position().distanceToSqr(wagen()) < 64); default -> sicher >= 1;
 		};
-		if (durch) { gewonnen(); return; } nachlegen();
+		if (durch) { gewonnen(); return; } nachlegen(); wendung();
 		if (zeit % 5 == 0) stand(1);
 	}
 	/** Testmodus: das nächste Ziel gilt als erledigt. */
@@ -225,7 +238,7 @@ public class Mission {
 	}
 	Netz.Ende letztes;
 	void schliessen(boolean heim) {
-		Regie.leeren(); bringer.forEach(Verkehr::weg); team.forEach(Entity::discard); taeter.forEach(Entity::discard); geiseln.forEach(Entity::discard); dinge.forEach(Entity::discard); halten(false); an = null; Leben.uhr(welt, Sicherung.von(welt.getServer()).uhr);
+		Regie.leeren(); Knall.aufraeumen(welt); bringer.forEach(Verkehr::weg); team.forEach(Entity::discard); taeter.forEach(Entity::discard); geiseln.forEach(Entity::discard); dinge.forEach(Entity::discard); halten(false); an = null; Leben.uhr(welt, Sicherung.von(welt.getServer()).uhr);
 		zuletzt(heim);
 	}
 	void zuletzt(boolean heim) {

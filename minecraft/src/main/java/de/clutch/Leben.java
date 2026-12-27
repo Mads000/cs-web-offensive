@@ -47,7 +47,7 @@ final class Leben {
 		for (double[] o : Stadt.A.drehorte()) { int art = (int) o[4]; l.add(new Fest(art < 10 ? Passant.CREW : Passant.FAN, "", art < 10 ? 31 + i++ % 2 : 4 + i++ * 5 % 12, o[0], o[1] + Stadt.Y0, o[2], (float) o[3], art, null)); }
 		feste = l; da.values().forEach(net.minecraft.world.entity.Entity::discard); da.clear();
 	}
-	static boolean kennt(net.minecraft.world.entity.Entity e) { return da.containsValue(e) || klappen.contains(e); }
+	static boolean kennt(net.minecraft.world.entity.Entity e) { return da.containsValue(e) || Ankunft.kennt(e) || klappen.contains(e); }
 	/** Alle Aufträge der Stadt, für den Testmodus. */
 	static List<Werk> auftraege() { if (stadtauftraege == null) stadtauftraege = Werk.stadt(); return stadtauftraege; }
 	static List<Fest> geber() { return feste.stream().filter(f -> f.rolle == Passant.GEBER).toList(); }
@@ -73,7 +73,7 @@ final class Leben {
 	}
 	static void haendeHoch(ServerPlayer p) { for (Passant k : p.level().getEntitiesOfClass(Passant.class, p.getBoundingBox().inflate(9))) if (k.hasLineOfSight(p)) k.haendeHoch(p.position()); }
 
-	static void leeren() { Bahn.an = null; Gebiet.leeren(); Leitstelle.leeren(); Verkehr.leeren(); da.clear(); klappen.clear(); feste = List.of(); passanten.clear(); java.util.Arrays.fill(puppen, null); }
+	static void leeren() { Ankunft.leeren(); Bahn.an = null; Gebiet.leeren(); Leitstelle.leeren(); Verkehr.leeren(); da.clear(); klappen.clear(); feste = List.of(); passanten.clear(); java.util.Arrays.fill(puppen, null); }
 
 	static void willkommen(ServerPlayer p) {
 		ServerLevel w = p.serverLevel(); GameRules r = w.getGameRules(); MinecraftServer s = p.server;
@@ -81,6 +81,7 @@ final class Leben {
 		r.getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(false, s); r.getRule(GameRules.RULE_DOFIRETICK).set(false, s); r.getRule(GameRules.RULE_FALL_DAMAGE).set(false, s); r.getRule(GameRules.RULE_RANDOMTICKING).set(0, s);
 		w.setDefaultSpawnPos(BlockPos.containing(Stadt.punkt(Stadt.A.zentrale().start())), 180); w.setWeatherParameters(1000000, 0, false, false);
 		heim(p); uhr(w, Sicherung.von(s).uhr); neuOrdnen(); if (Sicherung.von(s).fassung != Stadt.FASSUNG) { Sicherung.von(s).fassung = Stadt.FASSUNG; Gebiet.herstellen(p); Wohnung.herstellen(p); }
+		Ankunft.erstesMal(p);
 	}
 	/** In die Eingangshalle der Zentrale, geheilt und mit der gewählten Ausrüstung. */
 	static void heim(ServerPlayer p) {
@@ -101,7 +102,7 @@ final class Leben {
 	private static ItemStack waffe(Waffe w, int lack, int aufsatz) { ItemStack s = new ItemStack(w); s.set(Clutch.AUFSATZ, aufsatz); s.set(Clutch.LACK, lack); return s; }
 
 	static void takt(MinecraftServer s) {
-		ServerLevel w = s.overworld(); if (!Stadt.ist(w)) return;
+		ServerLevel w = s.overworld(); if (!Stadt.ist(w)) return; Ankunft.takt(s);
 		int t = s.getTickCount(); if (t % 10 == 0) Bahn.takt(w);
 		for (ServerPlayer p : s.getPlayerList().getPlayers()) {
 			if (p.level() != w || p.isSpectator() || Mission.im(p)) continue;

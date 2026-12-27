@@ -16,9 +16,9 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Figur in Spielergröße mit zweiter Hautschicht; hebt ergeben die Hände, hält sie gefesselt hinter dem Rücken. */
 class FigurRenderer<T extends Figur> extends HumanoidMobRenderer<T, PlayerModel<T>> {
-	private final ResourceLocation[] haeute = new ResourceLocation[33];
+	private final ResourceLocation[] haeute = new ResourceLocation[34];
 
-	FigurRenderer(EntityRendererProvider.Context k, String art) { super(k, new Koerper<>(k), 0.5f); for (int i = 0; i < 33; i++) haeute[i] = Clutch.id("textures/entity/" + art + "/" + i + ".png"); }
+	FigurRenderer(EntityRendererProvider.Context k, String art) { super(k, new Koerper<>(k), 0.5f); for (int i = 0; i < 34; i++) haeute[i] = Clutch.id("textures/entity/" + art + "/" + i + ".png"); }
 	@Override public ResourceLocation getTextureLocation(T e) { return e instanceof Puppe && e.haut() == 0 ? ClutchClient.haut(0, Minecraft.getInstance().player) : haeute[Math.floorMod(e.haut(), haeute.length)]; }
 	@Override public void render(T e, float yaw, float t, PoseStack p, MultiBufferSource b, int licht) {
 		if ((e instanceof de.clutch.Filmteam || e instanceof de.clutch.Kollege) && Sendung.faehrt() && entityRenderDispatcher.distanceToSqr(e) < 5) return;         // steht der Regie im Bild

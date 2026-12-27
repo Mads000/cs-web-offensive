@@ -15,11 +15,13 @@ Im Hauptmenü auf "Testmodus" klicken, dann Taste J: unverwundbar, Geld, fliegen
 Gegner, Missionen starten und skippen. Dein normaler Spielstand bleibt dabei unberührt.
 
 WAS ES GIBT
+Beim ersten Start kommst du als neuer Darsteller am Filmset an. Leertaste überspringt das.
 Taste K: Missionen, Fahndung, Überfall, Gebiete und eigene Missionen. Dort wählst du auch SWAT oder Bande.
 Taste M: Karte mit SWAT-Station, Wohnung, Casino, Nachtclub und Bahn. Taste H: Garage. Taste E: alles benutzen.
 Jeder Einsatz ist eine Folge von CLUTCH TV: Kamerateam und Drohne laufen mit, Zuschauer schreiben im Chat.
 Hubschrauber: steht auf dem Dach der SWAT-Station, die Leiter ist in der Fahrzeughalle.
 Fliegen mit W, A, S, D, Leertaste steigt, Strg sinkt, H schaltet den Scheinwerfer, E steigt aus.
+Zu jeder Folge gehört die Anfahrt: im Hubschrauber oder selbst am Steuer. Taste N überspringt sie.
 Im Einsatz ruft Taste B einmal einen Hubschrauber mit zwei Leuten. Rote Fässer explodieren.
 
 Die Leitstelle ruft an: Taste B rückt aus, Taste N lehnt ab. Oder sprich in der Station mit der Einsatzleitung.
@@ -30,9 +32,12 @@ Taste K, Reiter "Eigene", neue Mission. Im Editor: R setzen, V löschen, K Menü
 Jede Mission ist eine Datei in .minecraft\clutch\clutch\missionen. Die kannst du Freunden schicken.
 
 MIT FREUNDEN SPIELEN
-Alle brauchen dieselbe Clutch-Version und dasselbe WLAN.
-Einer drückt Escape, "Mit Freunden spielen", "Stadt öffnen". Die anderen klicken im Hauptmenü
-auf "Mit Freunden spielen" und geben die Adresse ein, die er sieht.
+Das geht übers Internet und im selben WLAN. Alle brauchen dieselbe Clutch-Version.
+Einer drückt Escape, "Mit Freunden spielen", "Stadt öffnen" und schickt den anderen die Adresse.
+Die klicken im Hauptmenü auf "Mit Freunden spielen" und geben sie ein.
+Der PC des Gastgebers muss dabei laufen. Wer die Adresse hat, kommt hinein, also nur an Freunde schicken.
+Die Verbindung läuft über den kostenlosen Dienst e4mc (e4mc.link). Der Installer lädt die Mod dafür
+von Modrinth. Ohne Internet klappt die Installation trotzdem, dann geht nur das WLAN.
 Fragt die Windows-Firewall nach Java: für private Netzwerke zulassen.
 
 MAC UND LINUX

@@ -12,7 +12,7 @@ import java.util.List;
 /** Jeder Einsatz ist eine Folge von CLUTCH TV: Kamerateam und Drohne laufen mit, die Zuschauerzahl steigt und fällt, der Moderator kommentiert. */
 public final class Regie {
 	/** Arten von Netz.Film: Zwischenstand, Beginn mit Klappe, Schnitt am Ende; ab AUS ein Ereignis. */
-	public static final int STAND = 0, START = 1, SCHNITT = 2, NEBENBEI = 3, AUS = 10, KOPF = 11, FEST = 12, GERETTET = 13, LEISE = 14, ALARM = 15, FUND = 16, GETROFFEN = 17, BOSS = 18, TUER = 19, LANGWEILIG = 20, SCHRITT = 21, KNALL = 22, LUFT = 23;
+	public static final int STAND = 0, START = 1, SCHNITT = 2, NEBENBEI = 3, AUS = 10, KOPF = 11, FEST = 12, GERETTET = 13, LEISE = 14, ALARM = 15, FUND = 16, GETROFFEN = 17, BOSS = 18, TUER = 19, LANGWEILIG = 20, SCHRITT = 21, KNALL = 22, LUFT = 23, ANKUNFT = 60;
 	private static final int[] PLUS = { 7000, 10000, 15000, 32000, 19000, 24000, 13000, 9000, 42000, 9000, 0, 12000, 21000, 48000 };
 	private static Regie an; private static int gesprochen;
 

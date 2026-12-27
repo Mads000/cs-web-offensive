@@ -77,6 +77,8 @@ public final class Testmodus {
 			case 4, 5, 6 -> { if (!Mission.im(p)) { Werk k = new Werk(); k.name = "clutch.test.uebung"; k.neben = true; k.team = 1; Modi.teil(k, 1, Werk.ZIEL, p.getX() + 300, 5, p.getZ()); if (b == 6) Modi.teil(k, 1, Werk.HELI, p.getX(), p.getY(), p.getZ()); if (Auftrag.starten(p, k) == null || b == 6) return; } if (b == 4) Mission.luft(p); else if (b == 5) Mission.an.verstaerken(p.position(), 3); else Mission.an.luftangriff(); }
 			case 7 -> { if (o != null) for (int i = 0; i < 3; i++) Knall.aufstellen(w, Stadt.platz(o).offset(i % 2, 0, i / 2)); }
 			case 8 -> Knall.zuenden(w, (o == null ? v : Vec3.atBottomCenterOf(Stadt.platz(o))).add(0, 1, 0), p, 1.2f);
+			case 12 -> { beenden(p); Ankunft.starten(p); }
+			case 9, 10, 11 -> { beenden(p); Anfahrt.vergessen(); Anfahrt.mission(p, b == 9 ? 3 : b == 10 ? 5 : 4, 0); }
 			default -> { }
 		}
 	}

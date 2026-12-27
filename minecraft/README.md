@@ -15,7 +15,9 @@ Linksklick schießen, Rechtsklick zielen, R nachladen, G „Hände hoch!“, E b
 Hubschrauber (auf dem Dach der SWAT-Station oder über H, Garage): W und S vor und zurück, A und D drehen, Leertaste steigen, Strg sinken, H Scheinwerfer, E aussteigen. Im Einsatz ruft B einmal einen Hubschrauber, der zwei Leute absetzt. Rote Fässer explodieren.
 
 Editor (K, Reiter „Eigene“): R setzen, V löschen, K Menü, E Blöcke. Jede Mission liegt als Datei in `clutch/missionen` im Spielordner und lässt sich an Freunde weitergeben.
-Koop: Escape, „Mit Freunden spielen“, „Stadt öffnen“. Freunde im selben Netz geben im Hauptmenü unter „Mit Freunden spielen“ die angezeigte Adresse ein.
+Koop: Escape, „Mit Freunden spielen“, „Stadt öffnen“. Mit der Mod e4mc (lädt der Installer von Modrinth) steht dort eine Internetadresse, ohne sie die im eigenen Netz. Freunde geben sie im Hauptmenü unter „Mit Freunden spielen“ ein.
+
+Beim ersten Start läuft die Ankunft am Filmset (`Ankunft.java`, `Vorspann.java`), Leertaste überspringt. Vor jeder Folge steht die Anfahrt (`Anfahrt.java`), N überspringt.
 Befehle: `/clutch`, `/clutch zentrale`, `/clutch abbruch`.
 
 ## Bauen

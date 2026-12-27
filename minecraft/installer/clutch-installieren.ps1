@@ -26,6 +26,15 @@ try {
 	New-Item -ItemType Directory -Force -Path $mods | Out-Null
 	Get-ChildItem -LiteralPath $mods -Filter '*.jar' | Where-Object { $_.Name -like 'clutch-minecraft-*' -or $_.Name -like 'fabric-api-*' } | Remove-Item -Force
 	Get-ChildItem -LiteralPath (Join-Path $hier 'mods') -Filter '*.jar' | Copy-Item -Destination $mods -Force
+	$e4 = Join-Path $mods 'e4mc-fabric-6.2.3.jar'; $summe = '@E4@'                                                                                                # e4mc: Spielen übers Internet, direkt von Modrinth
+	try {
+		if (-not (Test-Path -LiteralPath $e4) -or (Get-FileHash -LiteralPath $e4 -Algorithm SHA512).Hash -ne $summe) {
+			[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'
+			Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -Uri '@E4URL@' -OutFile "$e4.neu"
+			if ((Get-FileHash -LiteralPath "$e4.neu" -Algorithm SHA512).Hash -ne $summe) { throw 'Prüfsumme stimmt nicht' }
+			Move-Item -LiteralPath "$e4.neu" -Destination $e4 -Force
+		}
+	} catch { Remove-Item -LiteralPath "$e4.neu" -Force -ErrorAction SilentlyContinue; Write-Host ('Spielen übers Internet geht noch nicht (' + $_.Exception.Message + '). Clutch läuft trotzdem, führe diese Datei später noch einmal aus.') }
 	$optionen = Join-Path $Minecraft 'options.txt'
 	if ((Test-Path -LiteralPath $optionen) -and -not (Test-Path -LiteralPath (Join-Path $spiel 'options.txt'))) { Copy-Item -LiteralPath $optionen -Destination $spiel }   # Sprache, Tasten und Lautstärke übernehmen
 	$alt = Join-Path $Minecraft 'saves/clutch-stadt'; $neuStadt = Join-Path $spiel 'saves/clutch-stadt'                                                      # Spielstand früherer Fassungen mitnehmen

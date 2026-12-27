@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -28,9 +29,9 @@ public final class Modi {
 		if (art == BAU) { Gebiet.bauen(p, nr); return; }
 		if (Mission.im(p)) { Mission.sagen(p, "clutch.laeuft", ChatFormatting.RED); return; }
 		switch (art) {
-			case FAHNDUNG -> fahndung(p, Sicherung.grenze(nr, GESUCHTE.length)); case UEBERFALL -> ueberfall(p, Sicherung.grenze(nr, LOHN.length));
+			case FAHNDUNG -> fahndung(p, Sicherung.grenze(nr, GESUCHTE.length)); case UEBERFALL -> { int n = Sicherung.grenze(nr, LOHN.length); if (seite(p) == 1) ueberfall(p, n); else { int[] v = n == 1 ? Stadt.A.juwelier().vor() : Stadt.A.missionen().stream().filter(m -> m.id().equals(n == 0 ? "bank" : "villa")).findFirst().get().sammeln(); Anfahrt.los(p, "ueberfall", "clutch.ueberfall." + n, Vec3.atBottomCenterOf(Stadt.platz(v)), 0, () -> ueberfall(p, n)); } }
 			case STREIFE -> { int[] o = gehweg(new Random(), p.getX(), p.getZ(), 25, 90); if (o != null) streife(p, Sicherung.grenze(nr, STREIFEN), o[0], o[2]); }
-			case GEBIET -> Gebiet.angreifen(p, Sicherung.grenze(nr, Stadt.A.viertel().size())); case FOLGE -> Auftrag.starten(p, Werk.folgen().get(Sicherung.grenze(nr, Werk.folgen().size()))); default -> { }
+			case GEBIET -> Gebiet.angreifen(p, Sicherung.grenze(nr, Stadt.A.viertel().size())); case FOLGE -> Anfahrt.folge(p, Werk.folgen().get(Sicherung.grenze(nr, Werk.folgen().size()))); default -> { }
 		}
 	}
 
@@ -72,8 +73,8 @@ public final class Modi {
 		w.wagen = new double[] { wagen[0] + 0.5, wagen[1] + Stadt.Y0, wagen[2] + 0.5 }; List<int[]> l = verteilt(v.plaetze(), z, 4 + gefahr * 2); l.sort(Comparator.comparingInt(o -> -o[1])); tueren(w, 2, v);
 		Werk.Teil e = teil(w, 3, bande ? Werk.GEISEL : Werk.GESUCHTER, l.get(0)); e.haut = bande ? 4 + nr : 8 + nr; e.waffe = gefahr > 3 ? 3 : 7; e.wache = true;
 		for (int i = 1; i < l.size(); i++) gegner(w, 3, l.get(i), z, i % 3 != 0);
-		for (int i = 0; i < gefahr; i++) { int[] o = draussen(z, cx, cz, 40, 60); if (o != null) gegner(w, 3, o, z, false).alarm = true; }
-		Auftrag a = Auftrag.starten(p, w); if (a == null) return;
+		for (int i = 0; i < gefahr; i++) { int[] o = draussen(z, cx, cz, 40, 60); if (o != null) { gegner(w, 3, o, z, false).alarm = true; faesser(w, 3, o, z); } }
+		Auftrag a = Auftrag.starten(p, w); if (a == null) return; a.schwer = gefahr > 2 ? 2 : gefahr > 1 ? 1 : 0;
 		a.danach = lebt -> { Sicherung.Profil f = Sicherung.profil(p); f.mehr[Netz.GEFASST] |= 1 << nr; ruf(p, bande || lebt == 1 ? gefahr * 10 : gefahr * 4); };
 	}
 
@@ -96,7 +97,7 @@ public final class Modi {
 
 	private static void wagen(Werk w, ServerPlayer p, int art) { if (p.isPassenger()) return; int[] a = strasse(p.getX(), p.getZ(), 0); Werk.Teil e = teil(w, 1, Werk.FAHRZEUG, a[0], BODEN, a[1]); e.yaw = a[2]; e.waffe = art; e.haut = 2; }
 	/** Ein bis drei rote Fässer neben einem Gegner. */
-	private static void faesser(Werk w, int ab, int[] o, Random z) { int n = z.nextInt(4); for (int i = 0; i < n; i++) teil(w, ab, Werk.FASS, new int[] { o[0] + 1 + i % 2, o[1], o[2] + 1 + i / 2 }); }
+	static void faesser(Werk w, int ab, int[] o, Random z) { int n = z.nextInt(4); for (int i = 0; i < n; i++) teil(w, ab, Werk.FASS, new int[] { o[0] + 1 + i % 2, o[1], o[2] + 1 + i / 2 }); }
 
 	// ── Überfall ──
 	private static void ueberfall(ServerPlayer p, int nr) {
@@ -112,7 +113,7 @@ public final class Modi {
 			for (int i = 1; i <= 2; i++) w.schritte.add("clutch.ueberfall.s" + i); w.wagen = new double[] { vor[0] + 0.5, vor[1] + Stadt.Y0, vor[2] + 0.5 }; Werk.Teil f = teil(w, 1, Werk.FAHRZEUG, auto[0], BODEN, auto[1]); f.yaw = auto[2]; f.waffe = Fahrzeug.POLIZEI;
 			teil(w, 1, Werk.FUNK, vor).sagt("clutch.funk.zentrale", "clutch.ueberfall.funk." + nr);
 			for (int i = 0; i < l.size(); i++) if (i < 2) teil(w, 1, Werk.GEISEL, l.get(i)).haut = 4 + z.nextInt(12); else gegner(w, 1, l.get(i), z, i % 2 == 0);
-			for (int i = 0; i < 3; i++) { int[] o = draussen(z, cx, cz, 30, 50); if (o != null) gegner(w, 1, o, z, false).alarm = true; }
+			for (int i = 0; i < 3; i++) { int[] o = draussen(z, cx, cz, 30, 50); if (o != null) { gegner(w, 1, o, z, false).alarm = true; faesser(w, 1, o, z); } }
 			int[] weg = strasse(vor[0], vor[2], 45); Werk.Teil g = teil(w, 2, Werk.FLUCHT, weg[0], BODEN, weg[1]); g.waffe = 1; g.haut = 1 + z.nextInt(5); g.sagt("clutch.funk.zentrale", "clutch.ueberfall.ende"); teil(w, 2, Werk.FUNK, vor).sagt("clutch.funk.zentrale", "clutch.ueberfall.flucht");
 		} else {                                                                 // Bande: ausspähen, Alarm kappen, Tresor, Beute, weg
 			for (int i = 1; i <= 5; i++) w.schritte.add("clutch.coup.s" + i); teil(w, 1, Werk.FUNK, vor).sagt("clutch.funk.zentrale", "clutch.coup.funk." + nr);
@@ -125,7 +126,7 @@ public final class Modi {
 			for (int[] o : b) teil(w, 4, Werk.BEUTE, o).zeit = LOHN[nr] / 10 / b.size() * 3 / 2;
 			int[] weit = gehweg(z, cx, cz, 170, 260); teil(w, 5, Werk.ZIEL, weit); w.team = 2;
 		}
-		Auftrag a = Auftrag.starten(p, w); if (a != null) a.danach = x -> ruf(p, 20 + (a.alarm < 0 ? 15 : 0));
+		Auftrag a = Auftrag.starten(p, w); if (a != null) a.schwer = nr == 1 ? 1 : 2; if (a != null) a.danach = x -> ruf(p, 20 + (a.alarm < 0 ? 15 : 0));
 	}
 	private static boolean frei(int[] o) { BlockPos b = Stadt.platz(o); return !Stadt.urzustand(b).blocksMotion() && !Stadt.urzustand(b.above()).blocksMotion(); }
 	/** Stelle auf der nächsten Straße, wahlweise ein Stück weiter; dazu die Richtung. */

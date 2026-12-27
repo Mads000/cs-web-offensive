@@ -112,7 +112,7 @@ public final class Sendung {
 	private static final Deque<Zeile> chat = new ArrayDeque<>(); private static final Random Z = new Random(); private static final int[] FARBEN = { 0xFF7FD6FF, 0xFFFF9A7A, 0xFF9AE88A, 0xFFFFD45A, 0xFFE8A0FF, 0xFFA0B8FF };
 
 	static void empfangen(Netz.Film n) {
-		Minecraft mc = Minecraft.getInstance(); int alt = zuschauer; zuschauer = n.zuschauer(); spitze = Math.max(spitze, zuschauer);
+		if (n.art() >= Regie.ANKUNFT) { Vorspann.empfangen(n); return; } Minecraft mc = Minecraft.getInstance(); int alt = zuschauer; zuschauer = n.zuschauer(); spitze = Math.max(spitze, zuschauer);
 		switch (n.art()) {
 			case Regie.START, Regie.NEBENBEI -> { folge = n.a(); ziel = n.b(); laeuft = true; spitze = gezeigt = zuschauer; praemie = 0; szenen = 0; chat.clear(); nummer = TAKE.merge(folge, 1, Integer::sum); schreiben(Regie.START); if (n.art() == Regie.START) fahren(FAHRT, false); }
 			case Regie.SCHNITT, Regie.NEBENBEI + 1 -> { praemie = Integer.parseInt(n.b()); geschafft = n.a().equals("1"); laeuft = false; if (n.art() == Regie.SCHNITT) { fahren(SCHNITT, true); mc.player.playSound(Clutch.TON_KLAPPE, 0.8f, 0.9f); } }
@@ -123,17 +123,17 @@ public final class Sendung {
 	/** Endet ein Einsatz ohne Schnitt, ist auch die Sendung vorbei. */
 	static void vorbei() { laeuft = false; fahrt = Math.min(fahrt, schnitt ? fahrt : 0); }
 	public static float beben() { return ClutchClient.beben; }
-	static void leeren() { laeuft = false; szenen = 0; folge = null; chat.clear(); ende(); }
+	static void leeren() { laeuft = false; szenen = 0; folge = null; chat.clear(); ende(); Vorspann.beenden(); }
 	private static void schreiben(int art) { if (!Einstellungen.sendung) return; String t = "clutch.chat." + art + "." + Z.nextInt(art == 0 ? 14 : 5); chat.addLast(new Zeile(Stil.t("chat.name." + Z.nextInt(24)).getString(), Component.translatable(t), Util.getMillis() + Z.nextInt(900), FARBEN[Z.nextInt(FARBEN.length)])); while (chat.size() > 5) chat.removeFirst(); }
 
 	// ── Kamerafahrt ──
 	private static double weit; private static int laden; private static float winkel;
 	private static void fahren(int takte, boolean ende) { Minecraft mc = Minecraft.getInstance(); if (mc.player == null) return; if (mc.screen != null) mc.setScreen(null); fahrt = dauer = takte; schnitt = ende; weit = 6; laden = 0; winkel = mc.player.getYRot(); vorher = mc.player.isPassenger() ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
 	private static void ende() { if (fahrt == 0) return; fahrt = 0; Minecraft.getInstance().options.setCameraType(vorher); if (schnitt) chat.clear(); }
-	public static boolean faehrt() { return fahrt > 0; }
+	public static boolean faehrt() { return fahrt > 0 || Vorspann.faehrt(); }
 	/** Kamera der Regie: Ort und Blick {x, y, z, Drehung, Neigung}. */
 	public static double[] kamera(net.minecraft.world.entity.Entity e, float t) {
-		float u = Mth.clamp((dauer - fahrt + t) / dauer, 0, 1), w = u * u * (3 - 2 * u); Vec3 a = e.getEyePosition(t).add(0, -0.25, 0); double r = Math.toRadians(winkel + (schnitt ? 150 + w * 70 : 40 + w * 150)), l = schnitt ? 4.2 + w * 1.6 : 9 - w * 5.2, h = schnitt ? 0.4 + w * 1.4 : 5 - w * 4.6; Vec3 soll = a.add(-Math.sin(r) * l, h, Math.cos(r) * l), da = Drohne.frei(e.level(), e, a, soll, 0.4); double d = da.distanceTo(a); weit = d < weit ? d : weit + (d - weit) * 0.08; Vec3 k = a.add(soll.subtract(a).normalize().scale(weit)), b = a.subtract(k);
+		if (Vorspann.faehrt()) return Vorspann.kamera(t); float u = Mth.clamp((dauer - fahrt + t) / dauer, 0, 1), w = u * u * (3 - 2 * u); Vec3 a = e.getEyePosition(t).add(0, -0.25, 0); double r = Math.toRadians(winkel + (schnitt ? 150 + w * 70 : 40 + w * 150)), l = schnitt ? 4.2 + w * 1.6 : 9 - w * 5.2, h = schnitt ? 0.4 + w * 1.4 : 5 - w * 4.6; Vec3 soll = a.add(-Math.sin(r) * l, h, Math.cos(r) * l), da = Drohne.frei(e.level(), e, a, soll, 0.4); double d = da.distanceTo(a); weit = d < weit ? d : weit + (d - weit) * 0.08; Vec3 k = a.add(soll.subtract(a).normalize().scale(weit)), b = a.subtract(k);
 		return new double[] { k.x, k.y, k.z, Math.toDegrees(Math.atan2(-b.x, b.z)), -Math.toDegrees(Math.atan2(b.y, b.horizontalDistance())) };
 	}
 	static void takt(Minecraft mc) {

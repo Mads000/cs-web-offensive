@@ -85,7 +85,7 @@ public class ClutchClient implements ClientModInitializer {
 			if (blende > 0) blende--;
 			if (funkZeit > 0 && --funkZeit == 0) funk = null;
 			if (selfie > 0) { if (selfie-- == 60) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); else if (selfie == 25 && mc.player != null) { blende = 8; mc.player.playSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE, 1, 1.6f); } else if (selfie == 0) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); }
-			if (mc.player == null) return; BahnRenderer.takt(mc); Sendung.takt(mc); while (annehmen.consumeClick()) anruf(1); while (ablehnen.consumeClick()) anruf(0); if (spaeter != null && mc.screen == null && mc.player.tickCount % 20 == 0) { mc.setScreen(spaeter); spaeter = null; }
+			if (mc.player == null) return; BahnRenderer.takt(mc); Sendung.takt(mc); Vorspann.takt(mc); while (annehmen.consumeClick()) anruf(1); while (ablehnen.consumeClick()) anruf(0); if (spaeter != null && mc.screen == null && mc.player.tickCount % 20 == 0) { mc.setScreen(spaeter); spaeter = null; }
 			Hand.takt(mc.player); if (stadt()) MotorTon.takt(mc); beben *= 0.88f; boolean sitzt = mc.player.getVehicle() instanceof de.clutch.Fahrzeug; de.clutch.Hubschrauber.hoehe = mc.screen != null ? 0 : (mc.options.keyJump.isDown() ? 1 : 0) - (mc.options.keySprint.isDown() ? 1 : 0); de.clutch.Fahrzeug.handbremse = sitzt && mc.screen == null && mc.options.keyJump.isDown();
 			if (sitzt != faehrt) { faehrt = sitzt; mc.options.setCameraType(sitzt ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON); if (sitzt) { mc.player.setXRot(12); mc.player.setYRot(mc.player.getVehicle().getYRot()); mc.player.yRotO = mc.player.getYRot(); } }
 			if (sitzt) nachfuehren(mc.player); if (stadt() && mc.options.tutorialStep != net.minecraft.client.tutorial.TutorialSteps.NONE) mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
@@ -119,7 +119,8 @@ public class ClutchClient implements ClientModInitializer {
 		WorldRenderEvents.LAST.register(Licht::welt); WorldRenderEvents.AFTER_ENTITIES.register(Einrichten::malen); WorldRenderEvents.AFTER_ENTITIES.register(BahnRenderer::schilder); WorldRenderEvents.AFTER_ENTITIES.register(BahnRenderer::hoch); WorldRenderEvents.AFTER_ENTITIES.register(Sendung::schirme);
 	}
 	/** Wackeln der Kamera nach Explosionen. */ static float beben;
-	private static void anruf(int ja) { if (Sendung.anruf != null) senden(Netz.ANRUF, ja, 0); else if (ja == 1 && stand.phase() == 1) senden(Netz.ANRUF, 2, 0); }
+	/** Gerade auf der Anfahrt einer Folge? */ static boolean anfahrt() { return stand.phase() == 1 && lage != null && lage.ziel().startsWith("clutch.anfahrt."); }
+	private static void anruf(int ja) { if (Sendung.anruf != null) senden(Netz.ANRUF, ja, 0); else if (stand.phase() == 1) { if (anfahrt()) { if (ja == 0) senden(Netz.ANRUF, 3, 0); } else if (ja == 1) senden(Netz.ANRUF, 2, 0); } }
 	private static float blick; private static int umsehen;
 	/** Beim Fahren dreht sich der Blick von selbst wieder nach vorn, wenn die Maus ruht. */
 	private static void nachfuehren(LocalPlayer p) {

@@ -44,7 +44,7 @@ public final class Netz {
 		@Override public Type<Ende> type() { return TYP; }
 	}
 	/** Plätze in Profil.mehr. */
-	public static final int TEILE = 0, SEITE_NR = 1, GEFASST = 2, RUF = 3, WOHNUNG = 4, VIERTEL = 5, AUSBAU = 6, FARBEN = 17, CLUB = 20, QUOTE = 21, FANS = 22, FOLGEN = 24, MEHR = 32;
+	public static final int TEILE = 0, SEITE_NR = 1, GEFASST = 2, RUF = 3, WOHNUNG = 4, VIERTEL = 5, AUSBAU = 6, FARBEN = 17, CLUB = 20, QUOTE = 21, FANS = 22, FOLGEN = 24, GESEHEN = 31, MEHR = 32;
 	public record Profil(int waffe, int zweit, int skin, int uhr, int geld, int klappen, int autos, int[] lack, int[] best, int[] aufsatz, int[] mehr) implements CustomPacketPayload {
 		public static final Type<Profil> TYP = typ("profil");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Profil> CODEC = CustomPacketPayload.codec((p, b) -> { b.writeVarInt(p.waffe); b.writeVarInt(p.zweit); b.writeVarInt(p.skin); b.writeVarInt(p.uhr); b.writeVarInt(p.geld); b.writeVarInt(p.klappen); b.writeVarInt(p.autos); b.writeVarIntArray(p.lack); b.writeVarIntArray(p.best); b.writeVarIntArray(p.aufsatz); b.writeVarIntArray(p.mehr); },

@@ -55,7 +55,7 @@ class Testmenue extends Screen {
 				for (int i = 0; i < 10; i++) { int k = i; feld(Stil.t("test.haus." + i), zu(() -> tun(Testmodus.HAUS, k))); } zeile();
 				for (int i = 0; i < 3; i++) { int k = i; feld(Stil.t("casino." + i), zu(() -> { tun(Testmodus.HAUS, 3); ClutchClient.spaeter = new Spieltisch(k); })); } feld(Stil.t("garage"), () -> minecraft.setScreen(new Garage()));
 			}
-			case 5 -> { for (int i = 0; i < 9; i++) { int k = i; feld(Stil.t("test.action." + i), zu(() -> tun(Testmodus.ACTION, k))); } feld(Stil.t("streife.4"), zu(() -> tun(Testmodus.STREIFE, 4))); feld(Stil.t("streife.5"), zu(() -> tun(Testmodus.STREIFE, 5))); feld(Stil.t("streife.6"), zu(() -> tun(Testmodus.STREIFE, 6))); }
+			case 5 -> { for (int i = 0; i < 13; i++) { int k = i; feld(Stil.t("test.action." + i), zu(() -> tun(Testmodus.ACTION, k))); } feld(Stil.t("streife.4"), zu(() -> tun(Testmodus.STREIFE, 4))); feld(Stil.t("streife.5"), zu(() -> tun(Testmodus.STREIFE, 5))); feld(Stil.t("streife.6"), zu(() -> tun(Testmodus.STREIFE, 6))); }
 			default -> {
 				for (int i = 0; i < 3; i++) { int k = i; feld(Stil.t("uhr." + i), () -> ClutchClient.senden(Netz.UHR, k, 0)).wenn(() -> ClutchClient.profil.uhr() == k); } zeile();
 				schalter("ohneleute", Testmodus.OHNE_LEUTE); schalter("ohneautos", Testmodus.OHNE_AUTOS); schalter("starr", Testmodus.STARR); schalter("unsichtbar", Testmodus.UNSICHTBAR);

@@ -62,13 +62,13 @@ final class Leitstelle {
 
 	/** Einsatzwagen vor die Tür, Team an Bord, Blaulicht an. */
 	private static void ausruecken(ServerPlayer p, Ruf r) {
-		if (Mission.im(p) || Mission.an != null) { Mission.sagen(p, "clutch.laeuft", ChatFormatting.RED); return; } Stand s = von(p); s.liste.remove(r); s.naechster = 240; Runnable los = () -> beginnen(p, r); double weit = Math.hypot(r.x - p.getX(), r.z - p.getZ()); if (weit < 60) { los.run(); return; }
+		if (Mission.im(p) || Mission.an != null) { Mission.sagen(p, "clutch.laeuft", ChatFormatting.RED); return; } Stand s = von(p); s.liste.remove(r); s.naechster = 240; if (r.modus == MISSION) { Anfahrt.mission(p, r.nr, 0); return; } Runnable los = () -> beginnen(p, r); double weit = Math.hypot(r.x - p.getX(), r.z - p.getZ()); if (weit < 60) { los.run(); return; }
 		Werk w = Modi.neu("anfahrt", p); w.name = r.name; w.team = 3; w.schritte.add(p.isPassenger() ? "clutch.leit.anfahrt.auto" : "clutch.leit.anfahrt"); int[] z = Modi.strasse(r.x, r.z, 0); Modi.teil(w, 1, Werk.ZIEL, z[0], Stadt.Y0 + 5, z[1]); Modi.teil(w, 1, Werk.FUNK, new int[] { r.x, 5, r.z }).sagt("clutch.funk.zentrale", r.text);
 		if (!p.isPassenger()) { double[] h = halle(p); Werk.Teil f = Modi.teil(w, 1, Werk.FAHRZEUG, h[0], Stadt.Y0 + 5, h[1]); f.yaw = (float) h[2]; f.waffe = Fahrzeug.EINSATZ; f.haut = 1; }
 		Auftrag a = Auftrag.starten(p, w); if (a == null) return; a.nachher = los; ServerPlayNetworking.send(p, new Netz.Punkt(z[0], z[1])); p.level().playSound(null, p.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 0.8f, 1.2f);
 	}
 	/** In der Station steht der Wagen in der Halle, sonst auf der nächsten Straße. */
-	private static double[] halle(ServerPlayer p) { Stadt.Station h = Stadt.A.station(); if (Math.hypot(p.getX() - h.wagen().get(0)[0], p.getZ() - h.wagen().get(0)[1]) < 75) return h.wagen().get(0); int[] o = Modi.strasse(p.getX(), p.getZ(), 0); return new double[] { o[0], o[1], o[2] }; }
+	static double[] halle(ServerPlayer p) { Stadt.Station h = Stadt.A.station(); if (Math.hypot(p.getX() - h.wagen().get(0)[0], p.getZ() - h.wagen().get(0)[1]) < 75) return h.wagen().get(0); int[] o = Modi.strasse(p.getX(), p.getZ(), 0); return new double[] { o[0], o[1], o[2] }; }
 	private static void beginnen(ServerPlayer p, Ruf r) { if (r.modus == MISSION) Mission.starten(p, r.nr, 0); else if (r.modus == Modi.STREIFE) Modi.streife(p, r.nr, r.x, r.z); else Modi.starten(p, r.modus, r.nr); }
 	private Leitstelle() { }
 }

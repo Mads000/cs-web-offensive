@@ -42,13 +42,13 @@ public final class Gebiet {
 		Stadt.Viertel v = Stadt.A.viertel().get(nr); Random z = new Random(); Werk w = Modi.neu("gebiet", p); w.lohn = 150; w.schritte.addAll(List.of("clutch.gebiet.s1", "clutch.gebiet.s2")); int stark = 7 + Integer.bitCount(f.mehr[Netz.VIERTEL]) / 2;
 		int[] o = v.posten(); Modi.teil(w, 1, Werk.FUNK, o).sagt("clutch.funk.zentrale", w.seite == 1 ? "clutch.gebiet.funk.b" : "clutch.gebiet.funk.s"); gegner(w, 1, v, stark, z, 5, 32, false);
 		Modi.teil(w, 2, Werk.HALTEN, new int[] { o[0], o[1], o[2] + 2 }).zeit = 35; gegner(w, 2, v, 5, z, 32, 55, true); 
-		Auftrag a = Auftrag.starten(p, w); if (a == null) return;
+		for (int i = 0; i < 4; i++) { int[] q = Modi.draussen(z, o[0], o[2], 7, 26); if (q != null) Modi.faesser(w, 1, q, z); } Auftrag a = Auftrag.starten(p, w); if (a == null) return; a.schwer = 2;
 		a.danach = x -> { f.mehr[Netz.VIERTEL] |= 1 << nr; f.mehr[Netz.RUF] += 15; Sicherung.melden(p); fahne(p.serverLevel(), nr, f.mehr); p.sendSystemMessage(Component.translatable("clutch.gebiet.unser", v.name()).withStyle(ChatFormatting.GREEN)); };
 	}
 	private static void verteidigen(ServerPlayer p) {
 		int nr = bedroht; bedroht = -1; if (nr < 0) return; Sicherung.Profil f = Sicherung.profil(p); Stadt.Viertel v = Stadt.A.viertel().get(nr); Random z = new Random(); Werk w = Modi.neu("abwehr", p); w.lohn = 120; w.schritte.add("clutch.gebiet.s2"); w.frist = 200; int[] o = v.posten(); int s = schutz(f.mehr, nr); w.team = Math.min(3, 2 + s / 2);
 		Modi.teil(w, 1, Werk.HALTEN, new int[] { o[0], o[1], o[2] + 2 }).zeit = Math.max(20, 45 - s * 6); gegner(w, 1, v, Math.max(4, 9 - s), z, 26, 55, true);
-		Auftrag a = Auftrag.starten(p, w); if (a == null) return; a.danach = x -> { f.mehr[Netz.RUF] += 8; Sicherung.melden(p); }; a.daneben = () -> verlieren(p, nr);
+		Auftrag a = Auftrag.starten(p, w); if (a == null) return; a.schwer = 1; a.danach = x -> { f.mehr[Netz.RUF] += 8; Sicherung.melden(p); }; a.daneben = () -> verlieren(p, nr);
 	}
 	private static void verlieren(ServerPlayer p, int nr) { Sicherung.Profil f = Sicherung.profil(p); f.mehr[Netz.VIERTEL] &= ~(1 << nr); Sicherung.melden(p); fahne(p.serverLevel(), nr, f.mehr); p.sendSystemMessage(Component.translatable("clutch.gebiet.weg", Stadt.A.viertel().get(nr).name()).withStyle(ChatFormatting.RED)); }
 

@@ -38,7 +38,7 @@ public class Hubschrauber extends Fahrzeug {
 	public float dreh, drehAlt, drehzahl, nick, nickAlt, rollAlt; private float steigt; public Vec3 licht = Vec3.ZERO, lichtAlt = Vec3.ZERO;
 
 	/** Was der Pilot tut, der kein Spieler ist. */
-	private enum Plan { KEINER, KREISEN, ABSETZEN, WEG, ABSTURZ }
+	private enum Plan { KEINER, KREISEN, ABSETZEN, FLUG, WEG, ABSTURZ }
 	private Plan plan = Plan.KEINER; private Supplier<Vec3> mitte; private double weite = 34, hoch = 30, spitze = 0.75; private int dauer = -1, salve, drall = 1, feuer; private Vec3 v = Vec3.ZERO, absetzen; private final List<Entity> springer = new ArrayList<>(), amSeil = new ArrayList<>(); private Runnable abgesetzt;
 	/** Schießt auf die Truppe des Einsatzes und lässt sich abschießen. */ boolean feind; /** Gehört zu diesem Einsatz und verschwindet mit ihm. */ Mission einsatz; Runnable unten;
 	private static final List<Hubschrauber> OBEN = new ArrayList<>(); private static Hubschrauber dach; private static int naechster = 400;
@@ -63,8 +63,11 @@ public class Hubschrauber extends Fahrzeug {
 	@Override public String hinweis() { return getPassengers().isEmpty() && plan == Plan.KEINER ? "clutch.taste.einsteigen" : null; }
 	@Override public InteractionResult interact(Player p, InteractionHand h) { if (plan != Plan.KEINER || !getPassengers().isEmpty() && !(getFirstPassenger() instanceof Player)) return InteractionResult.PASS; if (!level().isClientSide && this == dach) dach = null; return super.interact(p, h); }
 
+	private Entity pilot() { for (Entity e : getPassengers()) if (e instanceof Passant) return e; return null; }
+	/** Sitzt ein Pilot drin, fliegt er: Minecraft setzt Spieler sonst immer auf den ersten Platz. */
+	@Override public LivingEntity getControllingPassenger() { return pilot() == null ? super.getControllingPassenger() : null; }
 	@Override protected void positionRider(Entity e, MoveFunction f) {
-		int i = getPassengers().indexOf(e); if (i < 0) return; boolean tuer = i == 1 && !(e instanceof Player) && plan != Plan.KEINER; double x = tuer ? drall * 0.95 : i % 2 == 0 ? 0.45 : -0.45, z = i < 2 && !tuer ? 1.15 : 0.1 - Math.max(0, i / 2 - 1) * 0.9;
+		int i = getPassengers().indexOf(e); if (i < 0) return; Entity v = pilot(); if (v != null) i = e == v ? 0 : i < getPassengers().indexOf(v) ? i + 1 : i; boolean tuer = i == 1 && plan != Plan.KEINER && plan != Plan.FLUG && !(e instanceof Player); double x = tuer ? drall * 0.95 : i % 2 == 0 ? 0.45 : -0.45, z = i < 2 && !tuer ? 1.15 : 0.1 - Math.max(0, i / 2 - 1) * 0.9;
 		Vec3 o = new Vec3(x, 0.42, z).yRot(-getYRot() * Mth.DEG_TO_RAD); f.accept(e, getX() + o.x, getY() + o.y, getZ() + o.z);
 		if (mitdrehen != 0 && e == getControllingPassenger()) { e.setYRot(e.getYRot() + mitdrehen); e.setYHeadRot(e.getYHeadRot() + mitdrehen); mitdrehen = 0; }
 		if (e instanceof LivingEntity l) { float y = getYRot() - (tuer ? drall * 80 : 0); if (!(e instanceof Player)) { l.setYRot(y); l.setYHeadRot(y); } l.yBodyRot = y; }
@@ -112,6 +115,7 @@ public class Hubschrauber extends Fahrzeug {
 		switch (plan) {
 			case KREISEN -> { Vec3 m = mitte.get(), r = position().subtract(m).multiply(1, 0, 1); double a = Math.atan2(r.z, r.x) + drall * 0.42, y = m.y + hoch + Math.sin(tickCount * 0.013) * 3; fliegen(new Vec3(m.x + Math.cos(a) * weite, y, m.z + Math.sin(a) * weite), spitze, 7); licht(w, m); if (feind) feindlich(w); else if (einsatz != null && muster() != TV && muster() != POLIZEI) helfen(w); }
 			case ABSETZEN -> { double weg = position().subtract(absetzen).horizontalDistance(); fliegen(new Vec3(absetzen.x, absetzen.y + 13, absetzen.z), weg < 26 ? 0.32 : 0.95, weg < 14 ? 2 : 7); licht(w, absetzen); if (weg < 1.6 && Math.abs(getY() - absetzen.y - 13) < 3) abseilen(w); }
+			case FLUG -> { if (!flug(w)) return false; }
 			case WEG -> { lage(LICHT, false); Vec3 r = v.multiply(1, 0, 1).lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : v.multiply(1, 0, 1).normalize(); fliegen(position().add(r.scale(60)).add(0, 14, 0), 1.1, 7); if (w.players().stream().allMatch(p -> p.distanceToSqr(this) > 150 * 150) || --feuer < -900) { weg(); return false; } }
 			case ABSTURZ -> { v = v.multiply(0.985, 1, 0.985).add(0, -0.014, 0); setYRot(getYRot() + drall * Math.min(22, 4 + tickCount % 1000 * 0.02f + feuer++ * 0.35f)); setPos(position().add(v)); w.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.5, getZ(), 6, 0.5, 0.4, 0.5, 0.02); w.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.8, getZ(), 5, 0.4, 0.3, 0.4, 0.04); if (getY() <= boden(getX(), getZ()) + 0.4 || feuer > 160) { Runnable r = unten; knallen(); if (r != null) r.run(); return false; } }
 			default -> { }
@@ -169,12 +173,35 @@ public class Hubschrauber extends Fahrzeug {
 	/** Bringt Leute an diese Stelle und bleibt danach dauer Takte in der Luft (0 = fliegt gleich weg). */
 	static Hubschrauber bringen(Mission m, int muster, Vec3 ort, List<? extends Entity> leute, int dauer, Runnable abgesetzt) { Hubschrauber h = los(m.welt, muster, ort, 95); h.plan = Plan.ABSETZEN; h.absetzen = ort; h.springer.addAll(leute); h.dauer = dauer; h.einsatz = m; h.abgesetzt = abgesetzt; h.mitte = () -> m.wer.position(); h.hoch = 26; h.weite = 26; h.spitze = 0.6; return h; }
 
+	private int unterwegs, steht, gelandet = -1; private Auftrag fahrgast;
+	/** Holt die ganze Truppe ab, fliegt nach ziel und lässt sie dort am Seil hinunter. */
+	static Hubschrauber mitnehmen(Auftrag m, Vec3 ab, Vec3 ziel) {
+		ServerLevel w = m.welt; double[] d = Stadt.A.station().landeplatz(); boolean oben = m.seite() == 0 && Math.hypot(ab.x - d[0], ab.z - d[2]) < 130; int[] o = oben ? null : Modi.draussen(new java.util.Random(), ab.x, ab.z, 0, 60); Vec3 s = oben ? new Vec3(d[0], d[1] + Stadt.Y0, d[2]) : o == null ? ab.add(0, 14, 0) : Vec3.atBottomCenterOf(Stadt.platz(o));
+		if (oben && dach != null) { dach.discard(); dach = null; } Hubschrauber h = new Hubschrauber(Clutch.HUBSCHRAUBER, w); h.entityData.set(MUSTER, m.seite() == 1 ? BANDE : SWAT); h.lage(LAEUFT, true); h.moveTo(s.x, s.y, s.z, oben ? (float) d[3] : (float) Math.toDegrees(Math.atan2(-(ziel.x - s.x), ziel.z - s.z)), 0); h.plan = Plan.FLUG; h.absetzen = ziel; h.fahrgast = m;
+		m.jeder(p -> p.teleportTo(w, s.x + 1.5, s.y, s.z, h.getYRot(), 8)); w.addFreshEntity(h); Verkehr.fahrer(w, h, m.seite() == 1 ? 1 : 5); OBEN.add(h); m.jeder(p -> p.startRiding(h, true)); return h;
+	}
+	private boolean flug(ServerLevel w) {
+		boolean da = Mission.an == fahrgast && fahrgast.ende < 0; if (!da) { fahrgast = null; for (Entity e : List.copyOf(getPassengers())) if (!(e instanceof Passant)) e.stopRiding(); lage(SEIL, false); dauer = 0; feuer = 0; plan = Plan.WEG; return true; }
+		if (++unterwegs < 55) { setDeltaMovement(Vec3.ZERO); return true; } double weg = position().subtract(absetzen).horizontalDistance(); fliegen(new Vec3(absetzen.x, absetzen.y + (weg > 40 ? 34 : 13), absetzen.z), 1.15, weg < 14 ? 2 : 9);
+		steht = weg < 2 && v.lengthSqr() < 1e-3 ? steht + 1 : 0; if (gelandet < 0 && !(weg < 2 && Math.abs(getY() - absetzen.y - 13) < 3) && steht < 60) { for (ServerPlayer p : fahrgast.truppe) if (p.getVehicle() == null && p.distanceToSqr(this) < 80 * 80 && getPassengers().size() < 6) p.startRiding(this, true); }
+		else if (gelandet < 0) { gelandet = 0; lage(SEIL, true); for (Entity e : List.copyOf(getPassengers())) if (!(e instanceof Passant)) { e.stopRiding(); if (e instanceof LivingEntity l) l.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 100, 0, false, false)); } w.playSound(null, blockPosition(), Clutch.TON_AUFPRALL, SoundSource.PLAYERS, 1, 0.7f); }
+		else gelandet++;
+		if (unterwegs % 11 == 0) for (Hubschrauber h : OBEN) if (h.feind && !h.isRemoved() && h.plan != Plan.ABSTURZ && h.distanceToSqr(this) < 70 * 70) { Vec3 von = rohr(), zu = h.position().add(0, 1.2, 0); Schuetze.spur(w, von, zu, new Schuetze.Treffer(zu, null, null)); w.playSound(null, getX(), getY(), getZ(), Clutch.TON_GEWEHR, SoundSource.PLAYERS, 4, 0.9f); h.hurt(w.damageSources().source(Clutch.SCHUSS, fahrgast.wer), 5); break; }
+		return true;
+	}
+	/** Sind alle unten? */
+	boolean abgesetzt() { return gelandet > 15 && (gelandet > 110 || fahrgast != null && fahrgast.truppe.stream().allMatch(p -> p.onGround() || p.distanceToSqr(absetzen) > 60 * 60)); }
+	/** Gegner, der sich auf der Anfahrt an einen Hubschrauber hängt. */
+	static void verfolgen(Mission m, Hubschrauber wen) { m.jeder(p -> Auftrag.funk(p, "clutch.funk.pilot", "clutch.anfahrt.beschuss")); Hubschrauber h = kreisen(m.welt, BANDE, wen::position, 24, 3, -1); h.feind = true; h.einsatz = m; h.spitze = 1.35; }
+	/** CLUTCH TV fliegt den ganzen Einsatz mit. */
+	static void begleiten(Mission m, Supplier<Vec3> wo) { Hubschrauber h = kreisen(m.welt, TV, wo, 25, m instanceof Auftrag a && a.geschichte ? 10 : 34, -1); h.einsatz = m; h.spitze = 1.35; }
+
 	/** Bei Einsätzen kreisen CLUTCH TV oder die Polizei, sonst bleibt der Himmel leer; dazu die Maschine auf dem Dach der Station. */
 	static void takt(ServerLevel w) {
-		OBEN.removeIf(Entity::isRemoved); List<ServerPlayer> l = w.players(); if (l.isEmpty() || w.getGameTime() % 20 != 0) return; ServerPlayer p = l.get(w.random.nextInt(l.size())); double[] o = Stadt.A.station().landeplatz();
-		if (dach != null && (dach.isRemoved() || !dach.getPassengers().isEmpty())) dach = null; if (dach == null && Math.hypot(p.getX() - o[0], p.getZ() - o[2]) < 90 && w.isPositionEntityTicking(BlockPos.containing(o[0], 70, o[2])) && w.getEntitiesOfClass(Hubschrauber.class, new net.minecraft.world.phys.AABB(o[0] - 9, Stadt.Y0, o[2] - 9, o[0] + 9, Stadt.Y0 + 40, o[2] + 9)).isEmpty()) { dach = new Hubschrauber(Clutch.HUBSCHRAUBER, w); dach.entityData.set(MUSTER, SWAT); dach.moveTo(o[0], o[1] + Stadt.Y0, o[2], (float) o[3], 0); w.addFreshEntity(dach); }
-		if (!Mission.im(p)) { naechster = 200; return; }                         // von allein fliegen sie nur bei Einsätzen
-		if (Testmodus.an(Testmodus.OHNE_AUTOS) || Bahn.unten(p) || (naechster -= 20) > 0) return; naechster = 20 * (70 + w.random.nextInt(80)); if (OBEN.stream().anyMatch(h -> h.distanceToSqr(p) < 160 * 160)) return; boolean tv = w.random.nextInt(4) > 0; Hubschrauber h0 = kreisen(w, tv ? TV : POLIZEI, p::position, tv ? 42 : 36, tv ? 36 : 30, 20 * (45 + w.random.nextInt(30))); h0.einsatz = Mission.an;
+		OBEN.removeIf(Entity::isRemoved); for (Hubschrauber h : List.copyOf(OBEN)) if (h.einsatz != null && h.einsatz != Mission.an && w.players().stream().allMatch(q -> q.distanceToSqr(h) > 120 * 120)) h.discard(); List<ServerPlayer> l = w.players(); if (l.isEmpty() || w.getGameTime() % 20 != 0) return; ServerPlayer p = l.get(w.random.nextInt(l.size())); double[] o = Stadt.A.station().landeplatz();
+		if (dach != null && (dach.isRemoved() || !dach.getPassengers().isEmpty())) dach = null; if (dach == null && !Mission.im(p) && Math.hypot(p.getX() - o[0], p.getZ() - o[2]) < 90 && w.isPositionEntityTicking(BlockPos.containing(o[0], 70, o[2])) && w.getEntitiesOfClass(Hubschrauber.class, new net.minecraft.world.phys.AABB(o[0] - 9, Stadt.Y0, o[2] - 9, o[0] + 9, Stadt.Y0 + 40, o[2] + 9)).isEmpty()) { dach = new Hubschrauber(Clutch.HUBSCHRAUBER, w); dach.entityData.set(MUSTER, SWAT); dach.moveTo(o[0], o[1] + Stadt.Y0, o[2], (float) o[3], 0); w.addFreshEntity(dach); }
+		if (!Mission.im(p)) { naechster = 100; return; }                         // von allein fliegen sie nur bei Einsätzen
+		if (Testmodus.an(Testmodus.OHNE_AUTOS) || Bahn.unten(p) || (naechster -= 20) > 0) return; if (OBEN.stream().anyMatch(h -> h.muster() == TV && h.einsatz == Mission.an)) return; if (!Mission.an.nebenbei()) { begleiten(Mission.an, p::position); return; } naechster = 20 * (70 + w.random.nextInt(80)); if (OBEN.stream().anyMatch(h -> h.distanceToSqr(p) < 160 * 160)) return; boolean tv = w.random.nextInt(4) > 0; Hubschrauber h0 = kreisen(w, tv ? TV : POLIZEI, p::position, tv ? 42 : 36, tv ? 36 : 30, 20 * (45 + w.random.nextInt(30))); h0.einsatz = Mission.an;
 	}
 	/** Zum Anschauen im Testmodus. */
 	static void zeigen(ServerPlayer p, int muster) { naechster = 20 * 90; kreisen(p.serverLevel(), muster, p::position, 24, 20, 20 * 60); }

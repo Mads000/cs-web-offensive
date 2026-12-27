@@ -9,13 +9,15 @@ profil = json.loads(holen(f'https://meta.fabricmc.net/v2/versions/loader/{MC}/{F
 url = f'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{FA}/fabric-api-{FA}.jar'; api = holen(url)
 assert hashlib.sha1(api).hexdigest() == holen(url + '.sha1').decode().split()[0], 'Fabric API beschädigt'
 mod = open(os.path.join(W, f'build/libs/clutch-minecraft-{V}.jar'), 'rb').read()
+E4 = 'https://cdn.modrinth.com/data/qANg5Jrr/versions/8wsUJ306/e4mc-fabric-6.2.3.jar'; e4 = holen(E4); E4S = 'de52773df77c5653500b139781173386e4e779bcfae79a91c93e4c3cd31ba412c3b1110360701efa6433733a6f6cf7738c11cbdafc88fccad786ef7412eabf1a'
+assert hashlib.sha512(e4).hexdigest() == E4S, 'e4mc beschädigt'                 # nicht in der ZIP: Installer und Modrinth App laden es selbst von Modrinth
 symbol = io.BytesIO(); Image.open(os.path.join(W, 'src/main/resources/assets/clutch/icon.png')).resize((128, 128)).save(symbol, 'PNG')
 mods = {f'clutch-minecraft-{V}.jar': mod, f'fabric-api-{FA}.jar': api}
-text = lambda n: open(os.path.join(I, n), encoding='utf-8').read().replace('@V@', V).replace('\r', '').replace('\n', '\r\n').encode()
+text = lambda n: open(os.path.join(I, n), encoding='utf-8').read().replace('@V@', V).replace('@E4@', E4S.upper()).replace('@E4URL@', E4).replace('\r', '').replace('\n', '\r\n').encode()
 
 mr = io.BytesIO()
 with zipfile.ZipFile(mr, 'w', zipfile.ZIP_DEFLATED) as z:
-    z.writestr('modrinth.index.json', json.dumps(dict(formatVersion=1, game='minecraft', versionId=V, name='Clutch', summary='Clutch in Minecraft', files=[], dependencies={'minecraft': MC, 'fabric-loader': FL}), indent=1))
+    z.writestr('modrinth.index.json', json.dumps(dict(formatVersion=1, game='minecraft', versionId=V, name='Clutch', summary='Clutch in Minecraft', files=[dict(path='mods/e4mc-fabric-6.2.3.jar', hashes=dict(sha1=hashlib.sha1(e4).hexdigest(), sha512=E4S), env=dict(client='required', server='optional'), downloads=[E4], fileSize=len(e4))], dependencies={'minecraft': MC, 'fabric-loader': FL}), indent=1))
     for n, d in mods.items(): z.writestr('overrides/mods/' + n, d)
 ziel = os.path.join(sys.argv[1], f'Clutch-Minecraft-{V}.zip'); O = f'Clutch-Minecraft-{V}/'
 with zipfile.ZipFile(ziel, 'w', zipfile.ZIP_DEFLATED) as z:

@@ -23,6 +23,7 @@ final class Auftrag extends Mission {
 	private final Werk w; private final Bauen bau; private int ab, seit; private boolean gefallen;
 	private final Set<Entity> offen = new HashSet<>(); private final List<Figur> figuren = new ArrayList<>(); private final Set<ChunkPos> geladen = new HashSet<>(); private final Map<Entity, Werk.Teil> teile = new java.util.IdentityHashMap<>();
 	private final Map<Ding, Integer> gehalten = new java.util.IdentityHashMap<>(); private final List<List<BlockPos>> tueren = new ArrayList<>(); private int knackt; private ServerPlayer dieb; private List<BlockPos> schloss;
+	/** Anfahrt als Teil der Geschichte. */ boolean geschichte; java.util.function.BooleanSupplier angekommen; java.util.function.IntConsumer nebenher; /** Was der Gegner nach dem Alarm nachlegt: 1 Transporter, 2 dazu ein Hubschrauber. */ int schwer; void wagen(Fahrzeug f) { wagen.add(f); }
 	/** Läuft nach dem Erfolg, für Fahndung, Überfall und Gebiete; der Wert ist 1, wenn der Gesuchte lebt, sonst 0. */
 	java.util.function.IntConsumer danach; Runnable daneben; /** Statt eines Ergebnisses geht es sofort damit weiter, etwa nach der Anfahrt. */ Runnable nachher; int beute; private boolean lebend;
 	private int schrittGesamt; private final List<Fahrzeug> wagen = new ArrayList<>();
@@ -44,9 +45,10 @@ final class Auftrag extends Mission {
 		if (w.uhr >= 0) Leben.uhr(a.welt, w.uhr);
 		if (w.frist > 0) a.fristBis = w.frist * 20;
 		Component ziel = Component.translatable(!w.schritte.isEmpty() && !w.schritte.get(0).isBlank() ? w.schritte.get(0) : w.text.isBlank() || w.text.length() > 60 || w.neben && w.text.startsWith("clutch.n.") ? "clutch.werk.los" : w.text); if (w.neben) a.titel(Component.translatable(w.name), ziel, ChatFormatting.GOLD); a.naechster(); if (an != a) return a;
-		a.team(w.team - a.truppe.size() + 1, w.seite == 1); if (w.team > 0 || !w.neben || !w.id.isEmpty()) Regie.start(a, w.name, ((net.minecraft.network.chat.contents.TranslatableContents) ziel.getContents()).getKey());
+		a.team(w.team - a.truppe.size() + 1, w.seite == 1); if (w.team > 0 || !w.neben || !w.id.isEmpty()) if (w.folge >= 0) a.schwer = w.id.contains("ubahn") ? 0 : w.id.contains("jagd") ? 2 : 1; Regie.start(a, w.name, ((net.minecraft.network.chat.contents.TranslatableContents) ziel.getContents()).getKey());
 		return a;
 	}
+	@Override int seite() { return w.seite; }
 	@Override boolean nebenbei() { return w.neben; }
 	@Override void halten(boolean ja) { if (!ja) { geladen.forEach(c -> welt.setChunkForced(c.x, c.z, false)); geladen.clear(); } }
 	private void halten(double x, double z) { for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { ChunkPos c = new ChunkPos(((int) x >> 4) + i, ((int) z >> 4) + j); if (geladen.add(c)) welt.setChunkForced(c.x, c.z, true); } }
@@ -86,7 +88,7 @@ final class Auftrag extends Mission {
 	static Waffe waffe(int nr) { return nr < Clutch.AUSWAHL.size() ? Clutch.AUSWAHL.get(nr) : Clutch.ZWEIT.get(Math.min(nr - Clutch.AUSWAHL.size(), Clutch.ZWEIT.size() - 1)); }
 
 	@Override void schritt() {
-		if (!laeuft()) return;
+		if (!laeuft()) return; if (nebenher != null) nebenher.accept(zeit); if (schwer > 0) nachlegen(schwer > 1, wer.position());
 		if (w.neben && zeit % 20 == 0) for (ServerPlayer p : welt.players()) if (p.distanceToSqr(wer) < 60 * 60) dazu(p);                    // wer in der Nähe ist, macht mit
 		if (wer.getY() < Stadt.Y0 - 24) { verloren("clutch.verloren.weg"); return; }
 		if (fristBis >= 0 && zeit > fristBis && !Testmodus.an(Testmodus.OHNE_ZEIT)) {
@@ -110,6 +112,7 @@ final class Auftrag extends Mission {
 			case Geisel g -> w.wagen == null ? g.lage() != Geisel.GEFESSELT : g.lage() == Geisel.SICHER;
 			case Ding d -> {
 				if (d.art() == Ding.HALTEN) { boolean da = truppe.stream().anyMatch(p -> d.distanceToSqr(p) < 20 && !p.isPassenger() && !liegt(p)); int n = Math.max(0, gehalten.getOrDefault(d, 0) + (da ? 1 : -1)), ganz = Math.max(1, teile.get(d).zeit) * 20; gehalten.put(d, n); if (da) prozent = n * 100 / ganz; if (n >= ganz) { nehmen(d); ton(1.6f); melden(d); prozent = 0; yield true; } if (!da && n > 0) prozent = 0; yield false; }
+				if (d.art() == Ding.ZIEL && angekommen != null) { if (angekommen.getAsBoolean()) nehmen(d); yield d.isRemoved(); }
 				if (d.art() != Ding.ZIEL) yield d.isRemoved() || d.art() == Ding.LEER;
 				boolean da = truppe.stream().anyMatch(p -> { Vec3 v = p.position().subtract(d.position()); boolean luft = p.getVehicle() instanceof Hubschrauber; return v.x * v.x + v.z * v.z < (luft ? 144 : p.isPassenger() ? 36 : 9) && Math.abs(v.y) < (luft ? 16 : 4); }); if (da) { nehmen(d); ton(1.6f); melden(d); } yield da;
 			}
