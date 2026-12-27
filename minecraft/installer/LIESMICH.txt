@@ -18,6 +18,10 @@ WAS ES GIBT
 Taste K: Missionen, Fahndung, Überfall, Gebiete und eigene Missionen. Dort wählst du auch SWAT oder Bande.
 Taste M: Karte mit SWAT-Station, Wohnung, Casino, Nachtclub und Bahn. Taste H: Garage. Taste E: alles benutzen.
 Jeder Einsatz ist eine Folge von CLUTCH TV: Kamerateam und Drohne laufen mit, Zuschauer schreiben im Chat.
+Hubschrauber: steht auf dem Dach der SWAT-Station, die Leiter ist in der Fahrzeughalle.
+Fliegen mit W, A, S, D, Leertaste steigt, Strg sinkt, H schaltet den Scheinwerfer, E steigt aus.
+Im Einsatz ruft Taste B einmal einen Hubschrauber mit zwei Leuten. Rote Fässer explodieren.
+
 Die Leitstelle ruft an: Taste B rückt aus, Taste N lehnt ab. Oder sprich in der Station mit der Einsatzleitung.
 Chat und Werbung lassen sich in den Einstellungen abschalten.
 

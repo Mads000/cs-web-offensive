@@ -1,6 +1,6 @@
 # Clutch für Minecraft
 
-Fabric-Mod für die Java Edition 1.21.1: die ganze offene Stadt aus Blöcken, die Zentrale, vierzehn Missionen mit Geschichte, zehn Nebenaufträge, Fahndung, Überfall und Gebietskampf als SWAT oder Bande, eigene Wohnung, Casino mit Spielgeld, Nachtclub, U-Bahn, Leute, Läden und Verkehr, sieben Fahrzeuge, neun Waffen, ein Editor für eigene Missionen und Koop im eigenen Netz.
+Fabric-Mod für die Java Edition 1.21.1: die ganze offene Stadt aus Blöcken, die Zentrale, vierzehn Missionen mit Geschichte, zehn Nebenaufträge, Fahndung, Überfall und Gebietskampf als SWAT oder Bande, eigene Wohnung, Casino mit Spielgeld, Nachtclub, U-Bahn, Leute, Läden und Verkehr, Hubschrauber und acht Fahrzeuge, neun Waffen, ein Editor für eigene Missionen und Koop im eigenen Netz.
 
 ## Installieren
 1. Fabric für Minecraft 1.21.1 installieren (fabricmc.net).
@@ -12,6 +12,8 @@ Läuft es zu langsam: Einstellungen, Lichteffekte auf „Mittel“ oder „Aus�
 
 ## Tasten
 Linksklick schießen, Rechtsklick zielen, R nachladen, G „Hände hoch!“, E benutzen (Missionstisch, Skins, Waffen, Geiseln, Beweise), 1 und 2 Waffe, 3 Butterfly, 4 bis 6 Granaten, V zustechen, L Lampe und Laser, B Anruf annehmen, N ablehnen, M Stadtkarte, K Planung (Missionen, Fahndung, Überfall, Gebiete, Eigene), H Garage (im Auto Hupe), J Testmenü (nur im Testmodus). Im Auto: WASD, Leertaste Handbremse, E aussteigen.
+Hubschrauber (auf dem Dach der SWAT-Station oder über H, Garage): W und S vor und zurück, A und D drehen, Leertaste steigen, Strg sinken, H Scheinwerfer, E aussteigen. Im Einsatz ruft B einmal einen Hubschrauber, der zwei Leute absetzt. Rote Fässer explodieren.
+
 Editor (K, Reiter „Eigene“): R setzen, V löschen, K Menü, E Blöcke. Jede Mission liegt als Datei in `clutch/missionen` im Spielordner und lässt sich an Freunde weitergeben.
 Koop: Escape, „Mit Freunden spielen“, „Stadt öffnen“. Freunde im selben Netz geben im Hauptmenü unter „Mit Freunden spielen“ die angezeigte Adresse ein.
 Befehle: `/clutch`, `/clutch zentrale`, `/clutch abbruch`.
