@@ -12,7 +12,7 @@ public class Titel extends Screen {
 	private final long seit = Util.getMillis();
 	public Titel() { super(Stil.t("titel.unter")); }
 	@Override protected void init() {
-		int x = Math.max(18, width / 14), y = height / 2 - 26, b = 170;
+		int x = Math.max(18, width / 14), y = Math.min(height / 2 - 26, height - 164), b = 170;
 		addRenderableWidget(new Stil.Knopf(x, y, b, 34, Stil.t("titel.spielen"), true, () -> StadtWelt.starten(this, false)));
 		addRenderableWidget(new Stil.Knopf(x, y + 40, b, 20, Stil.t("titel.test"), false, () -> StadtWelt.starten(this, true)));
 		addRenderableWidget(new Stil.Knopf(x, y + 64, b, 20, Stil.t("koop"), false, () -> minecraftScreen(new Koop(this))));
@@ -27,7 +27,7 @@ public class Titel extends Screen {
 		g.fillGradient(0, height - 60, width, height, 0x000C1014, 0xC00C1014);
 	}
 	@Override public void render(GuiGraphics g, int mx, int my, float t) {
-		super.render(g, mx, my, t); int x = Math.max(18, width / 14), y = height / 2 - 90; float s = height > 260 ? 6 : 5;
+		super.render(g, mx, my, t); int x = Math.max(18, width / 14), y = Math.min(height / 2 - 26, height - 164) - 64; float s = height > 260 ? 6 : 5;
 		Stil.gross(g, font, net.minecraft.network.chat.Component.literal("CLUTCH"), x + 2, y + 2, s, 0xA0000000); Stil.gross(g, font, net.minecraft.network.chat.Component.literal("CLUTCH"), x, y, s, Stil.TEXT);
 		g.fill(x, y + (int) (s * 8) + 2, x + 60, y + (int) (s * 8) + 5, Stil.AKZENT); g.drawString(font, title, x + 68, y + (int) (s * 8), Stil.GELB);
 	}

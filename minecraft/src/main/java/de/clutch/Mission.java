@@ -82,7 +82,7 @@ public class Mission {
 	/** Wer drei Sekunden dicht bei einem Verletzten bleibt, hilft ihm auf. Sonst steigt er nach 40 Sekunden am Start wieder ein. */
 	private void helfen() {
 		for (var e : List.copyOf(liegt.entrySet())) {
-			ServerPlayer p = e.getKey(); int[] z = e.getValue(); ServerPlayer h = nah(p); boolean da = h != null && h.distanceToSqr(p) < 6; z[1] = da ? z[1] + 1 : 0; z[0]--;
+			ServerPlayer p = e.getKey(); int[] z = e.getValue(); ServerPlayer h = nah(p); boolean da = h != null && h.distanceToSqr(p) < 9; z[1] = da ? z[1] + 1 : 0; z[0]--;
 			if (zeit % 5 == 0) { p.displayClientMessage(da ? Component.translatable("clutch.koop.hilft", z[1] * 100 / 60) : Component.translatable("clutch.koop.warten", z[0] / 20 + 1), true); if (da) h.displayClientMessage(Component.translatable("clutch.koop.hilft", z[1] * 100 / 60), true); }
 			if (z[1] >= 60) { auf(p, p.getMaxHealth() * 0.6f); h.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 0.5f, 1.6f); }
 			else if (z[0] <= 0) { auf(p, p.getMaxHealth()); double[] o = los != null ? los : new double[] { wer.getX(), wer.getY(), wer.getZ(), 0 }; p.teleportTo(welt, o[0], o[1], o[2], (float) o[3], 0); }

@@ -21,7 +21,7 @@ public class Pause extends Screen {
 		addRenderableWidget(new Stil.Knopf(x, y + 154, b, 20, Stil.t("titel.ende"), false, () -> { minecraft.level.disconnect(); if (minecraft.isLocalServer()) minecraft.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel"))); else minecraft.disconnect(); minecraft.setScreen(new Titel()); }));
 	}
 	@Override public void renderBackground(GuiGraphics g, int mx, int my, float t) {
-		int b = width / 2; for (int i = 0; i < b; i += 4) g.fill(i, 0, i + 4, height, (int) (235 * (1 - (float) i / b)) << 24 | 0x0C1014); g.fill(0, 0, width, height, 0x500C1014); int x = Math.max(18, width / 14), y = height / 2 - 122;
+		int b = width / 2; for (int i = 0; i < b; i += 4) g.fill(i, 0, i + 4, height, (int) (235 * (1 - (float) i / b)) << 24 | 0x0C1014); g.fill(0, 0, width, height, 0x500C1014); int x = Math.max(18, width / 14), y = Math.max(4, height / 2 - 122);
 		Stil.gross(g, font, title, x, y, 4, Stil.TEXT); g.fill(x, y + 34, x + 60, y + 37, Stil.AKZENT);
 	}
 }

@@ -115,7 +115,7 @@ def bauen():
     wald = lambda n, i: (lambda q: [q[0] + .5, q[1] + Y0, q[2] + .5])(S['wald'][n][i]); hs = ['Waldhotel', 'Tankstelle', 'Sägewerk', 'Forsthaus']; e = ort('Eulengrund', 0, 90); q = weg(e[0] + 6, e[2])
     F('jagd', e, [('Such drei Spuren in den verlassenen Häusern', 'Find three clues in the abandoned houses'), ('Stopp den Kurier', 'Stop the courier')],
       [T('funk', e, name='Mara', text='clutch.m.jagd.funk'), dict(T('fahrzeug', q, waffe=0), haut=2)] + [T('beweis', wald(n, 2), text=x_('jagd', f'a{i}'), name='clutch.du') for i, n in enumerate(hs[:3])] + [TS(wald(hs[i % 4], 7 + i), wache=i < 4) for i in range(8)]
-      + [T('funk', e, 2, name='Mara', text=x_('jagd', 'b')), dict(T('flucht', ort('Eulengrund', 60, 40), 2, waffe=3, haut=0), name='Mara', text='clutch.m.jagd.fertig')], team=1, lohn=450)
+      + [T('funk', e, 2, name='Mara', text=x_('jagd', 'b')), dict(T('flucht', ort('Eulengrund', 60, 40), 2, waffe=3, haut=0), name='Mara', text='clutch.m.jagd.fertig')], team=1, uhr=1, lohn=450)
     h = S['bahn']['stationen'][0]; y = Y0 + S['bahn']['steig']; oben = weg(h['aus'][0][0] - 4, h['aus'][0][1]); r = h['raum']; unten = lambda x, z_: [x + .5, y, z_ + .5]
     F('ubahn', oben, [('Befreie die vier Geiseln und bring sie nach oben', 'Free the four hostages and bring them upstairs')],
       [T('funk', oben, name='Mara', text='clutch.m.ubahn.funk')] + [T('geisel', o, haut=5 + 2 * i) for i, o in enumerate((unten(h['x0'] + 30, 676), unten(h['x0'] + 46, 673), unten(r[0] + 3, r[2] + 4), unten(r[1] - 3, r[2] + 3)))]
