@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /** Nachrichten zwischen Spieler und Server. */
 public final class Netz {
-	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11, ANTWORT = 12, AUTO = 13, AUSSTEIGEN = 14, HUPE = 15, TEST = 16;      // Aktion
+	public static final int LADEN = 0, RUFEN = 1, START = 2, ABBRUCH = 3, WAFFE = 4, ZWEIT = 5, SKIN = 6, LACK = 7, UHR = 8, HEIM = 9, WURF = 10, MESSER = 11, ANTWORT = 12, AUTO = 13, AUSSTEIGEN = 14, HUPE = 15, TEST = 16, LAMPE = 17, AUFSATZ = 18;      // Aktion
 	public static final int MENUE = 0, TREFFER = 1, KOPF = 2, AUS = 3, SELFIE = 4, BLEND = 100;                                                                    // Zeichen
 
 	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> typ(String n) { return new CustomPacketPayload.Type<>(Clutch.id(n)); }
@@ -43,10 +43,12 @@ public final class Netz {
 			b -> new Ende(b.readVarInt(), b.readUtf(), b.readBoolean(), b.readUtf(), b.readInt(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readBoolean()));
 		@Override public Type<Ende> type() { return TYP; }
 	}
-	public record Profil(int waffe, int zweit, int skin, int uhr, int geld, int klappen, int autos, int[] lack, int[] best) implements CustomPacketPayload {
+	/** Plätze in Profil.mehr. */
+	public static final int TEILE = 0, MEHR = 24;
+	public record Profil(int waffe, int zweit, int skin, int uhr, int geld, int klappen, int autos, int[] lack, int[] best, int[] aufsatz, int[] mehr) implements CustomPacketPayload {
 		public static final Type<Profil> TYP = typ("profil");
-		public static final StreamCodec<RegistryFriendlyByteBuf, Profil> CODEC = CustomPacketPayload.codec((p, b) -> { b.writeVarInt(p.waffe); b.writeVarInt(p.zweit); b.writeVarInt(p.skin); b.writeVarInt(p.uhr); b.writeVarInt(p.geld); b.writeVarInt(p.klappen); b.writeVarInt(p.autos); b.writeVarIntArray(p.lack); b.writeVarIntArray(p.best); },
-			b -> new Profil(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarIntArray(64), b.readVarIntArray(64)));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Profil> CODEC = CustomPacketPayload.codec((p, b) -> { b.writeVarInt(p.waffe); b.writeVarInt(p.zweit); b.writeVarInt(p.skin); b.writeVarInt(p.uhr); b.writeVarInt(p.geld); b.writeVarInt(p.klappen); b.writeVarInt(p.autos); b.writeVarIntArray(p.lack); b.writeVarIntArray(p.best); b.writeVarIntArray(p.aufsatz); b.writeVarIntArray(p.mehr); },
+			b -> new Profil(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarIntArray(64), b.readVarIntArray(64), b.readVarIntArray(64), b.readVarIntArray(64)));
 		@Override public Type<Profil> type() { return TYP; }
 	}
 	public record Haut(UUID wer, int skin) implements CustomPacketPayload {

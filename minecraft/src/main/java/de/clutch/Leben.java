@@ -80,13 +80,13 @@ final class Leben {
 
 	/** Platz 1 und 2 Waffen, Platz 3 im Einsatz das Butterfly, sonst freie Hände, Platz 4 bis 6 Granaten. */
 	static void ausruesten(ServerPlayer p, int platz) {
-		Sicherung.Profil f = Sicherung.profil(p); p.closeContainer(); p.getInventory().clearContent();
-		p.getInventory().setItem(0, waffe(Clutch.AUSWAHL.get(f.waffe), f.lack[f.waffe])); p.getInventory().setItem(1, waffe(Clutch.ZWEIT.get(f.zweit), f.lack[Clutch.AUSWAHL.size() + f.zweit]));
+		Sicherung.Profil f = Sicherung.profil(p); if (p.containerMenu != p.inventoryMenu) p.closeContainer(); p.getInventory().clearContent();
+		p.getInventory().setItem(0, waffe(Clutch.AUSWAHL.get(f.waffe), f.lack[f.waffe], f.aufsatz[f.waffe])); p.getInventory().setItem(1, waffe(Clutch.ZWEIT.get(f.zweit), f.lack[Clutch.AUSWAHL.size() + f.zweit], f.aufsatz[Clutch.AUSWAHL.size() + f.zweit]));
 		if (Mission.im(p)) p.getInventory().setItem(2, new ItemStack(Clutch.MESSER));
 		for (Granate g : Clutch.GRANATEN) p.getInventory().setItem(3 + g.art, new ItemStack(g, g.vorrat));
 		p.getInventory().selected = platz; p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(platz)); p.inventoryMenu.broadcastFullState();
 	}
-	private static ItemStack waffe(Waffe w, int lack) { ItemStack s = new ItemStack(w); s.set(Clutch.LACK, lack); return s; }
+	private static ItemStack waffe(Waffe w, int lack, int aufsatz) { ItemStack s = new ItemStack(w); s.set(Clutch.AUFSATZ, aufsatz); s.set(Clutch.LACK, lack); return s; }
 
 	static void takt(MinecraftServer s) {
 		ServerLevel w = s.overworld(); if (!Stadt.ist(w)) return;

@@ -35,7 +35,7 @@ public class Taeter extends Figur {
 	public boolean geblendet() { return entityData.get(BLIND); }
 	void blenden(int takte) { if (frei()) { blind = Math.max(blind, takte); entityData.set(BLIND, true); getNavigation().stop(); } }
 	public boolean frei() { return isAlive() && lage() < ERGEBEN; }
-	void bewaffnen(Waffe w) { setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(w)); setDropChance(EquipmentSlot.MAINHAND, 0); }
+	void bewaffnen(Waffe w) { ItemStack s = new ItemStack(w); s.set(Clutch.LACK, 6); setItemSlot(EquipmentSlot.MAINHAND, s); setDropChance(EquipmentSlot.MAINHAND, 0); }
 
 	/** Hat etwas gehört oder gesehen und geht hin. */
 	void alarm(Vec3 ort) { if (frei()) { entityData.set(LAGE, ALARM); spur = ort; } }

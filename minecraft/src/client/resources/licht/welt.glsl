@@ -2,7 +2,7 @@
 // Licht der Stadt: Sonnenschatten durch das Blockraster, Sonnenstrahlen im Dunst, farbiges Lampenlicht.
 in vec2 uv; out vec4 farbe;
 uniform sampler2D bild, tiefe, schatten; uniform usampler2D saeulen; uniform sampler3D raum;
-uniform mat4 inv; uniform vec3 kamera, sonne; uniform float tag, abend, zeit; uniform int stufe; uniform vec2 pixel;
+uniform mat4 inv; uniform vec3 kamera, sonne; uniform float tag, abend, zeit; uniform int stufe, lampen; uniform vec3 lampe[4], strahlt[4]; uniform vec2 pixel;
 const vec3 G = vec3(856.0, 100.0, 856.0);
 
 vec3 ort(vec2 p, float t) { vec4 v = inv * vec4(vec3(p, t) * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
@@ -56,6 +56,7 @@ void main() {
 		vec3 lampe = pow(L.rgb, vec3(1.2)) * 2.4; lampe /= 1.0 + 1.1 * max(lampe.r, max(lampe.g, lampe.b)); float dunkel = 1.0 - himmelslicht * tag * (0.35 + 0.5 * s);
 		float mitte = max(max(L.r, L.g), L.b); vec3 ton = mitte > 0.02 ? mix(vec3(1.0), L.rgb / mitte, 0.55 * smoothstep(0.02, 0.4, mitte)) : vec3(1.0);
 		c *= mix(vec3(0.94, 0.95, 1.0) * ton, aussen * mix(ton, vec3(1.0), tag), himmelslicht); c += c * lampe * dunkel * 1.7;
+		for (int i = 0; i < lampen; i++) { vec3 z = v - lampe[i]; float w = length(z); z /= w; float k = dot(z, strahlt[i]); if (k > 0.8) { float e = smoothstep(0.86, 0.93, k) * 0.45 + smoothstep(0.93, 0.985, k) * 0.9 + smoothstep(0.985, 0.999, k) * 0.5; vec3 zu = (c + 0.012) * vec3(1.0, 0.96, 0.86) * e * (0.35 + 0.65 * max(-dot(n, z), 0.0)) * 16.0 / (1.0 + 0.008 * w * w + 0.05 * w) * mix(1.0, 0.2, himmelslicht * tag); c += zu / (1.0 + 1.6 * max(zu.r, max(zu.g, zu.b))) * (1.0 - 0.9 * smoothstep(0.08, 0.7, max(c.r, max(c.g, c.b)))); } }
 	}
 	// Dunst mit Sonnenstrahlen
 	int m = stufe > 1 ? 20 : 10; float weit = min(l, 130.0), ds = weit / float(m), j = rausch(gl_FragCoord.xy + fract(zeit) * 7.0), summe = 0.0; vec3 glimmen = vec3(0);

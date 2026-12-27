@@ -1,6 +1,0 @@
-{
- "parent": "clutch:item/titan",
- "textures": {
-  "w": "clutch:item/waffen_4"
- }
-}

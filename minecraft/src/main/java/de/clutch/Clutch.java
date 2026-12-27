@@ -41,11 +41,11 @@ public class Clutch implements ModInitializer {
 	public static final ResourceKey<DimensionType> WELTART = ResourceKey.create(Registries.DIMENSION_TYPE, id("welt"));
 	public static final ResourceKey<Biome> BIOM = ResourceKey.create(Registries.BIOME, id("stadt"));
 	/** Zahl der Skins für den Spieler (0 = eigener) und der Lackierungen (0 = ohne). */
-	public static final int SKINS = 10, LACKE = 6;
+	public static final int SKINS = 10, LACKE = 7;
 	public static final ResourceKey<DamageType> SCHUSS = ResourceKey.create(Registries.DAMAGE_TYPE, id("schuss"));
 
 	/** Patronen im Magazin und in Reserve, gespeichert am Gegenstand. */
-	public static final DataComponentType<Integer> MAGAZIN = zahl("magazin"), RESERVE = zahl("reserve"), LACK = zahl("lack"), LAEDT = zahl("laedt");
+	public static final DataComponentType<Integer> MAGAZIN = zahl("magazin"), RESERVE = zahl("reserve"), LACK = zahl("lack"), LAEDT = zahl("laedt"), AUFSATZ = zahl("aufsatz");
 
 	public static final SoundEvent TON_GEWEHR = ton("gewehr"), TON_LEISE = ton("leise"), TON_SCHROT = ton("schrot"), TON_PISTOLE = ton("pistole"),
 		TON_LEER = ton("leer"), TON_LADEN = ton("laden"), TON_ALARM = ton("alarm"),
@@ -142,6 +142,7 @@ public class Clutch implements ModInitializer {
 			case Netz.HUPE -> { if (p.getVehicle() instanceof Fahrzeug f) { f.level().playSound(null, f.blockPosition(), f.art() == Fahrzeug.POLIZEI ? TON_SIRENE : TON_HUPE, net.minecraft.sounds.SoundSource.PLAYERS, 1.5f, f.motorrad() ? 1.3f : 1); Leben.schreck(f.position(), 7); } return; }
 			case Netz.AUTO -> { if (Stadt.ist(p.level())) Verkehr.kaufen(p, n.a(), n.b()); return; }
 			case Netz.ANTWORT -> { Rede.antwort(p, n.a(), n.b()); return; }
+			case Netz.LAMPE -> { net.minecraft.world.item.ItemStack s = p.getMainHandItem(); if (s.getItem() instanceof Waffe && Waffe.vorn(s) > 0) { s.set(AUFSATZ, Waffe.aufsatz(s) ^ 64); p.level().playSound(null, p.blockPosition(), TON_LEER, net.minecraft.sounds.SoundSource.PLAYERS, 0.4f, 1.7f); } return; }
 			case Netz.TEST -> { Testmodus.befehl(p, n.a(), n.b()); return; }
 			case Netz.ABBRUCH -> { Mission.abbrechen(p); return; }
 			default -> { }
@@ -152,6 +153,7 @@ public class Clutch implements ModInitializer {
 			case Netz.WAFFE -> { f.waffe = Sicherung.grenze(n.a(), AUSWAHL.size()); Leben.ausruesten(p, 0); }
 			case Netz.ZWEIT -> { f.zweit = Sicherung.grenze(n.a(), ZWEIT.size()); Leben.ausruesten(p, 1); }
 			case Netz.LACK -> { f.lack[Sicherung.grenze(n.a(), f.lack.length)] = Sicherung.grenze(n.b(), LACKE); Leben.ausruesten(p, p.getInventory().selected); }
+			case Netz.AUFSATZ -> { if (!Waffe.anbauen(p, f, n.a(), n.b() >> 4, n.b() & 15)) return; Leben.ausruesten(p, n.a() < AUSWAHL.size() ? 0 : 1); }
 			case Netz.SKIN -> f.skin = Sicherung.grenze(n.a(), SKINS);
 			case Netz.UHR -> { Sicherung.von(p.server).uhr = Sicherung.grenze(n.a(), 3); Leben.uhr(p.serverLevel(), n.a()); }
 			case Netz.HEIM -> Leben.heim(p);

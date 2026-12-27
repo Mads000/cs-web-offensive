@@ -7,7 +7,7 @@ A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/main/resour
 def js(p, d): json.dump(d, open(os.path.join(A, p), 'w'), ensure_ascii=False, indent=1)
 
 # ── Waffen: Quader entlang z, Lauf nach Norden; Farben liegen als Felder in einer Textur ──
-FARB = dict(s=(38, 40, 44), g=(62, 66, 72), h=(92, 97, 104), k=(24, 25, 28), t=(128, 112, 84), o=(217, 98, 58), b=(110, 74, 44), l=(70, 190, 230))
+FARB = dict(s=(38, 40, 44), g=(62, 66, 72), h=(92, 97, 104), k=(24, 25, 28), t=(56, 60, 66), o=(217, 98, 58), b=(46, 48, 53), l=(70, 190, 230), m=(196, 150, 62))
 ORT = {k: (i % 4 * 4, i // 4 * 4) for i, k in enumerate(FARB)}
 def waffenbild(farben):
     """Atlas 64 x 64: je Farbe ein Feld von 16 Bildpunkten mit heller Oberkante, dunkler Unterkante und Körnung; Holz bekommt Maserung, Schwarz ein Griffmuster"""
@@ -23,7 +23,7 @@ def waffenbild(farben):
     return Image.fromarray(a.astype(np.uint8))
 waffenbild(FARB).save(A + '/textures/item/waffen.png')
 LACK = [dict(s=(150, 36, 34), g=(40, 42, 46), t=(196, 60, 44), b=(120, 30, 30), o=(250, 240, 225)), dict(s=(176, 150, 104), g=(128, 106, 70), t=(206, 184, 138), b=(96, 76, 50)),   # Rot, Wüste
-        dict(s=(214, 224, 232), g=(120, 142, 160), t=(238, 244, 248), b=(150, 170, 186), k=(60, 72, 84)), dict(s=(28, 26, 44), g=(60, 40, 110), t=(180, 40, 220), b=(40, 220, 200), o=(60, 255, 210), h=(120, 80, 220)), dict(s=(214, 164, 50), g=(168, 118, 30), t=(240, 204, 96), b=(60, 44, 26), k=(48, 38, 26))]   # Arktis, Neon, Gold
+        dict(s=(214, 224, 232), g=(120, 142, 160), t=(238, 244, 248), b=(150, 170, 186), k=(60, 72, 84)), dict(s=(28, 26, 44), g=(60, 40, 110), t=(180, 40, 220), b=(40, 220, 200), o=(60, 255, 210), h=(120, 80, 220)), dict(s=(214, 164, 50), g=(168, 118, 30), t=(240, 204, 96), b=(60, 44, 26), k=(48, 38, 26)), dict(t=(128, 112, 84), b=(110, 74, 44))]   # Arktis, Neon, Gold, Klassik
 for n, l in enumerate(LACK, 1): waffenbild({**FARB, **l}).save(A + f'/textures/item/waffen_{n}.png')
 # Teil:Farbe, von x y z, bis x y z (Mitte x = 8, Griff um z = 9). Teile: m = Magazin, v = Verschluss oder Schlitten, p = Vorderschaft zum Pumpen; ohne Angabe = fest
 def schiene(z0, z1, y, x0=7.55, x1=8.45): return [('g', x0, y, z0 + i * .9, x1, y + .28, z0 + i * .9 + .5) for i in range(int((z1 - z0) / .9))]
@@ -50,6 +50,7 @@ W = {
  'whisper': [('s', 7.25, 6.7, 2.6, 8.75, 7.6, 9.8), ('v:s', 7.2, 7.6, 2.6, 8.8, 9.2, 10), ('v:k', 7.15, 7.8, 8, 8.85, 9, 9.6), ('k', 7.2, 7.5, -4.4, 8.8, 9.1, 2.6), ('h', 7.15, 7.7, -4.6, 8.85, 7.9, -4), ('h', 7.15, 7.7, 1.6, 8.85, 7.9, 2.4), ('k', 7.3, 4.8, 7.4, 8.7, 6.8, 9.6), ('k', 7.3, 3.1, 7.9, 8.7, 4.9, 10.1), ('m:h', 7.35, 2.8, 7.9, 8.65, 3.2, 10.2), ('m:g', 7.5, 3.2, 8.1, 8.5, 6.4, 9.6), ('v:o', 7.7, 9.2, 9, 8.3, 9.6, 9.5), ('v:o', 7.85, 9.2, 3, 8.15, 9.6, 3.4), ('g', 7.65, 5.4, 5.4, 8.35, 5.65, 7.6), ('h', 7.8, 5.7, 6.4, 8.2, 6.7, 6.7), ('g', 7.6, 6, 3, 8.4, 6.7, 5)],
  'striker': [('s', 7.3, 6.6, 2.4, 8.7, 7.5, 9.6), ('v:g', 7.2, 7.5, 1.8, 8.8, 9.1, 10), ('v:k', 7.15, 7.7, 8, 8.85, 8.9, 9.6), ('v:h', 8.7, 8, 5, 8.83, 8.9, 7), ('k', 7.6, 7.8, 1.6, 8.4, 8.5, 2), ('s', 7.3, 4.8, 7.4, 8.7, 6.8, 9.6), ('s', 7.3, 3.1, 7.9, 8.7, 4.9, 10.1), ('k', 7.25, 4, 8.4, 8.75, 5.8, 9.4), ('m:k', 7.35, 2.7, 7.8, 8.65, 3.2, 10.2), ('m:g', 7.5, 3.2, 8.1, 8.5, 6.4, 9.6), ('v:o', 7.7, 9.1, 9, 8.3, 9.5, 9.5), ('v:o', 7.85, 9.1, 2.4, 8.15, 9.5, 2.8), ('s', 7.65, 5.4, 5.4, 8.35, 5.65, 7.6), ('h', 7.8, 5.7, 6.4, 8.2, 6.7, 6.7)],
  'goliath': [('g', 7.1, 6.7, .6, 8.9, 7.9, 10), ('v:g', 7, 7.9, -1, 9, 10, 10.2), ('v:h', 7.2, 10, -.6, 8.8, 10.3, 9.6), ('v:k', 6.94, 8.2, 7.8, 9.06, 9.7, 9.8), ('v:k', 6.94, 8.4, -.4, 9.06, 9.2, 2), ('k', 7.5, 8.2, -1.3, 8.5, 9.2, -.9), ('b', 7.2, 4.8, 7.4, 8.8, 6.9, 10), ('b', 7.2, 2.7, 8, 8.8, 4.9, 10.6), ('o', 7.1, 4.4, 8.6, 8.9, 5.2, 9.4), ('m:h', 7.3, 2.3, 7.9, 8.7, 2.8, 10.7), ('m:g', 7.5, 2.8, 8.2, 8.5, 6.4, 10), ('v:o', 7.7, 10.2, 9, 8.3, 10.7, 9.5), ('v:o', 7.8, 10.2, -.6, 8.2, 10.7, -.1), ('g', 7.6, 5.2, 5, 8.4, 5.5, 7.6), ('h', 7.8, 5.6, 6.2, 8.2, 6.8, 6.5)]}
+for _n, _y in (('raptor', 9.6), ('phantom', 9.5)): W[_n] = [('a:k', *q[1:]) if q[0] == 'k' and q[2] >= _y else q for q in W[_n]]       # a = mitgeliefertes Visier, weicht einem Aufsatz
 GRANATE = {
  'blitz': [('h', 7, 5, 7, 9, 10, 9), ('k', 6.8, 5.2, 6.8, 9.2, 5.8, 9.2), ('k', 6.8, 9.2, 6.8, 9.2, 9.8, 9.2), ('l', 6.9, 7, 6.9, 9.1, 8, 9.1), ('g', 7.4, 10, 7.4, 8.6, 11, 8.6), ('s:h', 8.6, 7.6, 7.6, 9.3, 11.2, 8.4), ('r:o', 6.2, 10.2, 7.8, 7.4, 11.4, 8.2)],
  'rauch': [('g', 6.9, 4.8, 6.9, 9.1, 10, 9.1), ('t', 6.8, 7.8, 6.8, 9.2, 9, 9.2), ('k', 6.8, 4.8, 6.8, 9.2, 5.2, 9.2), ('g', 7.4, 10, 7.4, 8.6, 11, 8.6), ('s:h', 8.6, 7.6, 7.6, 9.4, 11.2, 8.4), ('r:o', 6.2, 10.2, 7.8, 7.4, 11.4, 8.2)],
@@ -63,9 +64,7 @@ for n, teile in {**W, **GRANATE, 'messer': MESSER}.items():
         u, v = ORT[k.split(':')[-1]]; uv = [u, v, u + 4, v + 4]
         el.append({'from': [round(max(e, -16), 3) for e in q[:3]], 'to': [round(e, 3) for e in q[3:]], 'faces': {f: {'uv': uv, 'texture': '#w'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}})
     wurf = n in GRANATE or n == 'messer'; lang = n not in PISTOLE and not wurf; g = 0.85 if lang else 0.8; gross = .52 if n == 'titan' else 0.62 if lang else 1
-    if not wurf:
-        for i in range(1, 6): js(f'models/item/{n}_{i}.json', {'parent': f'clutch:item/{n}', 'textures': {'w': f'clutch:item/waffen_{i}'}})
-    js(f'models/item/{n}.json', {**({} if wurf else {'overrides': [{'predicate': {'clutch:lack': i / 10}, 'model': f'clutch:item/{n}_{i}'} for i in range(1, 6)]}), 'gui_light': 'front', 'textures': {'w': 'clutch:item/waffen', 'particle': 'clutch:item/waffen'}, 'elements': el, 'display': {
+    js(f'models/item/{n}.json', {**({'parent': 'builtin/entity'} if not wurf else {}), 'gui_light': 'front', 'textures': {'w': 'clutch:item/waffen', 'particle': 'clutch:item/waffen'}, **({'elements': el} if wurf else {}), 'display': {
         'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 3.5, -1], 'scale': [g] * 3}, 'thirdperson_lefthand': {'rotation': [0, 0, 0], 'translation': [0, 3.5, -1], 'scale': [g] * 3},
         'gui': {'rotation': [0, 90, 0] if not wurf else [20, 30, 0], 'translation': [(-1 if lang else 1), (0 if lang else 1), 0] if not wurf else [0, 0, 0], 'scale': [gross if not wurf else 1.5] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [0.6] * 3}, 'fixed': {'rotation': [0, 90, 0], 'scale': [0.7] * 3}}})
 
@@ -216,7 +215,7 @@ T.update({
  'clutch.taste.anziehen': ('Skin ansehen', 'View skin'), 'clutch.taste.befreien': ('Befreien', 'Free'), 'clutch.taste.festnehmen': ('Festnehmen', 'Arrest'), 'clutch.taste.sichern': ('Beweis sichern', 'Secure evidence'), 'clutch.taste.koffer': ('Koffer prüfen', 'Check case'), 'clutch.maus.links': ('Links', 'Left'), 'clutch.maus.rechts': ('Rechts', 'Right'),
  'clutch.haende': ('Freie Hände', 'Free hands')})
 for i, n in enumerate((('Eigener Skin', 'Own skin'), ('Einsatzteam', 'Task force'), ('Wüste', 'Desert'), ('Nachtschicht', 'Night shift'), ('Zivil', 'Undercover'), ('Kapuze', 'Hoodie'), ('Presse', 'Press'), ('Mechanik', 'Mechanic'), ('Arktis', 'Arctic'), ('Neon', 'Neon'))): T[f'clutch.skin.{i}'] = n
-for i, n in enumerate((('Standard', 'Standard'), ('Rot', 'Red'), ('Wüste', 'Desert'), ('Arktis', 'Arctic'), ('Neon', 'Neon'), ('Gold', 'Gold'))): T[f'clutch.lack.{i}'] = n
+for i, n in enumerate((('Standard', 'Standard'), ('Rot', 'Red'), ('Wüste', 'Desert'), ('Arktis', 'Arctic'), ('Neon', 'Neon'), ('Gold', 'Gold'), ('Klassik', 'Classic'))): T[f'clutch.lack.{i}'] = n
 MI = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'missionen.json')))
 for k, m in MI.items():
     if k == '_orte':
@@ -229,6 +228,12 @@ _g = np.full((16, 16, 4), 255, np.uint8); _g[..., :3] = (238 + np.linspace(17, 0
 _s = Image.new('RGBA', (32, 64)); _d = ImageDraw.Draw(_s); _d.rectangle((14, 52, 17, 63), fill=(92, 66, 42)); _d.rounded_rectangle((3, 18, 28, 56), 5, fill=(238, 232, 214), outline=(40, 40, 44)); _d.ellipse((9, 2, 22, 18), fill=(238, 232, 214), outline=(40, 40, 44))
 for _r, _f in ((9, (200, 60, 44)), (6, (238, 232, 214)), (3, (200, 60, 44))): _d.ellipse((15.5 - _r, 34 - _r, 15.5 + _r, 34 + _r), fill=_f)
 _d.ellipse((13, 8, 18, 13), fill=(200, 60, 44)); _s.save(os.path.join(A, 'textures/entity/scheibe.png'))
+T.update({                                                                    # Aufsätze
+ 'key.clutch.lampe': ('Lampe oder Laser', 'Light or laser'), 'clutch.taste.lampe': ('Lampe', 'Light'), 'clutch.taste.laser': ('Laser', 'Laser'), 'clutch.teil.lack': ('Lackierung', 'Finish'), 'clutch.teil.teile': ('Aufsätze', 'Attachments'), 'clutch.teil.arm': ('Dafür reicht dein Geld nicht.', 'You cannot afford this.'),
+ 'clutch.teil.0': ('Visier', 'Sight'), 'clutch.teil.1': ('Vorn', 'Front'), 'clutch.teil.2': ('Mündung', 'Muzzle'), 'clutch.teil.0.0': ('Normal', 'Stock'), 'clutch.teil.1.0': ('Ohne', 'None'), 'clutch.teil.2.0': ('Ohne', 'None'), 'clutch.teil.preis': ('%s Kostet %s €.', '%s Costs €%s.'), 'clutch.teil.nein': ('Passt nicht', 'Does not fit'),
+ **{f'clutch.teil.{k}': v for k, v in {'0.1': ('Punkt', 'Dot'), '0.2': ('Holo', 'Holo'), '0.3': ('4x', '4x'), '1.1': ('Lampe', 'Light'), '1.2': ('Laser', 'Laser'), '2.1': ('Dämpfer', 'Silencer'), '2.2': ('Bremse', 'Brake')}.items()},
+ **{f'clutch.teil.{k}.info': v for k, v in {'0.1': ('Leuchtpunkt, frei zur Seite.', 'Red dot with a clear view.'), '0.2': ('Großes Fenster für nahe Räume.', 'Wide window for close rooms.'), '0.3': ('Vierfach vergrößert.', 'Four times zoom.'), '1.1': ('Leuchtet dunkle Räume aus.', 'Lights up dark rooms.'), '1.2': ('Genauer aus der Hüfte.', 'More accurate from the hip.'), '2.1': ('Viel leiser, etwas schwächer.', 'Much quieter, slightly weaker.'), '2.2': ('Weniger Rückstoß.', 'Less recoil.')}.items()},
+})
 T.update({                                                                    # Testmodus
  'key.clutch.test': ('Testmenü', 'Test menu'), 'clutch.titel.test': ('Testmodus', 'Test mode'), 'clutch.test': ('Testmenü', 'Test menu'), 'clutch.test.marke': ('TEST: %s öffnet das Testmenü', 'TEST: %s opens the test menu'),
  'clutch.test.info': ('Eigener Spielstand. Dein normales Spiel bleibt, wie es ist.', 'Separate save. Your normal game stays as it is.'),

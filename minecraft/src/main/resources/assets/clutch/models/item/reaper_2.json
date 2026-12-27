@@ -1,6 +1,0 @@
-{
- "parent": "clutch:item/reaper",
- "textures": {
-  "w": "clutch:item/waffen_2"
- }
-}

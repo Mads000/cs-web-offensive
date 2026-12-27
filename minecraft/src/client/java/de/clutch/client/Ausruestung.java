@@ -18,9 +18,10 @@ import java.util.List;
 
 /** Umkleide und Waffenkammer: Reiter 0 Skins, Reiter 1 Waffen samt Lackierung. */
 class Ausruestung extends Screen {
-	private final int reiter; private final Screen von; private int x, y, b, h, xr, br; private static int waffe; private int skin = ClutchClient.profil.skin();
+	private final int reiter; private final Screen von; private int x, y, b, h, xr, br; private static int waffe; private static boolean teile; private int skin = ClutchClient.profil.skin();
 	private static final List<Waffe> ALLE = java.util.stream.Stream.concat(Clutch.AUSWAHL.stream(), Clutch.ZWEIT.stream()).toList();
 	Ausruestung(int reiter, Screen von) { super(Stil.t("menue.ausruesten")); this.reiter = reiter; this.von = von; }
+	void neu() { rebuildWidgets(); }
 	Ausruestung zeigen(int s) { skin = s; return this; }
 
 	@Override protected void init() {
@@ -31,14 +32,18 @@ class Ausruestung extends Screen {
 			for (int i = 0; i < Clutch.SKINS; i++) { int k = i; addRenderableWidget(new Haut(i, x + i % 2 * (zb + 6), y + 30 + i / 2 * zh, zb, zh - 5, () -> { skin = k; ClutchClient.senden(Netz.SKIN, k, 0); })); }
 		} else {
 			int zh = Math.min(30, (h - 58) / ALLE.size());
-			for (int i = 0; i < ALLE.size(); i++) { int k = i, yy = y + 40 + i * zh + (i >= Clutch.AUSWAHL.size() ? 14 : 0); addRenderableWidget(new Regal(i, x, yy, bl, zh - 4, () -> { waffe = k; boolean zweit = k >= Clutch.AUSWAHL.size(); ClutchClient.senden(zweit ? Netz.ZWEIT : Netz.WAFFE, zweit ? k - Clutch.AUSWAHL.size() : k, 0); })); }
-			int lb = (br - 10) / 3; for (int i = 0; i < Clutch.LACKE; i++) { int k = i; addRenderableWidget(new Stil.Knopf(xr + i % 3 * (lb + 5), y + h - 72 + i / 3 * 21, lb, 18, Stil.t("lack." + i), false, () -> ClutchClient.senden(Netz.LACK, waffe, k)).wenn(() -> ClutchClient.profil.lack()[waffe] == k)); }
+			for (int i = 0; i < ALLE.size(); i++) { int k = i, yy = y + 40 + i * zh + (i >= Clutch.AUSWAHL.size() ? 14 : 0); addRenderableWidget(new Regal(i, x, yy, bl, zh - 4, () -> { waffe = k; rebuildWidgets(); boolean zweit = k >= Clutch.AUSWAHL.size(); ClutchClient.senden(zweit ? Netz.ZWEIT : Netz.WAFFE, zweit ? k - Clutch.AUSWAHL.size() : k, 0); })); }
+			for (int i = 0; i < 2; i++) { boolean k = i == 1; addRenderableWidget(new Stil.Knopf(xr + i * (br / 2 + 2), y + h - 92, br / 2 - 2, 16, Stil.t(k ? "teil.teile" : "teil.lack"), false, () -> { teile = k; rebuildWidgets(); }).wenn(() -> teile == k)); }
+			if (teile) for (int pl = 0; pl < 3; pl++) { int[] pr = Waffe.PREISE[pl]; int n = pr.length + 1, tb = (br - 48 - n * 3) / n, q = pl; for (int i = 0; i < n; i++) { int k = i; boolean hat = i == 0 || (ClutchClient.profil.mehr()[Netz.TEILE] & Waffe.bit(pl, i)) != 0;
+				var kn = addRenderableWidget(new Stil.Knopf(xr + 48 + i * (tb + 3), y + h - 73 + pl * 16, tb, 14, Stil.t("teil." + pl + "." + i), false, () -> ClutchClient.senden(Netz.AUFSATZ, waffe, q << 4 | k)).wenn(() -> (ClutchClient.profil.aufsatz()[waffe] >> q * 2 & 3) == k)); kn.active = ALLE.get(waffe).passt(pl, i) && (hat || ClutchClient.profil.geld() >= pr[i - 1]);
+				if (i > 0) { Component info = Stil.t("teil." + pl + "." + i + ".info"); kn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(!ALLE.get(waffe).passt(pl, i) ? Stil.t("teil.nein") : hat ? info : Stil.t("teil.preis", info, pr[i - 1]))); } } }
+			else { int lb = (br - 10) / 3; for (int i = 0; i < Clutch.LACKE; i++) { int k = i; addRenderableWidget(new Stil.Knopf(xr + i % 3 * (lb + 5), y + h - 73 + i / 3 * 16, lb, 14, Stil.t("lack." + i), false, () -> ClutchClient.senden(Netz.LACK, waffe, k)).wenn(() -> ClutchClient.profil.lack()[waffe] == k)); } }
 		}
 		addRenderableWidget(new Stil.Knopf(xr, y + h - 26, br, 24, Stil.t("menue.zurueck"), false, this::onClose));
 	}
-	private static ItemStack stapel(int i) { ItemStack s = new ItemStack(ALLE.get(i)); s.set(Clutch.LACK, ClutchClient.profil.lack()[i]); return s; }
+	private static ItemStack stapel(int i) { ItemStack s = new ItemStack(ALLE.get(i)); s.set(Clutch.LACK, ClutchClient.profil.lack()[i]); s.set(Clutch.AUFSATZ, ClutchClient.profil.aufsatz()[i]); return s; }
 	@Override public void renderBackground(GuiGraphics g, int mx, int my, float t) {
-		Stil.grund(g, this); Stil.kopf(g, font, title, x, y + 2); int hh = h - (reiter == 0 ? 54 : 100); Stil.kasten(g, xr, y + 24, br, hh, Stil.FLAECHE); g.fillGradient(xr, y + 24, xr + br, y + 24 + hh / 2, 0x40D9623A, 0x00D9623A);
+		Stil.grund(g, this); Stil.kopf(g, font, title, x, y + 2); int hh = h - (reiter == 0 ? 54 : 122); Stil.kasten(g, xr, y + 24, br, hh, Stil.FLAECHE); g.fillGradient(xr, y + 24, xr + br, y + 24 + hh / 2, 0x40D9623A, 0x00D9623A);
 		if (reiter == 1) { g.drawString(font, Stil.t("menue.haupt"), x + 1, y + 29, Stil.MATT); g.drawString(font, Stil.t("menue.zweit"), x + 1, y + 43 + Clutch.AUSWAHL.size() * Math.min(30, (h - 58) / ALLE.size()), Stil.MATT); }
 	}
 	@Override public void render(GuiGraphics g, int mx, int my, float t) {
@@ -47,8 +52,8 @@ class Ausruestung extends Screen {
 			int boden = y + h - 48; g.fill(mitte - 34, boden, mitte + 34, boden + 2, Stil.AKZENT); g.drawCenteredString(font, Stil.t("skin." + skin), mitte, y + 34, Stil.GELB); ClutchClient.vorschau = skin;
 			InventoryScreen.renderEntityInInventoryFollowsMouse(g, xr + 6, y + 46, xr + br - 6, boden, Math.min(110, (boden - y - 50) * 45 / 100), 0.0625f, mx, my, minecraft.player); g.flush(); ClutchClient.vorschau = -1; return;
 		}
-		Waffe w = ALLE.get(waffe); g.drawString(font, w.getDescription(), xr + 10, y + 32, Stil.GELB); int yy = y + h - 132;
-		modell(g, stapel(waffe), mitte, y + 24 + (h - 190) / 2f + 12, Math.min(120, br * 0.5f), (Util.getMillis() % 12000) / 12000f * 360); g.drawWordWrap(font, Component.translatable(w.getDescriptionId() + ".info"), xr + 10, yy, br - 20, 0xFFD6DCE2);
+		Waffe w = ALLE.get(waffe); g.drawString(font, w.getDescription(), xr + 10, y + 32, Stil.GELB); var ge = Stil.t("geld", ClutchClient.profil.geld()); g.drawString(font, ge, xr + br - 8 - font.width(ge), y + 32, Stil.MATT); if (teile) for (int i = 0; i < 3; i++) g.drawString(font, Stil.t("teil." + i), xr, y + h - 70 + i * 16, Stil.MATT); int yy = y + h - 154;
+		modell(g, stapel(waffe), mitte, y + 24 + (h - 212) / 2f + 12, Math.min(120, br * 0.5f), (Util.getMillis() % 12000) / 12000f * 360); g.drawWordWrap(font, Component.translatable(w.getDescriptionId() + ".info"), xr + 10, yy, br - 20, 0xFFD6DCE2);
 		balken(g, xr + 10, yy + 21, w.w.schaden() * w.w.kugeln() / 26f); balken(g, xr + 10 + (br - 14) / 3, yy + 21, 2f / w.w.takt()); balken(g, xr + 10 + (br - 14) * 2 / 3, yy + 21, w.w.laut() / 75f);
 	}
 	private void balken(GuiGraphics g, int x, int y, float v) { int l = (br - 14) / 3 - 8; g.fill(x, y, x + l, y + 3, Stil.RAND); g.fill(x, y, x + Math.round(l * Math.min(1, v)), y + 3, Stil.AKZENT); }

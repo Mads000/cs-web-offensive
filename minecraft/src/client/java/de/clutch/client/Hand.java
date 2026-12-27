@@ -58,7 +58,7 @@ public final class Hand {
 
 	/** Wie weit angelegt ist, 0 bis 1. */
 	static float ziel() { return ziel; }
-	static boolean fernrohr(ItemStack s) { return s.is(Clutch.LONGBOW) || s.is(Clutch.TITAN); }
+	static boolean fernrohr(ItemStack s) { return s.is(Clutch.LONGBOW) || s.is(Clutch.TITAN) || Waffe.visier(s) == 3 && s.getItem() instanceof Waffe; }
 	static void geschossen(Waffe w) { schuss = zeit(); if (!hebel(w)) huelsen.add(new Huelse(schuss, (float) Math.random(), (float) Math.random())); if (huelsen.size() > 12) huelsen.remove(0); }
 	private static boolean hebel(Waffe w) { return w == Clutch.LONGBOW || w == Clutch.TITAN || w == Clutch.BREACHER; }
 	/** Klick mit einer Granate in der Hand: ausholen; losgelassen wird in {@link #takt}. */
@@ -97,10 +97,10 @@ public final class Hand {
 		Mass m = MASSE.get(w); boolean kurz = Clutch.ZWEIT.contains(w), einzeln = w.einzeln(); float g = kurz ? 0.075f : 0.066f, a = ziel * ziel * (3 - 2 * ziel), r = rennt * rennt * (3 - 2 * rennt);
 		float seit = jetzt - schuss, stoss = seit < 0 || seit > 12 ? 0 : seit < 1 ? seit : (float) Math.exp(-(seit - 1) * 0.55f), zug = kurve(jetzt - gezogen, 0, 1, 8, 0);
 		if (laedt && !lud) gefehlt = Math.max(1, Waffe.fehlt(st)); lud = laedt; float f = laedt ? 1 - p.getCooldowns().getCooldownPercent(w, t) : -1;
-		float atem = Mth.sin(jetzt * 0.07f) * 0.004f * (1 - a * 0.8f), kick = w.w.rueckstoss() * (1 - a * 0.45f);
+		float atem = Mth.sin(jetzt * 0.07f) * 0.004f * (1 - a * 0.8f), kick = w.w.rueckstoss() * Waffe.ruhe(st) * (1 - a * 0.45f);
 
 		// Lage der ganzen Waffe: aus der Hüfte, angelegt, beim Rennen, beim Nachladen
-		float x = Mth.lerp(a, kurz ? 0.3f : 0.34f, 0), y = Mth.lerp(a, kurz ? -0.34f : -0.4f, -(m.visier - 6.5f) * g), z = Mth.lerp(a, kurz ? -0.72f : -0.6f, kurz ? -0.66f : -0.5f), neig = 0, dreh = Mth.lerp(a, 3, 0), roll = 0;
+		float x = Mth.lerp(a, kurz ? 0.3f : 0.34f, 0), y = Mth.lerp(a, kurz ? -0.34f : -0.4f, -(Aufsatz.visier(st, m.visier) - 6.5f) * g), z = Mth.lerp(a, kurz ? -0.72f : -0.6f, kurz ? -0.66f : -0.5f), neig = 0, dreh = Mth.lerp(a, 3, 0), roll = 0;
 		x -= r * 0.1f; y -= r * 0.06f; dreh += r * 42; neig -= r * 16; roll += r * 8;
 		y -= zug * 0.55f; neig -= zug * 45; roll += zug * 18; dreh += zug * 20;
 		if (f >= 0 && !einzeln) { float k = kurve(f, 0, 0, .13f, 1, .86f, 1, 1, 0), s = kurve(f, .5f, 0, .56f, 1, .66f, 0); x -= k * (kurz ? 0.14f : 0.2f); y += k * (kurz ? 0.2f : 0.24f) + s * 0.03f; z -= k * 0.12f; neig += k * (kurz ? 24 : 17) + s * 6; roll -= k * (kurz ? 14 : 26); dreh += k * 9; float h = kurve(f, .74f, 0, .8f, 1, .88f, 0); neig += h * 4; z += h * 0.03f; roll += h * 9; }
@@ -135,16 +135,17 @@ public final class Hand {
 		if (!weg) {
 			VertexConsumer c = b.getBuffer(RenderType.entityCutoutNoCull(FARBEN[Mth.clamp(st.getOrDefault(Clutch.LACK, 0), 0, FARBEN.length - 1)]));
 			for (Teil q : TEILE.get(BuiltInRegistries.ITEM.getKey(w).getPath())) {
-				float dy = 0, dz = 0; if (q.teil.equals("m") && !einzeln) { if (!magDa) continue; dy = mag; dz = magZ; } else if (q.teil.equals("v") || q.teil.equals("p")) dz = schlitten * m.weg;
+				if (q.teil.equals("a") && Waffe.visier(st) > 0) continue; float dy = 0, dz = 0; if (q.teil.equals("m") && !einzeln) { if (!magDa) continue; dy = mag; dz = magZ; } else if (q.teil.equals("v") || q.teil.equals("p")) dz = schlitten * m.weg;
 				kasten(pose, c, q.feld, q.von[0], q.von[1] + dy, q.von[2] + dz, q.bis[0], q.bis[1] + dy, q.bis[2] + dz, licht);
 			}
-			float[] gold = { 0.5f, 0.25f };
+			Aufsatz.malen(st, pose, c, licht, schlitten * m.weg); float[] gold = { 0, 0.5f };
 			if (patrone != null) kasten(pose, c, gold, patrone.x - .3f, patrone.y + .6f, patrone.z - 1.4f, patrone.x + .5f, patrone.y + 1.4f, patrone.z + 1, licht);
 			huelsen.removeIf(h -> jetzt - h.ab > 14 || jetzt < h.ab);
 			for (Huelse h : huelsen) { float q = jetzt - h.ab, hx = 9 + q * (1.1f + h.x * .5f), hy = m.muendung + .4f + q * (1 + h.y * .5f) - q * q * .16f, hz = 7 + q * (.25f + h.x * .3f); pose.pushPose(); pose.translate(hx, hy, hz); pose.mulPose(new Quaternionf().rotationXYZ(q * .9f, q * 1.3f, 0)); kasten(pose, c, gold, -.2f, -.2f, -.6f, .2f, .2f, .6f, licht); pose.popPose(); }
 			arm(p, pose, b, licht, true, rechtsH, kurz ? v(11.5f, -4, 19) : v(14, -3, 21), kurz ? 0.8f : 0.92f); arm(p, pose, b, licht, false, links, f < 0 ? kurz ? v(.5f, -5, 18) : v(-2, -7, 13) : new Vector3f(links).add(-8, -12, kurz ? 7 : 5), kurz ? 0.8f : 0.92f);
 		}
-		if (seit >= 0 && seit < 1.6f && Waffe.magazin(st) >= 0 && !weg) feuer(pose, b, m, w.w.laut() > 20 ? kurz ? 3.4f : 4.6f : 1.4f, 1 - seit / 1.6f);
+		if (!weg && f < 0 && r < 0.3f) Aufsatz.strahl(st, pose, b);
+		if (seit >= 0 && seit < 1.6f && Waffe.magazin(st) >= 0 && !weg) feuer(pose, b, m, Aufsatz.lauf(st, m.lauf), Waffe.laut(st) > 20 ? kurz ? 3.4f : 4.6f : 1.4f, 1 - seit / 1.6f);
 	}
 
 	private static float stich = -999;
@@ -192,8 +193,8 @@ public final class Hand {
 	}
 
 	/** Mündungsfeuer: gekreuzte helle Flächen. */
-	private static void feuer(PoseStack pose, MultiBufferSource b, Mass m, float gross, float hell) {
-		VertexConsumer c = b.getBuffer(RenderType.lightning()); pose.pushPose(); pose.translate(8, m.muendung, m.lauf); pose.mulPose(Axis.ZP.rotationDegrees(schuss * 77 % 360)); var e = pose.last();
+	private static void feuer(PoseStack pose, MultiBufferSource b, Mass m, float lauf, float gross, float hell) {
+		VertexConsumer c = b.getBuffer(RenderType.lightning()); pose.pushPose(); pose.translate(8, m.muendung, lauf); pose.mulPose(Axis.ZP.rotationDegrees(schuss * 77 % 360)); var e = pose.last();
 		for (int i = 0; i < 6; i++) { double w = i * Math.PI / 3; float s = gross * (i % 2 == 0 ? 1 : 0.6f), cx = (float) Math.cos(w), cy = (float) Math.sin(w), q = gross * 0.18f;
 			c.addVertex(e, 0, 0, 0).setColor(1, .95f, .7f, hell); c.addVertex(e, -cy * q + cx * s * .4f, cx * q + cy * s * .4f, -s * .2f).setColor(1, .7f, .25f, hell * .8f); c.addVertex(e, cx * s, cy * s, -s * .3f).setColor(1, .4f, .1f, 0); c.addVertex(e, cy * q + cx * s * .4f, -cx * q + cy * s * .4f, -s * .2f).setColor(1, .7f, .25f, hell * .8f);
 			c.addVertex(e, cx * q, cy * q, 0).setColor(1, .95f, .7f, hell); c.addVertex(e, cx * q * 1.6f, cy * q * 1.6f, -gross * .8f).setColor(1, .75f, .3f, hell); c.addVertex(e, 0, 0, -gross * 2.1f).setColor(1, .4f, .1f, 0); c.addVertex(e, -cx * q, -cy * q, 0).setColor(1, .95f, .7f, hell); }
@@ -203,6 +204,11 @@ public final class Hand {
 	/** Zeichnet ein ganzes Modell ohne Bewegung, etwa eine fliegende Granate. */
 	static void modell(Item it, PoseStack pose, MultiBufferSource b, int licht) { VertexConsumer c = b.getBuffer(RenderType.entityCutoutNoCull(FARBEN[0])); for (Teil q : TEILE.get(BuiltInRegistries.ITEM.getKey(it).getPath())) if (!q.teil.equals("r")) kasten(pose, c, q.feld, q.von[0], q.von[1], q.von[2], q.bis[0], q.bis[1], q.bis[2], licht); }
 
+	/** Zeichnet die ganze Waffe samt Aufsätzen in Menüs, am Boden und in den Händen anderer. */
+	static void ganz(ItemStack st, PoseStack pose, MultiBufferSource b, int licht) {
+		pose.pushPose(); pose.scale(1 / 16f, 1 / 16f, 1 / 16f); VertexConsumer c = b.getBuffer(RenderType.entityCutoutNoCull(FARBEN[Mth.clamp(st.getOrDefault(Clutch.LACK, 0), 0, FARBEN.length - 1)]));
+		for (Teil q : TEILE.get(BuiltInRegistries.ITEM.getKey(st.getItem()).getPath())) if (!q.teil.equals("a") || Waffe.visier(st) == 0) kasten(pose, c, q.feld, q.von[0], q.von[1], q.von[2], q.bis[0], q.bis[1], q.bis[2], licht); Aufsatz.malen(st, pose, c, licht, 0); pose.popPose();
+	}
 	static void kasten(PoseStack pose, VertexConsumer c, float[] uv, float x0, float y0, float z0, float x1, float y1, float z1, int licht) {
 		var e = pose.last(); float u = uv[0], w = uv[1], u1 = u + 0.25f, w1 = w + 0.25f;
 		flaeche(c, e, licht, 0, 0, -1, x1, y1, z0, x0, y1, z0, x0, y0, z0, x1, y0, z0, u, w, u1, w1); flaeche(c, e, licht, 0, 0, 1, x0, y1, z1, x1, y1, z1, x1, y0, z1, x0, y0, z1, u, w, u1, w1);

@@ -89,10 +89,19 @@ public final class Licht {
 			nutzen(welt); bild(0, "bild", z.getColorTextureId()); bild(1, "tiefe", z.getDepthTextureId()); bild(2, "saeulen", texSaeulen); raum(3, "raum", texRaum); bild(4, "schatten", texSchatten);
 			try (var st = org.lwjgl.system.MemoryStack.stackPush()) { GL20.glUniformMatrix4fv(ort("inv"), false, inv.get(st.mallocFloat(16))); }
 			GL20.glUniform3f(ort("kamera"), (float) c.x, (float) (c.y - Stadt.Y0), (float) c.z); GL20.glUniform3f(ort("sonne"), lx, ly, lz); GL20.glUniform1f(ort("tag"), tag);
-			GL20.glUniform1f(ort("abend"), Math.clamp(1 - (hoch - 0.05f) / 0.5f, 0, 1) * tag); GL20.glUniform1f(ort("zeit"), (k.world().getGameTime() % 24000 + t) / 20f); GL20.glUniform1i(ort("stufe"), stufe); GL20.glUniform2f(ort("pixel"), 1f / breite, 1f / hoehe);
+			GL20.glUniform1f(ort("abend"), Math.clamp(1 - (hoch - 0.05f) / 0.5f, 0, 1) * tag); GL20.glUniform1f(ort("zeit"), (k.world().getGameTime() % 24000 + t) / 20f); GL20.glUniform1i(ort("stufe"), stufe); lampen(k, c, t); GL20.glUniform2f(ort("pixel"), 1f / breite, 1f / hoehe);
 			ziel(0, breite, hoehe); malen(); zurueckkopieren(z, 0); gerechnet = true;
 		} catch (Throwable e) { kaputt = true; Clutch.LOG.error("Lichteffekte laufen hier nicht und sind jetzt aus", e); }
 		finally { m.zurueck(); }
+	}
+	/** Taschenlampen an Waffen: bis zu vier Lichtkegel, die eigene zuerst. */
+	private static void lampen(WorldRenderContext k, Vec3 c, float t) {
+		int n = 0; var ich = Minecraft.getInstance().player; java.util.List<net.minecraft.world.entity.LivingEntity> l = new java.util.ArrayList<>(); if (ich != null) l.add(ich); for (var e : k.world().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(c, c).inflate(40), e -> e != ich && e.isAlive())) l.add(e);
+		for (var e : l) {
+			var s = e.getMainHandItem(); if (n == 4 || !(s.getItem() instanceof de.clutch.Waffe) || !de.clutch.Waffe.lampe(s)) continue; boolean selbst = e == ich && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+			Vec3 r = e.getViewVector(t), o = e.getEyePosition(t).add(selbst ? new Vec3(0, -0.12, 0) : r.scale(0.9).add(0, -0.3, 0)).subtract(c); GL20.glUniform3f(ort("lampe[" + n + "]"), (float) o.x, (float) o.y, (float) o.z); GL20.glUniform3f(ort("strahlt[" + n + "]"), (float) r.x, (float) r.y, (float) r.z); n++;
+		}
+		GL20.glUniform1i(ort("lampen"), n);
 	}
 	/** Nach der Hand: Leuchten und Farbstimmung über das ganze Bild. */
 	public static void bild() {

@@ -62,7 +62,7 @@ final class Anzeige {
 	}
 	/** Leuchtpunkt beim Zielen, beim Scharfschützengewehr der Blick durchs Fernrohr. */
 	private static void visier(GuiGraphics g, LocalPlayer p, ItemStack st, int b, int h) {
-		if (!ClutchClient.angelegt()) return; int x = b / 2, y = h / 2;
+		int x = b / 2, y = h / 2; if (!ClutchClient.angelegt()) { if (Waffe.laser(st) && st.getItem() instanceof Waffe && !st.has(Clutch.LAEDT) && !p.isSprinting()) { g.fill(x - 2, y - 2, x + 2, y + 2, 0x50FF2020); g.fill(x - 1, y - 1, x + 1, y + 1, 0xFFFF4040); } return; }
 		if (!Hand.fernrohr(st)) { g.fill(x - 1, y - 1, x + 1, y + 1, 0xFFFF3A2A); return; }
 		if (Hand.ziel() < 0.85f) return; float r = h * 0.46f;
 		for (int i = 0; i < h; i++) { float d = i + 0.5f - h / 2f, w = Math.abs(d) < r ? Mth.sqrt(r * r - d * d) : 0; int l = Math.round(b / 2f - w), k = Math.round(b / 2f + w); g.fill(0, i, l, i + 1, 0xFF050607); g.fill(k, i, b, i + 1, 0xFF050607); if (w > 0) { g.fill(l, i, l + 3, i + 1, 0x90050607); g.fill(k - 3, i, k, i + 1, 0x90050607); } }
@@ -139,7 +139,7 @@ final class Anzeige {
 		if (p.getVehicle() instanceof de.clutch.Fahrzeug) { leiste(g, f, b, h, List.of(new Taste(Component.literal(taste(o.keyUp) + taste(o.keyLeft) + taste(o.keyDown) + taste(o.keyRight)), Stil.t("taste.gas")), new Taste(name(o.keyJump), Stil.t("taste.handbremse")), new Taste(name(ClutchClient.garage), Stil.t("taste.hupe")), new Taste(name(o.keyAttack), Stil.t("taste.schiessen")), new Taste(name(o.keyInventory), Stil.t("taste.aussteigen")), new Taste(name(ClutchClient.karte), Stil.t("taste.karte")))); return; }
 		List<Taste> l = new ArrayList<>(); boolean waffe = p.getMainHandItem().getItem() instanceof Waffe, einsatz = ClutchClient.stand.phase() == 1;
 		l.add(new Taste(Component.literal(taste(o.keyUp) + taste(o.keyLeft) + taste(o.keyDown) + taste(o.keyRight)), Stil.t("taste.laufen"))); l.add(new Taste(name(o.keySprint), Stil.t("taste.rennen")));
-		if (waffe) { l.add(new Taste(name(o.keyAttack), Stil.t("taste.schiessen"))); l.add(new Taste(name(o.keyUse), Stil.t("taste.zielen"))); l.add(new Taste(name(ClutchClient.laden), Stil.t("taste.laden"))); }
+		if (waffe) { l.add(new Taste(name(o.keyAttack), Stil.t("taste.schiessen"))); l.add(new Taste(name(o.keyUse), Stil.t("taste.zielen"))); l.add(new Taste(name(ClutchClient.laden), Stil.t("taste.laden"))); int v = Waffe.vorn(p.getMainHandItem()); if (v > 0) l.add(new Taste(name(ClutchClient.lampe), Stil.t(v == 1 ? "taste.lampe" : "taste.laser"))); }
 		if (p.getMainHandItem().getItem() instanceof Granate) l.add(new Taste(name(o.keyAttack), Stil.t("taste.werfen")));
 		if (einsatz) { l.add(new Taste(name(ClutchClient.rufen), Stil.t("taste.rufen"))); l.add(new Taste(name(ClutchClient.messer), Stil.t("taste.messer.kurz"))); l.add(new Taste(name(o.keyShift), Stil.t("taste.schleichen"))); }
 		l.add(new Taste(Component.literal("1-2"), Stil.t("taste.waffe"))); l.add(new Taste(Component.literal("4-6"), Stil.t("taste.granate"))); l.add(new Taste(name(ClutchClient.karte), Stil.t("taste.karte"))); if (!einsatz) { l.add(new Taste(name(ClutchClient.garage), Stil.t("taste.garage"))); l.add(new Taste(name(ClutchClient.menue), Stil.t("taste.missionen"))); }
